@@ -1,5 +1,6 @@
 package svenhjol.charm.charmony.client;
 
+import net.neoforged.bus.api.IEventBus;
 import svenhjol.charm.charmony.Feature;
 import svenhjol.charm.charmony.Loader;
 import svenhjol.charm.charmony.Log;
@@ -14,11 +15,11 @@ public class ClientLoader extends Loader<ClientFeature> {
     private final ClientRegistry registry;
     private final ClientEvents events;
 
-    protected ClientLoader(String id) {
+    protected ClientLoader(String id, IEventBus modBus) {
         super(id);
         this.log = new Log(id, this);
         this.config = new ClientConfig(this);
-        this.registry = new ClientRegistry(this);
+        this.registry = new ClientRegistry(this, modBus);
         this.events = new ClientEvents(this);
     }
 
@@ -31,8 +32,8 @@ public class ClientLoader extends Loader<ClientFeature> {
         return Optional.of(config);
     }
 
-    public static ClientLoader create(String id) {
-        return Resolve.register(new ClientLoader(id));
+    public static ClientLoader create(String id, IEventBus modBus) {
+        return Resolve.register(new ClientLoader(id, modBus));
     }
 
     @Override

@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.waypoints.common;
 
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -25,7 +25,7 @@ public final class Networking extends FeatureHolder<Waypoints> {
             StreamCodec.of(S2CUpdateWaypointInfo::encode, S2CUpdateWaypointInfo::decode);
 
         public static void send(ServerPlayer player, WaypointData waypoint) {
-            ServerPlayNetworking.send(player, new S2CUpdateWaypointInfo(
+            PacketDistributor.sendToPlayer(player, new S2CUpdateWaypointInfo(
                 waypoint.pos(),
                 waypoint.title(),
                 waypoint.color(),
@@ -62,7 +62,7 @@ public final class Networking extends FeatureHolder<Waypoints> {
             StreamCodec.of(S2CClearWaypointInfo::encode, S2CClearWaypointInfo::decode);
 
         public static void send(ServerPlayer player) {
-            ServerPlayNetworking.send(player, new S2CClearWaypointInfo());
+            PacketDistributor.sendToPlayer(player, new S2CClearWaypointInfo());
         }
 
         @Override

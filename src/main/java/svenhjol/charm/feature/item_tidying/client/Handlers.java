@@ -65,7 +65,7 @@ public final class Handlers extends FeatureHolder<ItemTidyingClient> {
             }
         }
 
-        sortingButtons.forEach(containerScreen::addRenderableWidget);
+        sortingButtons.forEach(((svenhjol.charm.charmony.client.mixin.access.ScreenInvoker) containerScreen)::charm$addWidget);
     }
 
     public void screenRender(AbstractContainerScreen<?> screen, GuiGraphics guiGraphics, int mouseX, int mouseY) {

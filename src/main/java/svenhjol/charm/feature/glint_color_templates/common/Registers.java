@@ -1,6 +1,5 @@
 package svenhjol.charm.feature.glint_color_templates.common;
 
-import net.fabricmc.fabric.api.loot.v2.LootTableSource;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
@@ -56,7 +55,7 @@ public final class Registers extends RegisterHolder<GlintColorTemplates> {
         LootTableModifyEvent.INSTANCE.handle(this::handleLootTableModify);
     }
 
-    private Optional<LootPool.Builder> handleLootTableModify(ResourceKey<LootTable> key, LootTableSource source) {
+    private Optional<LootPool.Builder> handleLootTableModify(ResourceKey<LootTable> key) {
         if (key == lootTable) {
             var builder = LootPool.lootPool();
 

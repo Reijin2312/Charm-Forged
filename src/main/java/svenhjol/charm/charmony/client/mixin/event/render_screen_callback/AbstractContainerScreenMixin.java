@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import svenhjol.charm.charmony.callback.RenderScreenCallback;
+import svenhjol.charm.charmony.client.ClientEvents;
 
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenMixin {
@@ -22,6 +22,6 @@ public class AbstractContainerScreenMixin {
         )
     )
     private void hookRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        RenderScreenCallback.EVENT.invoker().interact((AbstractContainerScreen<?>)(Object)this, guiGraphics, mouseX, mouseY);
+        ClientEvents.handleRenderScreen((AbstractContainerScreen<?>)(Object)this, guiGraphics, mouseX, mouseY);
     }
 }

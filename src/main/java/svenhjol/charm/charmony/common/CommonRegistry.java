@@ -3,16 +3,10 @@ package svenhjol.charm.charmony.common;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
-import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.registry.FuelRegistry;
+import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
@@ -31,9 +25,7 @@ import net.minecraft.stats.RecipeBookSettings;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.ai.behavior.GiveGiftToHero;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
@@ -56,6 +48,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -69,7 +62,16 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import svenhjol.charm.charmony.Feature;
+import svenhjol.charm.charmony.network.CharmPayloads;
 import svenhjol.charm.charmony.Log;
 import svenhjol.charm.charmony.common.block.CharmStairBlock;
 import svenhjol.charm.charmony.common.block.CharmWallHangingSignBlock;
@@ -102,7 +104,16 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     private final CommonLoader loader;
     private final Log log;
 
-    public CommonRegistry(CommonLoader loader) {
+    private final IEventBus modBus;
+    private final Map<ResourceKey<? extends Registry<?>>, List<Runnable>> registryEntries = new HashMap<>();
+    private final List<BiConsumer<Holder<Biome>, ModifiableBiomeInfo.BiomeInfo.Builder>> biomeSpawns = new ArrayList<>();
+    private final List<FeatureAddition> biomeFeatures = new ArrayList<>();
+    private final Map<ItemLike, Integer> fuels = new HashMap<>();
+
+    public CommonRegistry(CommonLoader loader, IEventBus modBus) {
+        this.modBus = modBus;
+        modBus.addListener(this::registerEntries);
+        NeoForge.EVENT_BUS.addListener(this::burnTime);
         this.loader = loader;
         this.log = new Log(loader.id(), "CommonRegistry");
     }
@@ -118,32 +129,45 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public Register<Holder<Attribute>> attribute(String id, Supplier<Attribute> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.ATTRIBUTE, () -> {
             log("Attribute " + id);
             return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, id(id), supplier.get());
         });
     }
 
     public <E extends Entity> void biomeSpawn(Predicate<Holder<Biome>> predicate, MobCategory category, Supplier<EntityType<E>> entity, int weight, int minGroupSize, int maxGroupSize) {
-        Predicate<BiomeSelectionContext> biomeSelectionContext = c -> predicate.test(c.getBiomeRegistryEntry());
-        BiomeModifications.addSpawn(biomeSelectionContext, category, entity.get(), weight, minGroupSize, maxGroupSize);
+        biomeSpawns.add((biome, builder) -> {
+            if (predicate.test(biome)) {
+                builder.getMobSpawnSettings().addSpawn(category, new MobSpawnSettings.SpawnerData(entity.get(), weight, minGroupSize, maxGroupSize));
+            }
+        });
     }
 
-    /**
-     * May be run late.
-     * Use this to conditionally modify a biome in the onEnabled() function of your register.
-     */
     public void biomeAddition(String id, Predicate<Holder<Biome>> predicate, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
         log("Biome addition " + id);
-        Predicate<BiomeSelectionContext> biomeSelectionContext = c -> predicate.test(c.getBiomeRegistryEntry());
-        BiomeModifications.create(id(id + "_biome_addition")).add(
-            ModificationPhase.ADDITIONS,
-            biomeSelectionContext,
-            ctx -> ctx.getGenerationSettings().addFeature(step, feature));
+        biomeFeatures.add(new FeatureAddition(predicate, step, feature));
+    }
+
+    public void modifyBiome(Holder<Biome> biome, ModifiableBiomeInfo.BiomeInfo.Builder builder, Holder<PlacedFeature> placedFeature) {
+        for (var spawn : biomeSpawns) {
+            spawn.accept(biome, builder);
+        }
+        for (var addition : biomeFeatures) {
+            if (placedFeature.is(addition.feature()) && addition.biomes().test(biome)) {
+                builder.getGenerationSettings().addFeature(addition.step(), placedFeature);
+            }
+        }
+    }
+
+    private record FeatureAddition(Predicate<Holder<Biome>> biomes, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {}
+
+    public void criterionTrigger(String id, CriterionTrigger<?> trigger) {
+        modBus.addListener((RegisterEvent event) ->
+            event.register(Registries.TRIGGER_TYPE, id(id), () -> trigger));
     }
 
     public <B extends Block> Register<B> block(String id, Supplier<B> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.BLOCK, () -> {
             log("Block " + id);
             return Registry.register(BuiltInRegistries.BLOCK, id(id), supplier.get());
         });
@@ -151,7 +175,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
 
     @SuppressWarnings("DataFlowIssue")
     public <T extends BlockEntity, U extends Block> Register<BlockEntityType<T>> blockEntity(String id, Supplier<BlockEntityType.BlockEntitySupplier<T>> builder, List<Supplier<U>> blocks) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.BLOCK_ENTITY_TYPE, () -> {
             log("Block entity " + id);
             var builderToAdd = builder.get();
             var blocksToAdd = blocks.stream().map(Supplier::get).toArray(Block[]::new);
@@ -169,7 +193,10 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
      * May be run late. Use this to conditionally add blocks to a block entity if the feature is enabled.
      */
     public <T extends BlockEntity> void blockEntityBlocks(Supplier<BlockEntityType<T>> supplier, List<Supplier<? extends Block>> blocks) {
-        var blockEntity = supplier.get();
+        loader.afterRegistration(() -> addValidBlocks(supplier.get(), blocks));
+    }
+
+    private void addValidBlocks(BlockEntityType<?> blockEntity, List<Supplier<? extends Block>> blocks) {
         var blockEntityBlocks = blockEntity.validBlocks;
         List<Block> mutable = new ArrayList<>(blockEntityBlocks);
 
@@ -195,16 +222,12 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
         });
     }
 
-    public void brewingRecipe(Holder<Potion> input, Supplier<Item> reagent, Holder<Potion> output) {
+    public void brewingRecipe(Supplier<Holder<Potion>> input, Supplier<Item> reagent, Supplier<Holder<Potion>> output) {
         deferredPotionMixes.add(new DeferredPotionMix(input, reagent, output));
     }
 
-    @SuppressWarnings("unchecked")
-    public <T extends CustomPacketPayload> void clientPacketSender(CustomPacketPayload.Type<T> type, StreamCodec<? extends ByteBuf, T> codec) {
-        loader.registerDeferred(() -> {
-            log("Client packet sender " + type.id());
-            PayloadTypeRegistry.playC2S().register(type, (StreamCodec<? super ByteBuf, T>)codec);
-        });
+    public <T extends CustomPacketPayload> void clientPacketSender(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+        CharmPayloads.toServer(type, codec);
     }
     
     public <I extends ItemLike, C extends ConditionalDispenseItemBehavior> void conditionalDispenserBehavior(Supplier<I> itemSupplier, Supplier<C> behaviorSupplier) {
@@ -220,7 +243,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public <T> Register<DataComponentType<T>> dataComponent(String id, Supplier<UnaryOperator<DataComponentType.Builder<T>>> dataComponent) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.DATA_COMPONENT_TYPE, () -> {
             var res = id(id);
             log("Data component " + id);
             return DataComponents.register(res.toString(), dataComponent.get());
@@ -240,55 +263,38 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public <T extends Entity> Register<EntityType<T>> entity(String id, Supplier<EntityType.Builder<T>> builder) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.ENTITY_TYPE, () -> {
             log("Entity " + id);
             return Registry.register(BuiltInRegistries.ENTITY_TYPE, id(id), builder.get().build(id(id).toString()));
         });
     }
 
-    public <T extends LivingEntity> void entityAttribute(Supplier<EntityType<T>> entitySupplier, Supplier<Holder<Attribute>> attributeSupplier) {
-        loader.registerDeferred(() -> {
-            // Unwrap suppliers
-            var entity = entitySupplier.get();
-            var attribute = attributeSupplier.get();
-
-            log("Entity attribute " + attribute.getRegisteredName() + " for entity type " + entity.getDescriptionId());
-            makeAttributeInstancesMutable(entity); // MUST do this so that we can add custom attributes.
-
-            var attributes = DefaultAttributes.getSupplier(entity);
-            if (attributes.hasAttribute(attribute)) {
-                log.error("Entity type " + entity.getDescriptionId() + " already has attribute " + attribute.getRegisteredName());
-                return;
-            }
-            var instance = new AttributeInstance(attribute, x -> {});
-            attributes.instances.put(attribute, instance);
-        });
+    public <T extends LivingEntity> void entityAttribute(Supplier<EntityType<T>> entity, Supplier<Holder<Attribute>> attribute) {
+        modBus.addListener((EntityAttributeModificationEvent event) -> event.add(entity.get(), attribute.get()));
     }
 
-    /**
-     * This sets all the attributes for an entity type.
-     * Don't do this for vanilla entities; use entityAttribute() to add new attributes to an existing entity.
-     */
     public <T extends LivingEntity> void entityAttributes(Supplier<EntityType<T>> entity, Supplier<AttributeSupplier.Builder> builder) {
-        loader.registerDeferred(() -> {
-            log("Entity attributes for " + entity.get().getDescriptionId());
-            FabricDefaultAttributeRegistry.register(entity.get(), builder.get());
-        });
+        modBus.addListener((EntityAttributeCreationEvent event) -> event.put(entity.get(), builder.get().build()));
     }
 
     public <T extends Mob> void entitySpawnPlacement(Supplier<EntityType<T>> entity, SpawnPlacementType placementType,
                                                      Heightmap.Types heightmapType, SpawnPlacements.SpawnPredicate<T> predicate) {
-        loader.registerDeferred(() -> {
-            log("Entity spawn placement " + entity.get().getDescriptionId());
-            SpawnPlacements.register(entity.get(), placementType, heightmapType, predicate);
-        });
+        modBus.addListener((RegisterSpawnPlacementsEvent event) ->
+            event.register(entity.get(), placementType, heightmapType, predicate, RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }
 
     public <T extends FuelProvider> void fuel(Supplier<T> provider) {
         loader.registerDeferred(() -> {
             var item = provider.get();
-            FuelRegistry.INSTANCE.add((ItemLike) item, item.fuelTime());
+            fuels.put((ItemLike) item, item.fuelTime());
         });
+    }
+
+    private void burnTime(FurnaceFuelBurnTimeEvent event) {
+        var time = fuels.get(event.getItemStack().getItem());
+        if (time != null) {
+            event.setBurnTime(time);
+        }
     }
 
     public <T extends IgniteProvider> void ignite(Supplier<T> provider) {
@@ -299,7 +305,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public <I extends Item> Register<I> item(String id, Supplier<I> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.ITEM, () -> {
             log("Item " + id);
             return Registry.register(BuiltInRegistries.ITEM, id(id), supplier.get());
         });
@@ -318,66 +324,46 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public <T> Register<MemoryModuleType<T>> memoryModuleType(String id, Supplier<MemoryModuleType<T>> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.MEMORY_MODULE_TYPE, () -> {
             log("Memory module type " + id);
             return Registry.register(BuiltInRegistries.MEMORY_MODULE_TYPE, id(id), supplier.get());
         });
     }
 
     public <T extends MenuType<U>, U extends AbstractContainerMenu> Register<T> menuType(String id, Supplier<T> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.MENU, () -> {
             log("Menu type " + id);
             return Registry.register(BuiltInRegistries.MENU, id(id), supplier.get());
         });
     }
 
     public Register<Holder<MobEffect>> mobEffect(String id, Supplier<MobEffect> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.MOB_EFFECT, () -> {
             log("Mob effect " + id);
             return Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, id(id), supplier.get());
         });
     }
 
     public <T extends CustomPacketPayload> void packetReceiver(CustomPacketPayload.Type<T> type, Supplier<BiConsumer<Player, T>> handler) {
-        loader.registerDeferred(() -> {
-            log("Packet receiver " + type.id());
-            ServerPlayNetworking.registerGlobalReceiver(type,
-                (packet, context) -> context.player().server.execute(() -> handler.get().accept(context.player(), packet)));
-        });
+        CharmPayloads.serverHandler(type, handler);
     }
 
-    @SuppressWarnings("unchecked")
-    public <T extends CustomPacketPayload> void serverPacketSender(CustomPacketPayload.Type<T> type, StreamCodec<? extends ByteBuf, T> codec) {
-        loader.registerDeferred(() -> {
-            log("Server packet sender " + type.id());
-            PayloadTypeRegistry.playS2C().register(type, (StreamCodec<? super ByteBuf, T>)codec);
-        });
+    public <T extends CustomPacketPayload> void serverPacketSender(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+        CharmPayloads.toClient(type, codec);
     }
 
     public Register<SimpleParticleType> particleType(String id, Supplier<SimpleParticleType> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.PARTICLE_TYPE, () -> {
             log("Particle type " + id);
             return Registry.register(BuiltInRegistries.PARTICLE_TYPE, id(id), supplier.get());
         });
     }
 
     public Register<PoiType> pointOfInterestType(String id, Supplier<PoiType> supplier) {
-        var register = new Register<>(supplier);
-
-        loader.registerDeferred(() -> {
-            var poiType = register.get();
-            var poitKey = ResourceKey.create(BuiltInRegistries.POINT_OF_INTEREST_TYPE.key(), id(id));
-
-            Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, poitKey, poiType);
-
-            var holder = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(poitKey);
-            var blockStates = holder.value().matchingStates();
-
-            PoiTypes.registerBlockStates(BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(poitKey), blockStates);
+        return new Register<>(Registries.POINT_OF_INTEREST_TYPE, () -> {
             log("Point of interest type " + id);
+            return Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, id(id), supplier.get());
         });
-
-        return register;
     }
 
     public void pointOfInterestBlockStates(Supplier<PoiType> poiType, Supplier<List<BlockState>> states) {
@@ -392,7 +378,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public Register<Holder<Potion>> potion(String id, Supplier<Potion> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.POTION, () -> {
             log("Potion " + id);
             return Registry.registerForHolder(BuiltInRegistries.POTION, id(id), supplier.get());
         });
@@ -402,8 +388,8 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
         return deferredPotionMixes;
     }
 
-    public void runnable(Runnable runnable) {
-        loader.registerDeferred(runnable);
+    public void declareRegistration(Runnable declaration) {
+        loader.declareRegistration(declaration);
     }
 
     public Register<RecipeBookType> recipeBookType(String id) {
@@ -430,14 +416,14 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public <S extends RecipeSerializer<T>, T extends Recipe<?>> Register<S> recipeSerializer(String id, Supplier<S> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.RECIPE_SERIALIZER, () -> {
             log("Recipe serializer " + id);
             return RecipeSerializer.register(id(id).toString(), supplier.get());
         });
     }
 
     public <R extends Recipe<?>> Register<RecipeType<R>> recipeType(String id) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.RECIPE_TYPE, () -> {
             log("Recipe type " + id);
             var res = id(id);
             var recipe = Registry.register(BuiltInRegistries.RECIPE_TYPE, res, new RecipeType<R>() {
@@ -451,7 +437,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public <T extends SoundEvent> Register<T> soundEvent(String id, Supplier<T> supplier) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.SOUND_EVENT, () -> {
             log("Sound event " + id);
             return Registry.register(BuiltInRegistries.SOUND_EVENT, id(id), supplier.get());
         });
@@ -486,7 +472,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public <S extends Structure> Supplier<StructureType<S>> structure(String id, Supplier<MapCodec<S>> codec) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.STRUCTURE_TYPE, () -> {
             log("Structure " + id);
             StructureType<S> registered = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, id(id).toString(), codec::get);
             return registered;
@@ -494,7 +480,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public Supplier<StructurePieceType> structurePiece(String id, Supplier<StructurePieceType> piece) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.STRUCTURE_PIECE, () -> {
             log.debug("Structure piece " + id);
             var registered = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, id(id), piece.get());
             return registered;
@@ -515,7 +501,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     public <B extends Block> Supplier<Optional<VillagerProfession>> villagerProfession(Feature feature, String professionId,
                                                                                        String poitId, List<Supplier<B>> jobSiteBlocks,
                                                                                        Supplier<SoundEvent> workSound) {
-        return new Register<>(() -> {
+        return new Register<>(Registries.VILLAGER_PROFESSION, () -> {
             if (!feature.isEnabled()) {
                 log.warnIfDebug("Villager profession " + professionId + " is disabled");
                 return Optional.empty();
@@ -580,16 +566,6 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
         });
     }
 
-    private <T extends LivingEntity> void makeAttributeInstancesMutable(EntityType<T> entityType) {
-        var attributes = DefaultAttributes.getSupplier(entityType);
-        if (attributes.instances instanceof LinkedHashMap<Holder<Attribute>, AttributeInstance>) {
-            return; // No action needed.
-        }
-
-        log.warnIfDebug("Making attribute instances mutable for entity type " + entityType.getDescriptionId());
-        attributes.instances = new LinkedHashMap<>(attributes.instances);
-    }
-
     private Int2ObjectMap<List<ItemListing>> getMutableTrades(VillagerProfession profession) {
         var fixedTrades = TRADES.get(profession);
         Int2ObjectMap<List<ItemListing>> mutable = new Int2ObjectOpenHashMap<>();
@@ -614,6 +590,13 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
         TRADES.put(profession, mappedTrades);
     }
 
+    private void registerEntries(RegisterEvent event) {
+        var entries = registryEntries.remove(event.getRegistryKey());
+        if (entries != null) {
+            entries.forEach(Runnable::run);
+        }
+    }
+
     public class Register<R> implements Supplier<R> {
         private final Supplier<R> supplier;
         private R instance;
@@ -621,6 +604,11 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
         public Register(Supplier<R> supplier) {
             this.supplier = supplier;
             loader.registerDeferred(this::get);
+        }
+
+        public Register(ResourceKey<? extends Registry<?>> key, Supplier<R> supplier) {
+            this.supplier = supplier;
+            registryEntries.computeIfAbsent(key, ignored -> new ArrayList<>()).add(this::get);
         }
 
         public R get() {

@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import svenhjol.charm.charmony.callback.SetupScreenCallback;
+import svenhjol.charm.charmony.client.ClientEvents;
 
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
@@ -19,7 +19,7 @@ public abstract class ScreenMixin {
         at = @At("RETURN")
     )
     private void hookInit(Minecraft client, int width, int height, CallbackInfo ci) {
-        SetupScreenCallback.EVENT.invoker().interact((Screen)(Object)this);
+        ClientEvents.handleSetupScreen((Screen)(Object)this);
     }
 
     /**
@@ -30,6 +30,6 @@ public abstract class ScreenMixin {
         at = @At("RETURN")
     )
     private void hookRebuildWidgets(CallbackInfo ci) {
-        SetupScreenCallback.EVENT.invoker().interact((Screen)(Object)this);
+        ClientEvents.handleSetupScreen((Screen)(Object)this);
     }
 }

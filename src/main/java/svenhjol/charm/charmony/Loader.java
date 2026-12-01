@@ -11,6 +11,7 @@ import java.util.*;
 import java.util.function.BooleanSupplier;
 
 public abstract class Loader<F extends Feature> {
+    private final List<Runnable> registrationDeclarations = new ArrayList<>();
     protected final List<Runnable> deferred = new LinkedList<>();
     protected final List<Conditional> conditionals = new LinkedList<>();
     protected final List<Class<F>> instantiated = new LinkedList<>();
@@ -47,7 +48,7 @@ public abstract class Loader<F extends Feature> {
     /**
      * Instantiates, registers and configures feature classes.
      */
-    public void setup(List<Class<? extends F>> classes) {
+    public void prepare(List<Class<? extends F>> classes) {
         if (classes.isEmpty()) {
             log().info("No features to load for " + id);
             return;
@@ -65,8 +66,8 @@ public abstract class Loader<F extends Feature> {
         // Last chance for feature to set itself as enabled/disabled.
         checks();
 
-        // Call deferred runnables such as feature registration.
-        deferred();
+        registrationDeclarations.forEach(Runnable::run);
+        registrationDeclarations.clear();
     }
 
     /**
@@ -117,7 +118,7 @@ public abstract class Loader<F extends Feature> {
      * Deferred can change in size as it is iterated so use an oldschool for-i loop.
      */
     @SuppressWarnings("ForLoopReplaceableByForEach")
-    protected void deferred() {
+    public void finishRegistration() {
         for (int i = 0; i < deferred.size(); i++) {
             var runnable = deferred.get(i);
             runnable.run();
@@ -221,8 +222,20 @@ public abstract class Loader<F extends Feature> {
      * Add a runnable block to be called after feature instantation.
      * Typically this is used to delay object registration until all
      * features and their setup classes have had their constructors run.
-     * The deferred queue is executed by the deferred() method.
+     * The deferred queue is executed by the finishRegistration() method.
      */
+    public void declareRegistration(Runnable action) {
+        registrationDeclarations.add(action);
+    }
+
+    public void afterRegistration(Runnable action) {
+        if (deferredCompleted) {
+            action.run();
+        } else {
+            registerDeferred(action);
+        }
+    }
+
     public void registerDeferred(Runnable deferred) {
         if (deferredCompleted) {
             log.die("Cannot add a deferred runnable at this stage!");

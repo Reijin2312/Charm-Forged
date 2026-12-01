@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.item_hover_sorting.common;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -35,7 +35,7 @@ public final class Networking extends FeatureHolder<ItemHoverSorting> {
         }
 
         public static void send(int slotIndex, SortDirection sortDirection) {
-            ClientPlayNetworking.send(new C2SScrollOnHover(slotIndex, sortDirection));
+            PacketDistributor.sendToServer(new C2SScrollOnHover(slotIndex, sortDirection));
         }
     }
 }

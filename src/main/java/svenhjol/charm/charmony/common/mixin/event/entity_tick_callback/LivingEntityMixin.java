@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import svenhjol.charm.charmony.callback.EntityTickCallback;
+import svenhjol.charm.charmony.common.CommonEvents;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
@@ -14,6 +14,6 @@ public class LivingEntityMixin {
         at = @At("TAIL")
     )
     private void hookAiStep(CallbackInfo ci) {
-        EntityTickCallback.EVENT.invoker().interact((LivingEntity)(Object)this);
+        CommonEvents.handleEntityTick((LivingEntity)(Object)this);
     }
 }

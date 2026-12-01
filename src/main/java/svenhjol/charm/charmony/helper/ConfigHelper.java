@@ -1,7 +1,12 @@
 package svenhjol.charm.charmony.helper;
 
-import com.moandjiezana.toml.Toml;
-import net.fabricmc.loader.api.FabricLoader;
+import com.google.common.base.CaseFormat;
+import com.electronwill.nightconfig.core.CommentedConfig;
+import com.electronwill.nightconfig.core.file.FileNotFoundAction;
+import com.electronwill.nightconfig.toml.TomlParser;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLPaths;
 import svenhjol.charm.charmony.Charmony;
 import svenhjol.charm.charmony.Log;
 import svenhjol.charm.charmony.annotation.Configurable;
@@ -9,7 +14,6 @@ import svenhjol.charm.charmony.annotation.Feature;
 import svenhjol.charm.charmony.enums.Side;
 
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -25,12 +29,12 @@ public final class ConfigHelper {
     }
 
     public static boolean isModLoaded(String id) {
-        FabricLoader instance = FabricLoader.getInstance();
-        return instance.isModLoaded(id);
+        var mods = ModList.get();
+        return mods == null ? FMLLoader.getLoadingModList().getModFileById(id) != null : mods.isLoaded(id);
     }
 
     public static boolean isDevEnvironment() {
-        return FabricLoader.getInstance().isDevelopmentEnvironment();
+        return !FMLLoader.isProduction();
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
@@ -68,7 +72,7 @@ public final class ConfigHelper {
             
             if (toml.contains(path)) {
                 // If the "Enabled" path can be found in the config, use its value.
-                allSidesAreValid = allSidesAreValid && toml.getBoolean(path);
+                allSidesAreValid = allSidesAreValid && Boolean.TRUE.equals(toml.get(path));
             }
         }
         
@@ -80,26 +84,18 @@ public final class ConfigHelper {
     }
 
     public static Path configDir() {
-        return FabricLoader.getInstance().getConfigDir();
+        return FMLPaths.CONFIGDIR.get();
     }
 
     public static String filename(String modId, Side side) {
         return modId + "-" + side.getName();
     }
 
-    public static Toml read(String filename) {
-        var toml = new Toml();
-        var path = configPath(filename);
-        var file = path.toFile();
-
-        if (!file.exists()) {
-            return toml;
-        }
-
-        return toml.read(file);
+    public static CommentedConfig read(String filename) {
+        return new TomlParser().parse(configPath(filename), FileNotFoundAction.READ_NOTHING);
     }
 
-    static Path configPath(String filename) {
-        return Paths.get(configDir() + "/" + filename + ".toml");
+    private static Path configPath(String filename) {
+        return configDir().resolve(filename + ".toml");
     }
 }

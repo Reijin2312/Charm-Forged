@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.item_frame_hiding.common;
 
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,7 +23,7 @@ public final class Networking extends FeatureHolder<ItemFrameHiding> {
         static StreamCodec<FriendlyByteBuf, S2CAddAmethyst> CODEC = StreamCodec.of(S2CAddAmethyst::encode, S2CAddAmethyst::decode);
         
         public static void send(ServerPlayer player, BlockPos pos) {
-            ServerPlayNetworking.send(player, new S2CAddAmethyst(pos));
+            PacketDistributor.sendToPlayer(player, new S2CAddAmethyst(pos));
         }
 
         @Override
@@ -54,7 +54,7 @@ public final class Networking extends FeatureHolder<ItemFrameHiding> {
         static StreamCodec<FriendlyByteBuf, S2CRemoveAmethyst> CODEC = StreamCodec.of(S2CRemoveAmethyst::encode, S2CRemoveAmethyst::decode);
 
         public static void send(ServerPlayer player, BlockPos pos) {
-            ServerPlayNetworking.send(player, new S2CRemoveAmethyst(pos));
+            PacketDistributor.sendToPlayer(player, new S2CRemoveAmethyst(pos));
         }
         
         @Override

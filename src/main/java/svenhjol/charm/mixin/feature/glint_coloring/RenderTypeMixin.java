@@ -3,11 +3,9 @@ package svenhjol.charm.mixin.feature.glint_coloring;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import svenhjol.charm.charmony.Resolve;
 import svenhjol.charm.feature.glint_coloring.GlintColoringClient;
-import svenhjol.charm.feature.glint_coloring.client.Handlers;
 
 @Mixin(RenderType.class)
 public class RenderTypeMixin {
@@ -17,7 +15,7 @@ public class RenderTypeMixin {
             at = @At("RETURN")
     )
     private static RenderType hookGetArmorEntityGlint(RenderType original) {
-        var layer = glintColoring().getArmorEntityGlintRenderLayer();
+        var layer = Resolve.tryFeature(GlintColoringClient.class).map(feature -> feature.handlers.getArmorEntityGlintRenderLayer()).orElse(null);
         return layer != null ? layer : original;
     }
 
@@ -26,7 +24,7 @@ public class RenderTypeMixin {
             at = @At("RETURN")
     )
     private static RenderType hookGetEntityGlint(RenderType original) {
-        var layer = glintColoring().getEntityGlintRenderLayer();
+        var layer = Resolve.tryFeature(GlintColoringClient.class).map(feature -> feature.handlers.getEntityGlintRenderLayer()).orElse(null);
         return layer != null ? layer : original;
     }
 
@@ -35,7 +33,7 @@ public class RenderTypeMixin {
             at = @At("RETURN")
     )
     private static RenderType hookGetEntityGlintDirect(RenderType original) {
-        var layer = glintColoring().getDirectEntityGlintRenderLayer();
+        var layer = Resolve.tryFeature(GlintColoringClient.class).map(feature -> feature.handlers.getDirectEntityGlintRenderLayer()).orElse(null);
         return layer != null ? layer : original;
     }
 
@@ -44,12 +42,8 @@ public class RenderTypeMixin {
             at = @At("RETURN")
     )
     private static RenderType hookGetGlint(RenderType original) {
-        var layer = glintColoring().getGlintRenderLayer();
+        var layer = Resolve.tryFeature(GlintColoringClient.class).map(feature -> feature.handlers.getGlintRenderLayer()).orElse(null);
         return layer != null ? layer : original;
     }
 
-    @Unique
-    private static Handlers glintColoring() {
-        return Resolve.feature(GlintColoringClient.class).handlers;
-    }
 }

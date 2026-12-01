@@ -1,6 +1,5 @@
 package svenhjol.charm.feature.glint_coloring.client;
 
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderStateShard;
@@ -18,7 +17,7 @@ import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.SequencedMap;
+import java.util.function.Consumer;
 
 public final class Handlers extends FeatureHolder<GlintColoringClient> {
     public final Map<DyeColor, ResourceLocation> ITEM_TEXTURES = new HashMap<>();
@@ -28,11 +27,8 @@ public final class Handlers extends FeatureHolder<GlintColoringClient> {
     public final Map<DyeColor, RenderType> ENTITY_GLINT_DIRECT = new HashMap<>();
     public final Map<DyeColor, RenderType> ARMOR_ENTITY_GLINT = new HashMap<>();
 
-    private SequencedMap<RenderType, ByteBufferBuilder> builders;
     private ItemStack targetStack;
     private boolean enabled = false;
-
-    public static boolean initialized = false;
 
     public Handlers(GlintColoringClient feature) {
         super(feature);
@@ -50,9 +46,7 @@ public final class Handlers extends FeatureHolder<GlintColoringClient> {
         this.targetStack = targetStack;
     }
 
-    public void setBuilders(@Nullable SequencedMap<RenderType, ByteBufferBuilder> builders) {
-        this.builders = builders;
-        if (initialized || builders == null) return;
+    public void registerBuffers(Consumer<RenderType> register) {
 
         for (DyeColor dyeColor : DyeColor.values()) {
             ResourceLocation itemTexture;
@@ -74,9 +68,11 @@ public final class Handlers extends FeatureHolder<GlintColoringClient> {
             ENTITY_GLINT.put(dyeColor, createEntityGlint(colorName, ENTITY_TEXTURES.get(dyeColor)));
             ENTITY_GLINT_DIRECT.put(dyeColor, createDirectEntityGlint(colorName, ENTITY_TEXTURES.get(dyeColor)));
             ARMOR_ENTITY_GLINT.put(dyeColor, createArmorEntityGlint(colorName, ENTITY_TEXTURES.get(dyeColor)));
+            register.accept(GLINT.get(dyeColor));
+            register.accept(ENTITY_GLINT.get(dyeColor));
+            register.accept(ENTITY_GLINT_DIRECT.get(dyeColor));
+            register.accept(ARMOR_ENTITY_GLINT.get(dyeColor));
         }
-
-        initialized = true;
     }
 
     public RenderType createGlint(String color, ResourceLocation texture) {
@@ -94,7 +90,6 @@ public final class Handlers extends FeatureHolder<GlintColoringClient> {
                 .setTexturingState(RenderStateShard.GLINT_TEXTURING)
                 .createCompositeState(false));
 
-        getBuilders().put(renderLayer, new ByteBufferBuilder(renderLayer.bufferSize()));
         return renderLayer;
     }
 
@@ -114,7 +109,6 @@ public final class Handlers extends FeatureHolder<GlintColoringClient> {
                 .setOutputState(RenderStateShard.ITEM_ENTITY_TARGET)
                 .createCompositeState(false));
 
-        getBuilders().put(renderLayer, new ByteBufferBuilder(renderLayer.bufferSize()));
         return renderLayer;
     }
 
@@ -134,7 +128,6 @@ public final class Handlers extends FeatureHolder<GlintColoringClient> {
                 .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
                 .createCompositeState(false));
 
-        getBuilders().put(renderLayer, new ByteBufferBuilder(renderLayer.bufferSize()));
         return renderLayer;
     }
 
@@ -154,12 +147,7 @@ public final class Handlers extends FeatureHolder<GlintColoringClient> {
                 .setOutputState(RenderStateShard.ITEM_ENTITY_TARGET)
                 .createCompositeState(false));
 
-        getBuilders().put(renderLayer, new ByteBufferBuilder(renderLayer.bufferSize()));
         return renderLayer;
-    }
-
-    public SequencedMap<RenderType, ByteBufferBuilder> getBuilders() {
-        return builders;
     }
 
     @Nullable

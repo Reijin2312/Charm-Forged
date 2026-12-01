@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import svenhjol.charm.charmony.callback.RenderHeldItemCallback;
+import svenhjol.charm.charmony.client.ClientEvents;
 
 @Mixin(ItemInHandRenderer.class)
 public class ItemInHandRendererMixin {
@@ -25,7 +25,7 @@ public class ItemInHandRendererMixin {
         cancellable = true
     )
     private void hookRenderFirstPersonItem(AbstractClientPlayer player, float tickDelta, float pitch, InteractionHand hand, float swingProgress, ItemStack item, float equipProgress, PoseStack poseStack, MultiBufferSource bufferSource, int light, CallbackInfo ci) {
-        var result = RenderHeldItemCallback.EVENT.invoker().interact(tickDelta, pitch, hand, swingProgress, item, equipProgress, poseStack, bufferSource, light);
+        var result = ClientEvents.handleRenderHeldItem(tickDelta, pitch, hand, swingProgress, item, equipProgress, poseStack, bufferSource, light);
         if (result != InteractionResult.PASS) {
             ci.cancel();
         }

@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import svenhjol.charm.charmony.callback.BlockBreakSpeedCallback;
+import svenhjol.charm.charmony.common.CommonEvents;
 
 @SuppressWarnings("UnreachableCode")
 @Mixin(Player.class)
@@ -18,6 +18,6 @@ public class PlayerMixin {
     )
     private float hookGetDestroySpeed(float original, @Local(argsOnly = true) BlockState state) {
         var player = (Player)(Object)this;
-        return BlockBreakSpeedCallback.EVENT.invoker().interact(player, state, original);
+        return CommonEvents.handleBlockBreakSpeed(player, state, original);
     }
 }

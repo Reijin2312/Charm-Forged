@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.wood.azalea_wood.common;
 
-import net.fabricmc.loader.api.FabricLoader;
+import svenhjol.charm.charmony.helper.ConfigHelper;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.server.MinecraftServer;
@@ -30,15 +30,13 @@ public final class Registers extends RegisterHolder<AzaleaWood> {
         this.blockSetType = registry.blockSetType(material);
         this.woodType = registry.woodType(material);
 
-        registry.runnable(() -> {
-            CustomWood.register(feature, new WoodDefinition());
-        });
+        registry.declareRegistration(() -> CustomWood.register(feature, new WoodDefinition()));
     }
 
     @SuppressWarnings({"unchecked", "unused"})
     @Override
     public void onWorldLoaded(MinecraftServer server, ServerLevel level) {
-        if (FabricLoader.getInstance().isModLoaded("affinity")) {
+        if (ConfigHelper.isModLoaded("affinity")) {
             return;
         }
         var holder = CustomWood.holder(feature().registers.material.get());

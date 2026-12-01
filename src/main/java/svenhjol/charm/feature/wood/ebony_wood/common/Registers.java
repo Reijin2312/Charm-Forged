@@ -38,9 +38,7 @@ public final class Registers extends RegisterHolder<EbonyWood> {
         treePlacement = ResourceKey.create(Registries.PLACED_FEATURE, Charm.id("ebony_tree"));
         treesPlacement = ResourceKey.create(Registries.PLACED_FEATURE, Charm.id("ebony_trees"));
 
-        registry.runnable(() -> {
-            CustomWood.register(feature, new WoodDefinition());
-        });
+        registry.declareRegistration(() -> CustomWood.register(feature, new WoodDefinition()));
     }
 
     @Override

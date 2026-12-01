@@ -53,4 +53,8 @@ public class CharmParticle extends TextureSheetParticle {
         super.tick();
         setSpriteFromAge(spriteProvider);
     }
+    @Override
+    public void setAlpha(float alpha) {
+        super.setAlpha(alpha);
+    }
 }

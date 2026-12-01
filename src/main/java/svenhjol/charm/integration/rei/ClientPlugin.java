@@ -11,6 +11,7 @@ import svenhjol.charm.feature.kilns.client.Screen;
 import svenhjol.charm.feature.woodcutting.common.WoodcuttingRecipe;
 
 @SuppressWarnings({"UnstableApiUsage", "unchecked", "unsafe", "RedundantSuppression"})
+@me.shedaniel.rei.forge.REIPluginClient
 public final class ClientPlugin implements REIClientPlugin {
     @Override
     public void registerDisplays(DisplayRegistry registry) {

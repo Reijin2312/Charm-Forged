@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.crafting_from_inventory.client;
 
+import svenhjol.charm.charmony.client.mixin.access.ScreenInvoker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
@@ -34,7 +35,7 @@ public final class Handlers extends FeatureHolder<CraftingFromInventoryClient> {
             button -> sendOpenPortableCrafting());
 
         craftingButton.visible = hasCraftingTable();
-        inventoryScreen.addRenderableWidget(craftingButton);
+        ((ScreenInvoker) inventoryScreen).charm$addWidget(craftingButton);
     }
 
     public void screenRender(AbstractContainerScreen<?> screen, GuiGraphics guiGraphics, int mouseX, int mouseY) {

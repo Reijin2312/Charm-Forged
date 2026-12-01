@@ -1,5 +1,6 @@
 package svenhjol.charm.charmony.common.dispenser;
 
+import svenhjol.charm.charmony.common.mixin.access.DefaultDispenseItemBehaviorInvoker;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
@@ -28,7 +29,7 @@ public class CompositeDispenseItemBehavior extends DefaultDispenseItemBehavior {
         }
 
         if (originalBehavior instanceof DefaultDispenseItemBehavior defaultBehavior) {
-            return defaultBehavior.execute(blockSource, stack);
+            return ((DefaultDispenseItemBehaviorInvoker) defaultBehavior).charm$execute(blockSource, stack);
         } else {
             return super.execute(blockSource, stack);
         }

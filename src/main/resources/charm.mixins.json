@@ -2,8 +2,8 @@
   "required": true,
   "package": "svenhjol.charm.mixin",
   "compatibilityLevel": "JAVA_21",
-  "refmap": "${refmap_file}",
   "mixins": [
+    "feature.mineshaft_improvements.MineshaftPieceAccessor",
     "feature.animal_armor_enchanting.EnchantmentMixin",
     "feature.animal_armor_enchanting.MobMixin",
     "feature.animal_damage_immunity.LivingEntityMixin",
@@ -82,7 +82,6 @@
     "feature.glint_coloring.ElytraLayerMixin",
     "feature.glint_coloring.HumanoidArmorLayerMixin",
     "feature.glint_coloring.ItemRendererMixin",
-    "feature.glint_coloring.RenderBuffersMixin",
     "feature.glint_coloring.RenderTypeMixin",
     "feature.grindstone_disenchanting.GrindstoneScreenMixin",
     "feature.piglin_pointing.PiglinModelMixin",

@@ -2,8 +2,8 @@
   "required": true,
   "package": "svenhjol.charm.charmony.common.mixin",
   "compatibilityLevel": "JAVA_21",
-  "refmap": "${refmap_file}",
   "mixins": [
+    "access.DefaultDispenseItemBehaviorInvoker",
     "event.anvil_repair.AnvilMenuMixin",
     "event.anvil_update.AnvilMenuMixin",
     "event.apply_beacon_effects.BeaconBlockEntityMixin",

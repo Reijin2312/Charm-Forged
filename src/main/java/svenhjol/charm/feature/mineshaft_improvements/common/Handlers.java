@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftPieces;
+import svenhjol.charm.mixin.feature.mineshaft_improvements.MineshaftPieceAccessor;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftPieces.MineShaftCorridor;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
 import svenhjol.charm.charmony.feature.FeatureHolder;
@@ -27,7 +28,7 @@ public final class Handlers extends FeatureHolder<MineshaftImprovements> {
 
     public void generatePiece(StructurePiece piece, WorldGenLevel level, RandomSource random, BoundingBox box) {
         // Don't add any decoration to mesa mineshafts.
-        if (((MineshaftPieces.MineShaftPiece)piece).type == MineshaftStructure.Type.MESA) return;
+        if (((MineshaftPieceAccessor) piece).charm$getType() == MineshaftStructure.Type.MESA) return;
 
         if (piece instanceof MineShaftCorridor) {
             decorateCorridor((MineShaftCorridor)piece, level, random, box);

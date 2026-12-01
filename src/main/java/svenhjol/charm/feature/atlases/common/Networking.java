@@ -1,7 +1,6 @@
 package svenhjol.charm.feature.atlases.common;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -46,7 +45,7 @@ public final class Networking extends FeatureHolder<Atlases> {
             StreamCodec.of(S2CSwappedAtlasSlot::encode, S2CSwappedAtlasSlot::decode);
 
         public static void send(ServerPlayer player, int slot) {
-            ServerPlayNetworking.send(player, new S2CSwappedAtlasSlot(slot));
+            PacketDistributor.sendToPlayer(player, new S2CSwappedAtlasSlot(slot));
         }
 
         @Override
@@ -70,7 +69,7 @@ public final class Networking extends FeatureHolder<Atlases> {
             StreamCodec.of(S2CUpdateInventory::encode, S2CUpdateInventory::decode);
 
         public static void send(ServerPlayer player, int slot) {
-            ServerPlayNetworking.send(player, new S2CUpdateInventory(slot));
+            PacketDistributor.sendToPlayer(player, new S2CUpdateInventory(slot));
         }
 
         @Override
@@ -96,7 +95,7 @@ public final class Networking extends FeatureHolder<Atlases> {
             StreamCodec.of(C2SSwapAtlasSlot::encode, C2SSwapAtlasSlot::decode);
 
         public static void send(int slot) {
-            ClientPlayNetworking.send(new C2SSwapAtlasSlot(slot));
+            PacketDistributor.sendToServer(new C2SSwapAtlasSlot(slot));
         }
 
         @Override
@@ -120,7 +119,7 @@ public final class Networking extends FeatureHolder<Atlases> {
             StreamCodec.of(C2STransferAtlas::encode, C2STransferAtlas::decode);
 
         public static void send(int atlasSlot, int mapX, int mapZ, MoveMode moveMode) {
-            ClientPlayNetworking.send(new C2STransferAtlas(atlasSlot, mapX, mapZ, moveMode));
+            PacketDistributor.sendToServer(new C2STransferAtlas(atlasSlot, mapX, mapZ, moveMode));
         }
 
         @Override

@@ -3,16 +3,15 @@ package svenhjol.charm.charmony;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.toml.TomlFormat;
 import com.electronwill.nightconfig.toml.TomlWriter;
-import com.moandjiezana.toml.Toml;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLPaths;
 import svenhjol.charm.charmony.annotation.Configurable;
 import svenhjol.charm.charmony.feature.ChildFeature;
+import svenhjol.charm.charmony.helper.ConfigHelper;
 import svenhjol.charm.charmony.helper.DebugHelper;
 
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 
 public abstract class Config {
@@ -29,7 +28,7 @@ public abstract class Config {
     }
 
     public void readConfig(List<? extends Feature> features) {
-        var toml = read();
+        var toml = ConfigHelper.read(filename);
 
         // Apply values from the config file to the features.
         for (var feature : features) {
@@ -72,26 +71,16 @@ public abstract class Config {
                     // Get the config values that were set in the toml file and apply them to the feature objects.
                     if (toml.contains(featureName)) {
 
-                        // Get the set of key/value pairs for this feature.
-                        var featureKeys = toml.getTable(featureName);
-                        Map<String, Object> mappedKeys = new HashMap<>();
-
-                        // Key names sometimes have quotes, map to remove them.
-                        featureKeys.toMap().forEach((k, v) -> mappedKeys.put(k.replace("\"", ""), v));
-                        configValue = mappedKeys.get(fieldName);
+                        var featureKeys = new ArrayList<>(Arrays.asList(featureName.split("\\.")));
+                        featureKeys.add(fieldName);
+                        configValue = toml.get(featureKeys);
 
                         if (configValue != null) {
-                            // There's some weirdness with casting, deal with that here.
-                            if (fieldValue instanceof Integer && configValue instanceof Double) {
-                                configValue = (int) (double) configValue;
-                            }
-
-                            if (fieldValue instanceof Integer && configValue instanceof Long) {
-                                configValue = (int) (long) configValue;
-                            }
-
-                            if (fieldValue instanceof Float && configValue instanceof Double) {
-                                configValue = (float) (double) configValue;
+                            if (configValue instanceof Number number) {
+                                if (fieldValue instanceof Integer) configValue = number.intValue();
+                                if (fieldValue instanceof Float) configValue = number.floatValue();
+                                if (fieldValue instanceof Double) configValue = number.doubleValue();
+                                if (fieldValue instanceof Long) configValue = number.longValue();
                             }
 
                             // Set the class property.
@@ -207,18 +196,6 @@ public abstract class Config {
         return Optional.ofNullable(DEFAULT_FIELD_VALUES.get(field));
     }
 
-    private Toml read() {
-        var toml = new Toml();
-        var path = configPath();
-        var file = path.toFile();
-
-        if (!file.exists()) {
-            return toml;
-        }
-
-        return toml.read(file);
-    }
-
     private void write(CommentedConfig toml) {
         var path = configPath();
 
@@ -236,19 +213,19 @@ public abstract class Config {
     }
 
     private Path configPath() {
-        return Paths.get(FabricLoader.getInstance().getConfigDir() + "/" + filename + ".toml");
+        return FMLPaths.CONFIGDIR.get().resolve(filename + ".toml");
     }
 
     /**
      * Even though it seems that it should be isFeatureEnabled and the NOT check removed,
      * this needs to be an explicitly disabled check so that early mixin loading works.
      */
-    private boolean isFeatureDisabled(Toml toml, String featureName) {
+    private boolean isFeatureDisabled(CommentedConfig toml, String featureName) {
         var featurePath = featureName + ".Enabled";
-        return toml.contains(featurePath) && !toml.getBoolean(featurePath);
+        return toml.contains(featurePath) && Boolean.FALSE.equals(toml.get(featurePath));
     }
 
-    private boolean featureExistsInConfig(Toml toml, String featureName) {
+    private boolean featureExistsInConfig(CommentedConfig toml, String featureName) {
         var featurePath = featureName + ".Enabled";
         return toml.contains(featurePath);
     }

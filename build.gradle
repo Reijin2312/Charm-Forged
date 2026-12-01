@@ -1,59 +1,108 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 plugins {
-    id 'fabric-loom' version '1.7-SNAPSHOT'
-    id 'maven-publish'
-    id "net.darkhax.curseforgegradle" version "1.0.7"
-    id "com.modrinth.minotaur" version "2.+"
+    id 'java'
+    id 'net.neoforged.moddev' version "${moddev_version}"
 }
 
-apply from: "https://charmony.work/gradle/fabric.build.gradle"
-apply from: "https://charmony.work/gradle/fabric-include-toml.build.gradle"
-apply from: "https://charmony.work/gradle/fabric-ref-rei.build.gradle"
-apply from: "https://charmony.work/gradle/fabric-ref-modmenu.build.gradle"
+group = 'svenhjol'
+version = mod_version
+base.archivesName = 'charm-neoforge'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
+    mavenCentral()
     maven {
-        // CurseForge
-        url "https://www.cursemaven.com"
-        content {
-            includeGroup "curse.maven"
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven { url = 'https://maven.shedaniel.me/' }
+}
+
+dependencies {
+    compileOnly 'maven.modrinth:rei:b8gfS9Je'
+    compileOnly 'maven.modrinth:architectury-api:xGfBrBzj'
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + compileClasspath + main.runtimeClasspath
+    }
+}
+
+neoForge {
+    version = neoforge_version
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('build/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'charm'
         }
     }
-    maven {
-        // CurseForge
-        url = "https://api.modrinth.com/maven"
-        content {
-            includeGroup "curse.maven"
+    mods {
+        charm {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }
 
+def templates = fileTree('src/main/resources') { include '**/*.template.json' }
+def variantLists = fileTree('src/main/resources/META-INF/variants') { include '*.variants' }
+def expandedResources = layout.buildDirectory.dir('generated/charm-resources')
 
-task publishCurseForge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
-    group = 'publishing'
-    apiToken = System.getenv("CF_TOKEN")
-    def mainFile = upload(1016482, remapJar)
-    mainFile.displayName = "v${rootProject.version}"
-    mainFile.releaseType = "release"
-    mainFile.changelog = new File("$project.rootDir/CHANGELOG.md").getText('UTF-8')
-    mainFile.changelogType = "markdown"
-    mainFile.addModLoader("Fabric")
-    mainFile.addGameVersion("1.21.1")
+tasks.register('expandCharmResources') {
+    inputs.files(templates, variantLists)
+    outputs.dir(expandedResources)
+    doLast {
+        def destination = expandedResources.get().asFile
+        delete(destination)
+        def json = new JsonSlurper()
+        templates.visit { entry ->
+            if (entry.directory) return
+            def document = json.parse(entry.file, 'UTF-8')
+            def rows = document.variants instanceof List
+                ? document.variants
+                : file("src/main/resources/META-INF/variants/${document.variants}.variants").readLines('UTF-8').findAll { !it.isBlank() }
+            def keys = rows.first().split(/\|/, -1)
+            def template = JsonOutput.prettyPrint(JsonOutput.toJson(document.template))
+            rows.drop(1).each { row ->
+                def values = row.split(/\|/, -1)
+                if (values.length != keys.length) {
+                    throw new GradleException("Invalid variant '${row}' in ${entry.relativePath}")
+                }
+                def path = entry.relativePath.pathString.replace('.template.json', '.json')
+                def contents = template
+                keys.eachWithIndex { key, index ->
+                    path = path.replace(key, values[index])
+                    contents = contents.replace(key, values[index])
+                }
+                def output = new File(destination, path)
+                if (output.exists()) {
+                    throw new GradleException("Duplicate generated Charm resource ${path}")
+                }
+                output.parentFile.mkdirs()
+                output.setText(contents + '\n', 'UTF-8')
+            }
+        }
+    }
 }
 
-modrinth {
-    token = System.getenv("MODRINTH_TOKEN")
-    projectId = "charm-forked"
-    versionNumber = "${version}"
-    versionType = "release"
-    versionName = "Charm-Forked-${rootProject.version}+${minecraft_version}"
-    changelog = new File("$project.rootDir/CHANGELOG.md").getText('UTF-8')
-    uploadFile = remapJar
-    gameVersions = game_versions.split(", ").toList()
-    loaders = mod_loaders.split(", ").collect { return it.toLowerCase(Locale.ROOT) }
+tasks.named('processResources') {
+    from(tasks.named('expandCharmResources'))
+    exclude '**/*.template.json', 'META-INF/variants/**', 'fabric.mod.json', '*.accesswidener'
+    inputs.property 'mod_version', mod_version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(mod_version: mod_version)
+    }
 }
 
-task publishAll {
-    dependsOn('publishCurseForge')
-    dependsOn('modrinth')
-    group = 'publishing'
-}
+tasks.named('jar') { from('LICENSE') }

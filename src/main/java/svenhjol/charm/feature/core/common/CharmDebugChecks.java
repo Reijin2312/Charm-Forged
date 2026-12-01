@@ -21,7 +21,7 @@ public final class CharmDebugChecks {
             var toml = ConfigHelper.read(ConfigHelper.filename(Charm.ID, Side.COMMON));
             var key = "Core.\"" + ConfigHelper.DEBUG_MODE + "\"";
             if (toml.contains(key)) {
-                cachedDebugValue = toml.getBoolean(key);
+                cachedDebugValue = Boolean.TRUE.equals(toml.get(key));
             }
 
             hasCheckedDebugConfig = true;
@@ -38,7 +38,7 @@ public final class CharmDebugChecks {
             var toml = ConfigHelper.read(ConfigHelper.filename(Charm.ID, Side.COMMON));
             var key = "Core.\"" + ConfigHelper.MIXIN_DISABLE_MODE + "\"";
             if (toml.contains(key)) {
-                cachedMixinDisableValue = toml.getBoolean(key);
+                cachedMixinDisableValue = Boolean.TRUE.equals(toml.get(key));
             }
 
             hasCheckedMixinDisableConfig = true;

@@ -24,7 +24,7 @@ public final class Handlers extends FeatureHolder<TorchflowersEmitLight> {
             return Optional.of(cachedLightLevel);
         }
 
-        if (state.is(Blocks.TORCHFLOWER_CROP) && state.asState().getValue(TorchflowerCropBlock.AGE) == 1) {
+        if (state.is(Blocks.TORCHFLOWER_CROP) && state.getValue(TorchflowerCropBlock.AGE) == 1) {
             return Optional.of(cachedLightLevel / 2);
         }
 

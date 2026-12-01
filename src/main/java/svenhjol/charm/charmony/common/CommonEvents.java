@@ -1,148 +1,158 @@
 package svenhjol.charm.charmony.common;
 
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
-import net.fabricmc.fabric.api.event.player.*;
-import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
-import net.fabricmc.fabric.api.loot.v2.LootTableSource;
-import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionBrewing;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
-import svenhjol.charm.charmony.Charmony;
-import svenhjol.charm.charmony.Log;
-import svenhjol.charm.charmony.callback.BlockBreakSpeedCallback;
-import svenhjol.charm.charmony.callback.EntityTickCallback;
-import svenhjol.charm.charmony.callback.PlayerLoginCallback;
-import svenhjol.charm.charmony.callback.PlayerTickCallback;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import svenhjol.charm.charmony.event.*;
 
-import javax.annotation.Nullable;
-
 public final class CommonEvents {
-    private static final Log LOGGER = new Log(Charmony.ID, "CommonEvents");
-    private static boolean initialized = false;
-
-    private final CommonLoader loader;
+    private static boolean initialized;
     private final CommonRegistry registry;
 
     public CommonEvents(CommonLoader loader) {
-        this.loader = loader;
-        this.registry = loader.registry();
-
-        // These are events that are specific to an instance of a mod and its registry.
-        FabricBrewingRecipeRegistryBuilder.BUILD.register(this::handleBrewingRecipeRegister);
-
-        // Ensures global events are set up.
-        runOnce();
+        registry = loader.registry();
+        NeoForge.EVENT_BUS.addListener(this::registerBrewingRecipes);
+        if (!initialized) {
+            registerListeners();
+            initialized = true;
+        }
     }
 
-    public static void runOnce() {
-        if (initialized) return;
-
-        // These are global Fabric events that any mod/feature can observe.
-        AttackEntityCallback.EVENT.register(CommonEvents::handleAttackEntity);
-        PlayerBlockBreakEvents.BEFORE.register(CommonEvents::handleBlockBreak);
-        BlockBreakSpeedCallback.EVENT.register(CommonEvents::handleBlockBreakSpeed);
-        EntityTickCallback.EVENT.register(CommonEvents::handleEntityTick);
-        ServerLivingEntityEvents.AFTER_DEATH.register(CommonEvents::handleDeathEvent);
-        LootTableEvents.MODIFY.register(CommonEvents::handleLootTableModify);
-        PlayerLoginCallback.EVENT.register(CommonEvents::handlePlayerLogin);
-        PlayerTickCallback.EVENT.register(CommonEvents::handlePlayerTick);
-        ServerEntityEvents.ENTITY_LOAD.register(CommonEvents::handleServerEntityLoad);
-        ServerEntityEvents.ENTITY_UNLOAD.register(CommonEvents::handleServerEntityUnload);
-        ServerWorldEvents.LOAD.register(CommonEvents::handleServerWorldLoad);
-        UseBlockCallback.EVENT.register(CommonEvents::handleUseBlock);
-        UseItemCallback.EVENT.register(CommonEvents::handleUseItem);
-        UseEntityCallback.EVENT.register(CommonEvents::handleUseEntity);
-
-        LOGGER.debug("Called runOnce");
-        initialized = true;
+    private static void registerListeners() {
+        var bus = NeoForge.EVENT_BUS;
+        bus.addListener(CommonEvents::attackEntity);
+        bus.addListener(CommonEvents::updateAnvil);
+        bus.addListener(EventPriority.LOWEST, CommonEvents::breakBlock);
+        bus.addListener(EventPriority.LOWEST, CommonEvents::livingDeath);
+        bus.addListener(CommonEvents::modifyLootTable);
+        bus.addListener(CommonEvents::joinLevel);
+        bus.addListener(CommonEvents::leaveLevel);
+        bus.addListener(CommonEvents::loadLevel);
+        bus.addListener(CommonEvents::useBlock);
+        bus.addListener(CommonEvents::useItem);
+        bus.addListener(CommonEvents::useEntity);
     }
 
     public String id() {
         return registry.id();
     }
 
-    private void handleBrewingRecipeRegister(PotionBrewing.Builder builder) {
+    private void registerBrewingRecipes(RegisterBrewingRecipesEvent event) {
         for (var mix : registry.potionMixes()) {
-            builder.addMix(mix.input(), mix.reagent().get(), mix.output());
+            event.getBuilder().addMix(mix.input().get(), mix.reagent().get(), mix.output().get());
         }
     }
 
-    private static InteractionResult handleAttackEntity(Player player, Level level, InteractionHand handle,
-                                                        Entity entity, @Nullable EntityHitResult hitResult) {
-        return EntityAttackEvent.INSTANCE.invoke(player, level, handle, entity, hitResult);
+    private static void updateAnvil(net.neoforged.neoforge.event.AnvilUpdateEvent event) {
+        AnvilUpdateEvent.INSTANCE.invoke(event.getPlayer(), event.getLeft(), event.getRight(), event.getCost())
+            .ifPresent(recipe -> {
+                if (recipe.output.isEmpty()) {
+                    event.setCanceled(true);
+                } else {
+                    event.setOutput(recipe.output);
+                    event.setCost(recipe.experienceCost);
+                    event.setMaterialCost(recipe.materialCost);
+                }
+            });
     }
 
-    private static boolean handleBlockBreak(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity) {
-        return BlockBreakEvent.INSTANCE.invoke(level, pos, state, player);
+    private static void attackEntity(AttackEntityEvent event) {
+        var player = event.getEntity();
+        if (EntityAttackEvent.INSTANCE.invoke(player, player.level(), InteractionHand.MAIN_HAND, event.getTarget(), null) != InteractionResult.PASS) {
+            event.setCanceled(true);
+        }
     }
 
-    private static float handleBlockBreakSpeed(Player player, BlockState state, float originalSpeed) {
+    private static void breakBlock(BlockEvent.BreakEvent event) {
+        if (!BlockBreakEvent.INSTANCE.invoke(event.getPlayer().level(), event.getPos(), event.getState(), event.getPlayer())) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void livingDeath(LivingDeathEvent event) {
+        if (!event.getEntity().level().isClientSide()) {
+            EntityKilledEvent.INSTANCE.invoke(event.getEntity(), event.getSource());
+        }
+    }
+
+    private static void modifyLootTable(LootTableLoadEvent event) {
+        LootTableModifyEvent.INSTANCE.invoke(ResourceKey.create(Registries.LOOT_TABLE, event.getName()), event.getTable());
+    }
+
+    private static void joinLevel(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            EntityJoinEvent.INSTANCE.invoke(event.getEntity(), level);
+        }
+    }
+
+    private static void leaveLevel(EntityLeaveLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            EntityLeaveEvent.INSTANCE.invoke(event.getEntity(), level);
+        }
+    }
+
+    private static void loadLevel(LevelEvent.Load event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            LevelLoadEvent.INSTANCE.invoke(level.getServer(), level);
+        }
+    }
+
+    private static void useBlock(PlayerInteractEvent.RightClickBlock event) {
+        var result = BlockUseEvent.INSTANCE.invoke(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+        if (result != InteractionResult.PASS) {
+            event.setCancellationResult(result);
+            event.setCanceled(true);
+        }
+    }
+
+    private static void useItem(PlayerInteractEvent.RightClickItem event) {
+        var result = ItemUseEvent.INSTANCE.invoke(event.getEntity(), event.getLevel(), event.getHand());
+        if (result.getResult() != InteractionResult.PASS) {
+            event.getEntity().setItemInHand(event.getHand(), result.getObject());
+            event.setCancellationResult(result.getResult());
+            event.setCanceled(true);
+        }
+    }
+
+    private static void useEntity(PlayerInteractEvent.EntityInteractSpecific event) {
+        var hit = new EntityHitResult(event.getTarget(), event.getTarget().position().add(event.getLocalPos()));
+        var result = EntityUseEvent.INSTANCE.invoke(event.getEntity(), event.getLevel(), event.getHand(), event.getTarget(), hit);
+        if (result != InteractionResult.PASS) {
+            event.setCancellationResult(result);
+            event.setCanceled(true);
+        }
+    }
+
+    public static float handleBlockBreakSpeed(Player player, BlockState state, float originalSpeed) {
         return BlockBreakSpeedEvent.INSTANCE.invoke(player, state, originalSpeed);
     }
 
-    private static void handleDeathEvent(LivingEntity entity, DamageSource damageSource) {
-        EntityKilledEvent.INSTANCE.invoke(entity, damageSource);
-    }
-
-    private static void handleEntityTick(LivingEntity entity) {
+    public static void handleEntityTick(LivingEntity entity) {
         EntityTickEvent.INSTANCE.invoke(entity);
     }
 
-    private static void handleLootTableModify(ResourceKey<LootTable> key, LootTable.Builder builder, LootTableSource source) {
-        LootTableModifyEvent.INSTANCE.invoke(key, source, builder);
-    }
-
-    private static void handlePlayerLogin(Player player) {
+    public static void handlePlayerLogin(Player player) {
         PlayerLoginEvent.INSTANCE.invoke(player);
     }
 
-    private static void handlePlayerTick(Player player) {
+    public static void handlePlayerTick(Player player) {
         PlayerTickEvent.INSTANCE.invoke(player);
-    }
-
-    private static void handleServerEntityLoad(Entity entity, ServerLevel serverLevel) {
-        EntityJoinEvent.INSTANCE.invoke(entity, serverLevel);
-    }
-
-    private static void handleServerEntityUnload(Entity entity, Level level) {
-        EntityLeaveEvent.INSTANCE.invoke(entity, level);
-    }
-
-    private static void handleServerWorldLoad(MinecraftServer server, ServerLevel level) {
-        LevelLoadEvent.INSTANCE.invoke(server, level);
-    }
-
-    private static InteractionResult handleUseBlock(Player player, Level level, InteractionHand hand,
-                                                    BlockHitResult hitResult) {
-        return BlockUseEvent.INSTANCE.invoke(player, level, hand, hitResult);
-    }
-
-    private static InteractionResultHolder<ItemStack> handleUseItem(Player player, Level level, InteractionHand hand) {
-        return ItemUseEvent.INSTANCE.invoke(player, level, hand);
-    }
-
-    private static InteractionResult handleUseEntity(Player player, Level level, InteractionHand hand, Entity entity,
-                                                     @Nullable EntityHitResult hitResult) {
-        return EntityUseEvent.INSTANCE.invoke(player, level, hand, entity, hitResult);
     }
 }

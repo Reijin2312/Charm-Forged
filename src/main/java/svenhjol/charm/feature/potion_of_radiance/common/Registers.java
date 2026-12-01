@@ -21,13 +21,13 @@ public final class Registers extends RegisterHolder<PotionOfRadiance> {
         longPotion = registry.potion("long_radiance", LongRadiancePotion::new);
 
         registry.brewingRecipe(
-            Potions.AWKWARD,
+            () -> Potions.AWKWARD,
             () -> Items.TORCHFLOWER,
-            potion.get());
+            potion);
 
         registry.brewingRecipe(
-            potion.get(),
+            potion,
             () -> Items.REDSTONE,
-            longPotion.get());
+            longPotion);
     }
 }

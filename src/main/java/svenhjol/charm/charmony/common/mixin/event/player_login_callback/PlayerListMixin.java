@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import svenhjol.charm.charmony.callback.PlayerLoginCallback;
+import svenhjol.charm.charmony.common.CommonEvents;
 
 @Mixin(PlayerList.class)
 public class PlayerListMixin {
@@ -17,6 +17,6 @@ public class PlayerListMixin {
         at = @At("TAIL")
     )
     private void hookPlaceNewPlayer(Connection connection, ServerPlayer serverPlayer, CommonListenerCookie commonListenerCookie, CallbackInfo ci) {
-        PlayerLoginCallback.EVENT.invoker().interact(serverPlayer);
+        CommonEvents.handlePlayerLogin(serverPlayer);
     }
 }

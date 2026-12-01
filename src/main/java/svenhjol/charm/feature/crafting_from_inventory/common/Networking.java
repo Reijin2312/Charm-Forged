@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.crafting_from_inventory.common;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -20,7 +20,7 @@ public final class Networking extends FeatureHolder<CraftingFromInventory> {
             StreamCodec.of(C2SOpenPortableCrafting::encode, C2SOpenPortableCrafting::decode);
 
         public static void send() {
-            ClientPlayNetworking.send(new C2SOpenPortableCrafting());
+            PacketDistributor.sendToServer(new C2SOpenPortableCrafting());
         }
 
         @Override

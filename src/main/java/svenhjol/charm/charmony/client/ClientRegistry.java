@@ -1,13 +1,6 @@
 package svenhjol.charm.charmony.client;
 
 import com.mojang.datafixers.util.Pair;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeBookCategories;
@@ -20,10 +13,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -55,13 +48,21 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import svenhjol.charm.charmony.Log;
-import svenhjol.charm.charmony.client.deferred.DeferredParticle;
+import svenhjol.charm.charmony.network.CharmPayloads;
 import svenhjol.charm.charmony.helper.EnumHelper;
 
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 @SuppressWarnings("UnusedReturnValue")
@@ -70,12 +71,15 @@ public final class ClientRegistry implements svenhjol.charm.charmony.Registry {
     private static final List<Pair<String, ItemLike>> RECIPE_BOOK_CATEGORY_ENUMS = new ArrayList<>();
     private static final Map<RecipeBookType, List<RecipeBookCategories>> RECIPE_BOOK_CATEGORY_BY_TYPE = new HashMap<>();
     private static final Map<RecipeType<?>, RecipeBookCategories> RECIPE_BOOK_MAIN_CATEGORY = new HashMap<>();
-    private static final List<DeferredParticle> PARTICLES = new ArrayList<>();
+    private final List<Consumer<RegisterColorHandlersEvent.Block>> blockColors = new ArrayList<>();
 
     private final ClientLoader loader;
     private final Log log;
 
-    public ClientRegistry(ClientLoader loader) {
+    private final IEventBus modBus;
+
+    public ClientRegistry(ClientLoader loader, IEventBus modBus) {
+        this.modBus = modBus;
         this.loader = loader;
         this.log = new Log(loader.id(), this);
     }
@@ -91,23 +95,31 @@ public final class ClientRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public void blockColor(BlockColor blockColor, List<Supplier<? extends Block>> blocks) {
-        ColorProviderRegistry.BLOCK.register(blockColor, blocks.stream().map(Supplier::get).toList().toArray(Block[]::new));
+        blockColors.add(event ->
+            event.register(blockColor, blocks.stream().map(Supplier::get).toArray(Block[]::new)));
+    }
+
+    public void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        blockColors.forEach(registration -> registration.accept(event));
     }
 
     public <T extends BlockEntity> void blockEntityRenderer(Supplier<BlockEntityType<T>> supplier, Supplier<BlockEntityRendererProvider<T>> provider) {
-        loader.registerDeferred(() -> BlockEntityRenderers.register(supplier.get(), provider.get()));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+            event.registerBlockEntityRenderer(supplier.get(), provider.get()));
     }
 
     public <T extends Block> void blockRenderType(Supplier<T> block, Supplier<RenderType> renderType) {
-        loader.registerDeferred(() -> BlockRenderLayerMap.INSTANCE.putBlock(block.get(), renderType.get()));
+        loader.registerDeferred(() -> ItemBlockRenderTypes.setRenderLayer(block.get(), renderType.get()));
     }
 
     public <T extends Entity> void entityRenderer(Supplier<EntityType<T>> entity, Supplier<EntityRendererProvider<T>> provider) {
-        EntityRendererRegistry.register(entity.get(), provider.get());
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+            event.registerEntityRenderer(entity.get(), provider.get()));
     }
 
     public void itemColor(List<Supplier<? extends ItemLike>> items) {
-        ColorProviderRegistry.ITEM.register(this::handleItemColor, items.stream().map(Supplier::get).toList().toArray(ItemLike[]::new));
+        modBus.addListener((RegisterColorHandlersEvent.Item event) ->
+            event.register(this::handleItemColor, items.stream().map(Supplier::get).toArray(ItemLike[]::new)));
     }
 
     @SuppressWarnings("deprecation")
@@ -131,18 +143,25 @@ public final class ClientRegistry implements svenhjol.charm.charmony.Registry {
      * May be run late. Use this to conditionally add and item to the creative menu if the feature is enabled.
      */
     public <T extends ItemLike> void itemTab(T item, ResourceKey<CreativeModeTab> key, ItemLike showAfter) {
-        if (showAfter != null) {
-            ItemGroupEvents.modifyEntriesEvent(key)
-                .register(entries -> entries.addAfter(showAfter, item));
-        } else {
-            ItemGroupEvents.modifyEntriesEvent(key)
-                .register(entries -> entries.accept(item));
-        }
+        modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (!key.equals(event.getTabKey())) return;
+            if (showAfter != null) {
+                var preceding = new ItemStack(showAfter);
+                if (event.getParentEntries().contains(preceding) && event.getSearchEntries().contains(preceding)) {
+                    event.insertAfter(preceding, new ItemStack(item), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                    return;
+                }
+            }
+            event.accept(item);
+        });
     }
 
     public Supplier<String> key(String id, Supplier<KeyMapping> supplier) {
-        Supplier<KeyMapping> mapping = () -> KeyBindingHelper.registerKeyBinding(supplier.get());
-        loader.registerDeferred(() -> keyMappings.put(id, mapping.get()));
+        modBus.addListener((RegisterKeyMappingsEvent event) -> {
+            var mapping = supplier.get();
+            event.register(mapping);
+            keyMappings.put(id, mapping);
+        });
         return () -> id;
     }
 
@@ -151,31 +170,23 @@ public final class ClientRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public <T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> void menuScreen(Supplier<MenuType<T>> menuType, Supplier<MenuScreens.ScreenConstructor<T, U>> screenConstructor) {
-        loader.registerDeferred(() -> MenuScreens.register(menuType.get(), screenConstructor.get()));
+        modBus.addListener((RegisterMenuScreensEvent event) -> event.register(menuType.get(), screenConstructor.get()));
     }
 
     public Supplier<ModelLayerLocation> modelLayer(Supplier<ModelLayerLocation> location, Supplier<LayerDefinition> definition) {
-        loader.registerDeferred(() -> EntityModelLayerRegistry.registerModelLayer(location.get(), definition::get));
+        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) ->
+            event.registerLayerDefinition(location.get(), definition));
         return location;
     }
 
     public <T extends CustomPacketPayload> void packetReceiver(CustomPacketPayload.Type<T> type, Supplier<BiConsumer<Player, T>> handler) {
-        loader.registerDeferred(() -> ClientPlayNetworking.registerGlobalReceiver(type,
-            (packet, context) -> context.client().execute(() -> handler.get().accept(context.player(), packet))));
+        loader.registerDeferred(() -> CharmPayloads.clientHandler(type, handler));
     }
 
     public Supplier<ParticleEngine.SpriteParticleRegistration<SimpleParticleType>> particle(Supplier<SimpleParticleType> particleType,
                                                                                             Supplier<ParticleEngine.SpriteParticleRegistration<SimpleParticleType>> particleProvider) {
-        loader.registerDeferred(() -> PARTICLES.add(new DeferredParticle(particleType, particleProvider)));
+        modBus.addListener((RegisterParticleProvidersEvent event) -> event.registerSpriteSet(particleType.get(), particleProvider.get()));
         return particleProvider;
-    }
-
-    /**
-     * Particles are registered via mixin.
-     * @see svenhjol.charm.charmony.client.mixin.registry.particle_engine.ParticleEngineMixin
-     */
-    public static List<DeferredParticle> particles() {
-        return PARTICLES;
     }
 
     public <R extends Recipe<?>> void recipeBookCategory(String id, Supplier<RecipeType<R>> recipeType, Supplier<RecipeBookType> recipeBookType) {

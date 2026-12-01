@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.cooking_pots.common;
 
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -25,7 +25,7 @@ public final class Networking extends FeatureHolder<CookingPots> {
 
         public static void send(ServerLevel level, BlockPos pos) {
             PlayerHelper.getPlayersInRange(level, pos, 8.0d)
-                .forEach(player -> ServerPlayNetworking.send((ServerPlayer)player, new S2CAddedToCookingPot(pos)));
+                .forEach(player -> PacketDistributor.sendToPlayer((ServerPlayer)player, new S2CAddedToCookingPot(pos)));
         }
 
         @Override

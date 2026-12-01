@@ -1,5 +1,6 @@
 package svenhjol.charm.charmony.common;
 
+import net.neoforged.bus.api.IEventBus;
 import svenhjol.charm.charmony.Loader;
 import svenhjol.charm.charmony.Log;
 import svenhjol.charm.charmony.Resolve;
@@ -12,11 +13,11 @@ public class CommonLoader extends Loader<CommonFeature> {
     private final CommonRegistry registry;
     private final CommonEvents events;
 
-    protected CommonLoader(String id) {
+    protected CommonLoader(String id, IEventBus modBus) {
         super(id);
         this.log = new Log(id, this);
         this.config = new CommonConfig(this);
-        this.registry = new CommonRegistry(this);
+        this.registry = new CommonRegistry(this, modBus);
         this.events = new CommonEvents(this);
     }
 
@@ -29,8 +30,8 @@ public class CommonLoader extends Loader<CommonFeature> {
         return Optional.of(config);
     }
 
-    public static CommonLoader create(String id) {
-        return Resolve.register(new CommonLoader(id));
+    public static CommonLoader create(String id, IEventBus modBus) {
+        return Resolve.register(new CommonLoader(id, modBus));
     }
 
     @Override
