@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.casks.common;
 
+import net.minecraft.resources.ResourceKey;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -12,13 +13,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -28,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -43,8 +46,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 public class CaskBlock extends BaseEntityBlock implements FuelProvider, FeatureResolver<Casks> {
-    private static final DirectionProperty FACING = BlockStateProperties.FACING;
-    private static final MapCodec<CaskBlock> CODEC = simpleCodec(CaskBlock::new);
+    private static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     private static final VoxelShape X1, X2, X3, X4;
     private static final VoxelShape Y1, Y2, Y3, Y4;
     private static final VoxelShape Z1, Z2, Z3, Z4;
@@ -53,8 +55,8 @@ public class CaskBlock extends BaseEntityBlock implements FuelProvider, FeatureR
     private static final VoxelShape Z_SHAPE;
     private static final int FUEL_TIME = 300;
 
-    public CaskBlock() {
-        this(Properties.of()
+    public CaskBlock(ResourceKey<Block> key) {
+        this(Properties.of().setId(key)
             .strength(2.5f)
             .sound(SoundType.WOOD));
 
@@ -67,12 +69,7 @@ public class CaskBlock extends BaseEntityBlock implements FuelProvider, FeatureR
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hitResult) {
         return feature().handlers.playerAddToCask(stack, state, level, pos, player, hand, hitResult)
             .asItemInteractionResult(level.isClientSide());
@@ -116,7 +113,7 @@ public class CaskBlock extends BaseEntityBlock implements FuelProvider, FeatureR
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if (level.getBlockEntity(pos) instanceof CaskBlockEntity cask && cask.bottles > 0) {
             return Mth.lerpDiscrete((float)cask.bottles / (float) feature().maxBottles(), 0, 15);
         }
@@ -157,31 +154,6 @@ public class CaskBlock extends BaseEntityBlock implements FuelProvider, FeatureR
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, list, tooltipFlag);
-        var caskData = stack.get(feature().registers.caskData.get());
-
-        if (caskData == null || caskData.bottles() == 0) {
-            return;
-        }
-
-        list.add(Component.translatable("gui.charm.cask.bottles", caskData.bottles())
-            .withStyle(ChatFormatting.AQUA));
-
-        if (!caskData.effects().isEmpty()) {
-            for (var effect : caskData.effects()) {
-                var mobEffect = BuiltInRegistries.MOB_EFFECT.get(effect);
-                if (mobEffect == null) continue;
-                list.add(Component.translatable(mobEffect.getDescriptionId())
-                    .withStyle(ChatFormatting.BLUE));
-            }
-        } else {
-            list.add(Component.translatable("gui.charm.cask.only_contains_water")
-                .withStyle(ChatFormatting.BLUE));
-        }
-    }
-
-    @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextDouble() < 0.7d) {
             var blockEntity = level.getBlockEntity(pos);
@@ -189,7 +161,7 @@ public class CaskBlock extends BaseEntityBlock implements FuelProvider, FeatureR
             if (blockEntity instanceof CaskBlockEntity cask && cask.bottles > 0) {
                 var effects = cask.effects
                     .stream()
-                    .map(BuiltInRegistries.MOB_EFFECT::get)
+                    .map(BuiltInRegistries.MOB_EFFECT::getValue)
                     .filter(Objects::nonNull)
                     .toList();
 
@@ -253,8 +225,33 @@ public class CaskBlock extends BaseEntityBlock implements FuelProvider, FeatureR
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public BlockItem(Supplier<CaskBlock> block) {
-            super(block.get(), new Properties());
+        public BlockItem(Supplier<CaskBlock> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
+            super.appendHoverText(stack, context, display, tooltip, tooltipFlag);
+            var caskData = stack.get(((CaskBlock) getBlock()).feature().registers.caskData.get());
+
+            if (caskData == null || caskData.bottles() == 0) {
+                return;
+            }
+
+            tooltip.accept(Component.translatable("gui.charm.cask.bottles", caskData.bottles())
+                .withStyle(ChatFormatting.AQUA));
+
+            if (!caskData.effects().isEmpty()) {
+                for (var effect : caskData.effects()) {
+                    var mobEffect = BuiltInRegistries.MOB_EFFECT.getValue(effect);
+                    if (mobEffect == null) continue;
+                    tooltip.accept(Component.translatable(mobEffect.getDescriptionId())
+                        .withStyle(ChatFormatting.BLUE));
+                }
+            } else {
+                tooltip.accept(Component.translatable("gui.charm.cask.only_contains_water")
+                    .withStyle(ChatFormatting.BLUE));
+            }
         }
     }
 }

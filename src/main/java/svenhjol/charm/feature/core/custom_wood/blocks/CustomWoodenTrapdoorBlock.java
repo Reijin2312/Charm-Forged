@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.core.custom_wood.blocks;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -12,8 +13,8 @@ import java.util.function.Supplier;
 public class CustomWoodenTrapdoorBlock extends TrapDoorBlock implements IgniteProvider {
     protected final CustomMaterial material;
 
-    public CustomWoodenTrapdoorBlock(CustomWoodMaterial material) {
-        super(material.blockSetType(), material.blockProperties()
+    public CustomWoodenTrapdoorBlock(CustomWoodMaterial material, ResourceKey<Block> key) {
+        super(material.blockSetType(), material.blockProperties().setId(key)
             .noOcclusion()
             .strength(3.0F)
             .isValidSpawn((state, world, pos, type) -> false));
@@ -32,8 +33,8 @@ public class CustomWoodenTrapdoorBlock extends TrapDoorBlock implements IgnitePr
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public <T extends Block> BlockItem(Supplier<T> block) {
-            super(block.get(), new Item.Properties());
+        public <T extends Block> BlockItem(Supplier<T> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

@@ -8,8 +8,6 @@
     "access.ScreenInvoker",
     "event.mouse_scroll.MouseHandlerMixin",
     "event.player_tick_callback.LocalPlayerMixin",
-    "event.render_block_item.BlockEntityWithoutLevelRendererMixin",
-    "event.render_held_item_callback.ItemInHandRendererMixin",
     "event.render_screen_callback.AbstractContainerScreenMixin",
     "event.render_tooltip_callback.GuiGraphicsMixin",
     "event.render_tooltip_callback.ScreenMixin",

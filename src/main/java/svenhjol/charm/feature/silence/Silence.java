@@ -32,8 +32,7 @@ public final class Silence extends CommonFeature {
     private static boolean disableTelemetry = true;
 
     @Configurable(name = "Downgrade data fixer registered error", description = """
-        If true, downgrades the 'No data fixer registered' error to an info message.
-        This isn't really an error for modded entities.""")
+        If true, logs 'No data fixer registered' at INFO. Otherwise it uses the standard Minecraft log level.""")
     private static boolean downgradeDataFixerError = true;
 
     @Configurable(name = "Disable development mode connections", description = """

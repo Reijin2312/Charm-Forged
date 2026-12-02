@@ -4,7 +4,7 @@
     "criteria": {
       "has_the_recipe": {
         "conditions": {
-          "recipe": "charm:kilns/firing/COLOR_glazed_terracotta"
+          "recipes": "charm:kilns/firing/COLOR_glazed_terracotta"
         },
         "trigger": "minecraft:recipe_unlocked"
       },

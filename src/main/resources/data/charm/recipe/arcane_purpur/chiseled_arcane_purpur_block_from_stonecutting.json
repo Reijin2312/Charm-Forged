@@ -1,8 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "charm:arcane_purpur_block"
-  },
+  "ingredient": "charm:arcane_purpur_block",
   "result": {
     "id": "charm:chiseled_arcane_purpur_block",
     "count": 1

@@ -8,6 +8,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -47,10 +48,10 @@ public final class Handlers extends FeatureHolder<SuspiciousBlockCreating> {
         var result = makeSuspiciousBlock(level, d2, stack);
 
         if (result) {
-            itemEntity.kill();
+            itemEntity.kill((ServerLevel) itemEntity.level());
 
             // Do advancement for nearby players
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 feature().advancements.createdSuspiciousBlock((ServerLevel) level, pos);
             }
         }
@@ -67,13 +68,13 @@ public final class Handlers extends FeatureHolder<SuspiciousBlockCreating> {
 
         level.setBlockAndUpdate(pos, suspiciousBlock.defaultBlockState());
 
-        var opt = level.getBlockEntity(pos, BlockEntityType.BRUSHABLE_BLOCK);
+        var opt = level.getBlockEntity(pos, BlockEntityTypes.BRUSHABLE_BLOCK);
         if (opt.isPresent()) {
             var brushable = (BrushableBlockEntity) opt.get();
             brushable.lootTable = null;
             brushable.item = stack.copy();
 
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 var random = level.getRandom();
                 for (int i = 0; i < 18; i++) {
                     level.addParticle(ParticleTypes.ASH,

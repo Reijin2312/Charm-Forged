@@ -1,0 +1,10 @@
+{
+  "template": {
+    "parent": "minecraft:block/template_wall_sign",
+    "textures": {
+      "all": "charm:block/CUSTOM_WOOD_sign",
+      "particle": "charm:block/CUSTOM_WOOD_planks"
+    }
+  },
+  "variants": "custom_wood"
+}

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:kilns/firing/nether_brick"
+        "recipes": "charm:kilns/firing/nether_brick"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

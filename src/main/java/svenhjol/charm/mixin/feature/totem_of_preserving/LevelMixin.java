@@ -54,7 +54,7 @@ public abstract class LevelMixin {
 
     @Unique
     private boolean isProtected(BlockPos pos) {
-        var dimension = this.dimension().location();
+        var dimension = this.dimension().identifier();
         var feature = Resolve.feature(TotemOfPreserving.class);
         return feature.handlers.protectedPositions.containsKey(dimension)
             && feature.handlers.protectedPositions.get(dimension).contains(pos);

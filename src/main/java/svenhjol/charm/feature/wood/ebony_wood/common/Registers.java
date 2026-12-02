@@ -1,11 +1,13 @@
 package svenhjol.charm.feature.wood.ebony_wood.common;
 
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import svenhjol.charm.Charm;
 import svenhjol.charm.charmony.feature.RegisterHolder;
@@ -19,8 +21,8 @@ public final class Registers extends RegisterHolder<EbonyWood> {
     public final Supplier<BlockSetType> blockSetType;
     public final Supplier<WoodType> woodType;
     public final Supplier<CustomWoodMaterial> material;
-    public final ResourceKey<ConfiguredFeature<?, ?>> treeFeature;
-    public final ResourceKey<ConfiguredFeature<?, ?>> treesFeature;
+    public final ResourceKey<Feature> treeFeature;
+    public final ResourceKey<Feature> treesFeature;
     public final ResourceKey<PlacedFeature> treePlacement;
     public final ResourceKey<PlacedFeature> treesPlacement;
 
@@ -32,8 +34,10 @@ public final class Registers extends RegisterHolder<EbonyWood> {
         blockSetType = registry.blockSetType(material);
         woodType = registry.woodType(material);
 
-        treeFeature = ResourceKey.create(Registries.CONFIGURED_FEATURE, Charm.id("ebony_tree"));
-        treesFeature = ResourceKey.create(Registries.CONFIGURED_FEATURE, Charm.id("ebony_trees"));
+        registry.new Register<>(Registries.FEATURE_TYPE, () -> Registry.register(
+            BuiltInRegistries.FEATURE_TYPE, Charm.id("ebony_tree_patch"), EbonyTreePatchFeature.CODEC));
+        treeFeature = ResourceKey.create(Registries.FEATURE, Charm.id("ebony_tree"));
+        treesFeature = ResourceKey.create(Registries.FEATURE, Charm.id("ebony_trees"));
 
         treePlacement = ResourceKey.create(Registries.PLACED_FEATURE, Charm.id("ebony_tree"));
         treesPlacement = ResourceKey.create(Registries.PLACED_FEATURE, Charm.id("ebony_trees"));

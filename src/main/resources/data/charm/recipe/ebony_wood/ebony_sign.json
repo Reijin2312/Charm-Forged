@@ -6,12 +6,8 @@
     " X "
   ],
   "key": {
-    "#": {
-      "item": "charm:ebony_planks"
-    },
-    "X": {
-      "item": "minecraft:stick"
-    }
+    "#": "charm:ebony_planks",
+    "X": "minecraft:stick"
   },
   "result": {
     "id": "charm:ebony_sign",

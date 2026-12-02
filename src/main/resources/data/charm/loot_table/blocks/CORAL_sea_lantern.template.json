@@ -11,55 +11,41 @@
             "children": [
               {
                 "type": "minecraft:item",
-                "conditions": [
-                  {
-                    "condition": "minecraft:match_tool",
-                    "predicate": {
-                      "enchantments": [
-                        {
-                          "enchantment": "minecraft:silk_touch",
-                          "levels": {
-                            "min": 1
-                          }
-                        }
-                      ]
-                    }
-                  }
-                ],
-                "name": "charm:CORAL_sea_lantern"
+                "name": "charm:CORAL_sea_lantern",
+                "condition": "minecraft:tool/can_silk_touch"
               },
               {
                 "type": "minecraft:item",
-                "functions": [
+                "name": "minecraft:prismarine_crystals",
+                "modifier": [
                   {
-                    "function": "minecraft:set_count",
                     "count": {
                       "type": "minecraft:uniform",
                       "min": 2.0,
                       "max": 3.0
                     },
-                    "add": false
+                    "add": false,
+                    "type": "minecraft:set_count"
                   },
                   {
-                    "function": "minecraft:apply_bonus",
                     "enchantment": "minecraft:fortune",
                     "formula": "minecraft:uniform_bonus_count",
                     "parameters": {
                       "bonusMultiplier": 1
-                    }
+                    },
+                    "type": "minecraft:apply_bonus"
                   },
                   {
-                    "function": "minecraft:limit_count",
                     "limit": {
                       "max": 5.0,
                       "min": 1.0
-                    }
+                    },
+                    "type": "minecraft:limit_count"
                   },
                   {
-                    "function": "minecraft:explosion_decay"
+                    "type": "minecraft:explosion_decay"
                   }
-                ],
-                "name": "minecraft:prismarine_crystals"
+                ]
               }
             ]
           }

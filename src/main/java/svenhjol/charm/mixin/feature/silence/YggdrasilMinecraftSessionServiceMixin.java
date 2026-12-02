@@ -1,7 +1,7 @@
 package svenhjol.charm.mixin.feature.silence;
 
-import com.mojang.authlib.yggdrasil.ProfileResult;
-import com.mojang.authlib.yggdrasil.YggdrasilMinecraftSessionService;
+import com.mojang.authlib.services.ProfileResult;
+import com.mojang.authlib.services.MinecraftServicesSessionService;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -10,7 +10,7 @@ import svenhjol.charm.feature.silence.Silence;
 
 import java.util.UUID;
 
-@Mixin(YggdrasilMinecraftSessionService.class)
+@Mixin(MinecraftServicesSessionService.class)
 public class YggdrasilMinecraftSessionServiceMixin {
     @Inject(
         method = "fetchProfileUncached",

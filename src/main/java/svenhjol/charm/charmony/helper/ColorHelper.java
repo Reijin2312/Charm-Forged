@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony.helper;
 
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.DyeColor;
 
 public final class ColorHelper {
@@ -16,15 +16,15 @@ public final class ColorHelper {
         }
 
         public float getRed() {
-            return (float) FastColor.ARGB32.red(this.color) / 255.0f;
+            return (float) ARGB.red(this.color) / 255.0f;
         }
 
         public float getGreen() {
-            return (float)FastColor.ARGB32.green(this.color) / 255.0f;
+            return (float)ARGB.green(this.color) / 255.0f;
         }
 
         public float getBlue() {
-            return (float)FastColor.ARGB32.blue(this.color) / 255.0f;
+            return (float)ARGB.blue(this.color) / 255.0f;
         }
     }
 }

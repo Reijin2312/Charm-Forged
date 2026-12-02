@@ -6,12 +6,8 @@
     "PSP"
   ],
   "key": {
-    "S": {
-      "item": "charm:azalea_slab"
-    },
-    "P": {
-      "item": "charm:azalea_planks"
-    }
+    "S": "charm:azalea_slab",
+    "P": "charm:azalea_planks"
   },
   "result": {
     "id": "charm:azalea_barrel"

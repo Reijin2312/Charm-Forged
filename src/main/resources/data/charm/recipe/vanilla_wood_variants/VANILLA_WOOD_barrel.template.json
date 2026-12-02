@@ -7,12 +7,8 @@
       "PSP"
     ],
     "key": {
-      "S": {
-        "item": "minecraft:VANILLA_WOOD_slab"
-      },
-      "P": {
-        "item": "minecraft:VANILLA_WOOD_planks"
-      }
+      "S": "minecraft:VANILLA_WOOD_slab",
+      "P": "minecraft:VANILLA_WOOD_planks"
     },
     "result": {
       "id": "charm:VANILLA_WOOD_barrel"

@@ -1,0 +1,7 @@
+{
+  "type": "charm:ebony_tree_patch",
+  "feature": "charm:ebony_tree",
+  "tries": 5,
+  "xz_spread": 8,
+  "y_spread": 3
+}

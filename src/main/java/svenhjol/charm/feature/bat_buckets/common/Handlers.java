@@ -2,7 +2,9 @@ package svenhjol.charm.feature.bat_buckets.common;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -11,12 +13,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import svenhjol.charm.charmony.Resolve;
@@ -58,15 +61,15 @@ public final class Handlers extends FeatureHolder<BatBuckets> {
 
         if (!level.isClientSide() && !player.getAbilities().instabuild) {
             var x = pos.getX() + 0.5d + facing.getStepX();
-            var y = pos.getY() + 0.65d + (level.random.nextDouble() / 2.0d) + facing.getStepY();
+            var y = pos.getY() + 0.65d + (level.getRandom().nextDouble() / 2.0d) + facing.getStepY();
             var z = pos.getZ() + 0.5d + facing.getStepZ();
             var spawnPos = new BlockPos((int) x, (int) y, (int) z);
 
             // Spawn the bat.
-            MobHelper.spawn(EntityType.BAT, (ServerLevel)level, spawnPos, MobSpawnType.BUCKET, mob -> {
+            MobHelper.spawn(EntityTypes.BAT, (ServerLevel)level, spawnPos, EntitySpawnReason.BUCKET, mob -> {
                 var data = held.get(DataComponents.ENTITY_DATA);
                 if (data != null) {
-                    mob.readAdditionalSaveData(data.copyTag());
+                    mob.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data.copyTagWithoutId()));
                 }
                 playReleaseSound((ServerLevel)level, player.blockPosition());
 
@@ -79,19 +82,14 @@ public final class Handlers extends FeatureHolder<BatBuckets> {
             });
         }
 
-        player.swing(hand);
+        player.swingAndResetAttackStrength(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 
         if (!player.level().isClientSide()) {
             feature().advancements.usedBatBucket(player);
             player.addEffect(new MobEffectInstance(ECHOLOCATION.registers.mobEffect.get(), GLOW_TIME * 20));
         }
 
-        // Put empty bucket back in player's hand.
-        if (!player.getAbilities().instabuild) {
-            player.setItemInHand(hand, new ItemStack(Items.BUCKET));
-        }
-
-        return ItemStackResult.consume(held);
+        return ItemStackResult.consume(player.getAbilities().instabuild ? held : new ItemStack(Items.BUCKET));
     }
 
     @SuppressWarnings("unused")
@@ -118,20 +116,20 @@ public final class Handlers extends FeatureHolder<BatBuckets> {
 
     public boolean useBucketOnBat(Player player, ItemStack bucket, InteractionHand hand, Bat bat) {
         var batBucket = new ItemStack(feature().registers.bucketItem.get());
-        var tag = new CompoundTag();
-        bat.save(tag);
-        batBucket.set(DataComponents.ENTITY_DATA, CustomData.of(tag));
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, bat.registryAccess());
+        bat.saveWithoutId(output);
+        batBucket.set(DataComponents.ENTITY_DATA, TypedEntityData.of(EntityTypes.BAT, output.buildResult()));
 
         if (bucket.getCount() == 1) {
             player.setItemInHand(hand, batBucket);
         } else {
             bucket.shrink(1);
-            player.getInventory().placeItemBackInInventory(batBucket);
+            player.getInventory().placeItemBackInInventory(batBucket, net.minecraft.util.Prediction.SERVER_ONLY);
         }
 
         playGrabSound((ServerLevel)bat.level(), bat.blockPosition());
-        player.getCooldowns().addCooldown(feature().registers.bucketItem.get(), 30);
-        player.swing(hand);
+        player.getCooldowns().addCooldown(new ItemStack(feature().registers.bucketItem.get()), 30);
+        player.swingAndResetAttackStrength(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
         bat.discard();
 
         feature().advancements.capturedBat(player);

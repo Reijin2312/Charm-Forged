@@ -6,12 +6,8 @@
     "# #"
   ],
   "key": {
-    "#": {
-      "item": "minecraft:stick"
-    },
-    "P": {
-      "item": "charm:ebony_planks"
-    }
+    "#": "minecraft:stick",
+    "P": "charm:ebony_planks"
   },
   "result": {
     "id": "charm:ebony_ladder",

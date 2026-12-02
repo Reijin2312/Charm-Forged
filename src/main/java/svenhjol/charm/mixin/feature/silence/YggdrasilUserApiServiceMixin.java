@@ -1,14 +1,14 @@
 package svenhjol.charm.mixin.feature.silence;
 
 import com.mojang.authlib.minecraft.UserApiService;
-import com.mojang.authlib.yggdrasil.YggdrasilUserApiService;
+import com.mojang.authlib.services.MinecraftServicesUserApiService;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import svenhjol.charm.feature.silence.Silence;
 
-@Mixin(YggdrasilUserApiService.class)
+@Mixin(MinecraftServicesUserApiService.class)
 public class YggdrasilUserApiServiceMixin {
     @Inject(
         method = "fetchProperties",

@@ -15,8 +15,8 @@ public class BookshelfHolder {
         var material = holder.getMaterial();
         var id = holder.getMaterialName() + "_bookshelf";
 
-        block = registry.block(id, () -> new CustomBookshelfBlock(material));
-        item = registry.item(id, () -> new CustomBookshelfBlock.BlockItem(block));
+        block = registry.block(id, key -> new CustomBookshelfBlock(material, key));
+        item = registry.item(id, properties -> new CustomBookshelfBlock.BlockItem(block, properties));
 
         // Bookshelves can set on fire.
         registry.ignite(block);

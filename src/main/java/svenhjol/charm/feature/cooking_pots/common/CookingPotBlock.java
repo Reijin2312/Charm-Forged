@@ -1,13 +1,16 @@
 package svenhjol.charm.feature.cooking_pots.common;
 
+import net.minecraft.resources.ResourceKey;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -40,12 +43,11 @@ public class CookingPotBlock extends BaseEntityBlock implements FeatureResolver<
         Resolve.feature(CookingPots.class).handlers.maxPortions());
     public static EnumProperty<CookingStatus> COOKING_STATUS = EnumProperty.create("cooking_status", CookingStatus.class);
 
-    private static final MapCodec<CookingPotBlock> CODEC = simpleCodec(CookingPotBlock::new);
     private static final VoxelShape RAY_TRACE_SHAPE;
     private static final VoxelShape OUTLINE_SHAPE;
 
-    public CookingPotBlock() {
-        this(Properties.of()
+    public CookingPotBlock(ResourceKey<Block> key) {
+        this(Properties.of().setId(key)
             .requiresCorrectToolForDrops()
             .strength(2.0f)
             .mapColor(MapColor.COLOR_ORANGE)
@@ -62,15 +64,10 @@ public class CookingPotBlock extends BaseEntityBlock implements FeatureResolver<
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hitResult) {
         return feature().handlers.playerAddToPot(stack, state, level, pos, player, hand)
-            .asItemInteractionResult(level.isClientSide);
+            .asItemInteractionResult(level.isClientSide());
     }
 
     @Override
@@ -110,7 +107,7 @@ public class CookingPotBlock extends BaseEntityBlock implements FeatureResolver<
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         int portions = state.getValue(PORTIONS);
 
         if (!(level.getBlockEntity(pos) instanceof CookingPotBlockEntity pot)) {
@@ -135,12 +132,12 @@ public class CookingPotBlock extends BaseEntityBlock implements FeatureResolver<
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean inside) {
         if (level.getBlockEntity(pos) instanceof CookingPotBlockEntity pot) {
             feature().handlers.entityInside(level, pos, state, entity, pot);
             return;
         }
-        super.entityInside(state, level, pos, entity);
+        super.entityInside(state, level, pos, entity, effects, inside);
     }
 
     @Override
@@ -215,8 +212,8 @@ public class CookingPotBlock extends BaseEntityBlock implements FeatureResolver<
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public BlockItem(Supplier<CookingPotBlock> block) {
-            super(block.get(), new Properties());
+        public BlockItem(Supplier<CookingPotBlock> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 

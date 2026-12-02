@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:sugar_block/sugar_block_from_sugar"
+        "recipes": "charm:sugar_block/sugar_block_from_sugar"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

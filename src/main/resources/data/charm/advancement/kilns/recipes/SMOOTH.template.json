@@ -4,7 +4,7 @@
     "criteria": {
       "has_the_recipe": {
         "conditions": {
-          "recipe": "charm:kilns/firing/SMOOTH"
+          "recipes": "charm:kilns/firing/SMOOTH"
         },
         "trigger": "minecraft:recipe_unlocked"
       },

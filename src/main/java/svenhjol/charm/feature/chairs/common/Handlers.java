@@ -47,7 +47,7 @@ public final class Handlers extends FeatureHolder<Chairs> {
                 var result = player.startRiding(chair);
                 log().dev("Player is now riding");
                 if (result) {
-                    player.moveTo(chair.getX(), chair.getY(), chair.getZ());
+                    player.snapTo(chair.getX(), chair.getY(), chair.getZ());
                     player.setPos(chair.getX(), chair.getY(), chair.getZ());
                     log().dev("Moved player to chair pos");
                 }

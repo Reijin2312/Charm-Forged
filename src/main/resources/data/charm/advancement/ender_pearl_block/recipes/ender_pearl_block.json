@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:ender_pearl_block/ender_pearl_block_from_ender_pearls"
+        "recipes": "charm:ender_pearl_block/ender_pearl_block_from_ender_pearls"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

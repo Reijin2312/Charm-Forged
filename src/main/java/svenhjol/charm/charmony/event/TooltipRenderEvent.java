@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony.event;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.item.ItemStack;
 
@@ -13,7 +13,7 @@ public class TooltipRenderEvent extends CharmEvent<TooltipRenderEvent.Handler> {
 
     private TooltipRenderEvent() {}
 
-    public void invoke(GuiGraphics guiGraphics, List<ClientTooltipComponent> lines, int x, int y, @Nullable ItemStack stack) {
+    public void invoke(GuiGraphicsExtractor guiGraphics, List<ClientTooltipComponent> lines, int x, int y, @Nullable ItemStack stack) {
         for (var handler : getHandlers()) {
             handler.run(guiGraphics, lines, x, y, stack);
         }
@@ -21,6 +21,6 @@ public class TooltipRenderEvent extends CharmEvent<TooltipRenderEvent.Handler> {
 
     @FunctionalInterface
     public interface Handler {
-        void run(GuiGraphics guiGraphics, List<ClientTooltipComponent> lines, int x, int y, @Nullable ItemStack stack);
+        void run(GuiGraphicsExtractor guiGraphics, List<ClientTooltipComponent> lines, int x, int y, @Nullable ItemStack stack);
     }
 }

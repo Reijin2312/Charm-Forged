@@ -2,7 +2,12 @@ package svenhjol.charm.feature.mineshaft_improvements.common;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.vehicle.*;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
@@ -58,7 +63,7 @@ public final class Handlers extends FeatureHolder<MineshaftImprovements> {
                         var state = getRandom(registers.blocksForCeiling, random);
 
                         // if the ceiling block is a chain then attach a hanging lantern to it
-                        if (state.getBlock() == Blocks.CHAIN) {
+                        if (state.getBlock() == Blocks.IRON_CHAIN) {
                             piece.placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), x, 1, z, box);
                         }
 
@@ -76,7 +81,7 @@ public final class Handlers extends FeatureHolder<MineshaftImprovements> {
 
                 for (var iy = 0; iy < 3; iy++) {
                     for (var ix = 0; ix <= 2; ix++) {
-                        for (var iz = -1; iz <= 1; iz++) {
+                        for (var iz = Math.max(0, z - 1); iz <= Math.min(6, z + 1); iz++) {
                             var valid = validFloorBlock(piece, level, ix, iy, iz, box);
                             if (valid && random.nextFloat() < 0.7F) {
                                 var useState = random.nextBoolean() ? state1 : state2;
@@ -96,28 +101,26 @@ public final class Handlers extends FeatureHolder<MineshaftImprovements> {
             var loot = registers.minecartLoot
                 .get(random.nextInt(registers.minecartLoot.size()));
 
-            if (box.isInside(cartPos) && level.getBlockState(cartPos).isAir() && !level.getBlockState(cartPos.below()).isAir()) {
+            if (box.isInside(cartPos) && level.getBlockState(cartPos).isAir() && Blocks.RAIL.defaultBlockState().canSurvive(level, cartPos)) {
                 var blockState = Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, random.nextBoolean() ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST);
-                piece.placeBlock(level, blockState, x, y, z, box);
+                piece.placeBlock(level, blockState, 1, 0, 0, box);
 
-                AbstractMinecart minecart;
-                var serverLevel = level.getLevel();
-                var cartX = (double) cartPos.getX() + 0.5D;
-                var cartY = (double) cartPos.getY() + 0.5D;
-                var cartZ = (double) cartPos.getZ() + 0.5D;
-
+                EntityType<? extends AbstractMinecart> type = EntityTypes.MINECART;
                 if (random.nextFloat() < 0.4F) {
-                    minecart = new MinecartChest(serverLevel, cartX, cartY, cartZ);
-                    ((MinecartChest)minecart).setLootTable(loot, random.nextLong());
+                    type = EntityTypes.CHEST_MINECART;
                 } else if (random.nextFloat() < 0.4F) {
-                    minecart = new MinecartTNT(serverLevel, cartX, cartY, cartZ);
+                    type = EntityTypes.TNT_MINECART;
                 } else if (random.nextFloat() < 0.4F) {
-                    minecart = new MinecartFurnace(serverLevel, cartX, cartY, cartZ);
-                } else {
-                    minecart = new Minecart(serverLevel, cartX, cartY, cartZ);
+                    type = EntityTypes.FURNACE_MINECART;
                 }
-
-                level.addFreshEntity(minecart);
+                var minecart = AbstractMinecart.createMinecart(level.getLevel(), cartPos.getX() + 0.5D,
+                    cartPos.getY() + 0.5D, cartPos.getZ() + 0.5D, type, EntitySpawnReason.STRUCTURE, ItemStack.EMPTY, null);
+                if (minecart != null) {
+                    if (minecart instanceof MinecartChest chest) {
+                        chest.setLootTable(loot, random.nextLong());
+                    }
+                    level.addFreshEntity(minecart);
+                }
             }
         }
     }
@@ -126,26 +129,28 @@ public final class Handlers extends FeatureHolder<MineshaftImprovements> {
         var registers = feature().registers;
 
         if (!registers.blocksForRoom.isEmpty() && !registers.decorationsForRoom.isEmpty()) {
-            var bx = box.maxX() - box.minX();
-            var bz = box.maxZ() - box.minZ();
+            var room = piece.getBoundingBox();
+            int minX = Math.max(room.minX(), box.minX());
+            int maxX = Math.min(room.maxX(), box.maxX());
+            int minZ = Math.max(room.minZ(), box.minZ());
+            int maxZ = Math.min(room.maxZ(), box.maxZ());
 
-            if (bx <= 0) bx = 15;
-            if (bz <= 0) bz = 15;
-
-            for (int y = 1; y <= 2; y++) {
-                for (int x = 0; x <= bx; x++) {
-                    for (int z = 0; z <= bz; z++) {
+            for (int height = 1; height <= 2; height++) {
+                int y = room.minY() + height;
+                if (y < box.minY() || y > box.maxY()) continue;
+                for (int x = minX; x <= maxX; x++) {
+                    for (int z = minZ; z <= maxZ; z++) {
                         if (random.nextFloat() < feature().roomBlockChance()) {
                             BlockState state;
 
-                            if (y == 1) {
+                            if (height == 1) {
                                 state = random.nextFloat() < 0.5F ? getRandom(registers.blocksForRoom, random) : getRandom(registers.decorationsForRoom, random);
                             } else {
                                 if (random.nextFloat() < 0.5F) continue;
                                 state = getRandom(registers.blocksForRoom, random);
                             }
 
-                            var pos = new BlockPos(piece.getBoundingBox().minX() + x, piece.getBoundingBox().minY() + y, piece.getBoundingBox().minZ() + z);
+                            var pos = new BlockPos(x, y, z);
                             if (level.isEmptyBlock(pos)
                                 && level.getBlockState(pos.below()).isCollisionShapeFullBlock(level, pos.below())
                                 && !level.canSeeSkyFromBelowWater(pos)) {
@@ -165,15 +170,11 @@ public final class Handlers extends FeatureHolder<MineshaftImprovements> {
             piece.getWorldZ(x, z)
         );
 
-        var vecInside = box.isInside(blockpos);
-        var solidBelow = level.getBlockState(blockpos.below()).canOcclude();
-        var notSlabBelow = !(level.getBlockState(blockpos.below()).getBlock() instanceof SlabBlock);
-        var airAbove = level.isEmptyBlock(blockpos.above());
-
-        return vecInside
-               && solidBelow
-               && notSlabBelow
-               && airAbove;
+        if (!box.isInside(blockpos)) return false;
+        var below = level.getBlockState(blockpos.below());
+        return below.canOcclude()
+            && !(below.getBlock() instanceof SlabBlock)
+            && level.isEmptyBlock(blockpos.above());
     }
 
     public BlockState getRandom(List<BlockState> blocks, RandomSource random) {

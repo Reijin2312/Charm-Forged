@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:azalea_wood/azalea_fence"
+        "recipes": "charm:azalea_wood/azalea_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

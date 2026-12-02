@@ -4,7 +4,7 @@
     "criteria": {
       "has_the_recipe": {
         "conditions": {
-          "recipe": "charm:vanilla_wood_variants/chiseled_VANILLA_WOOD_bookshelf"
+          "recipes": "charm:vanilla_wood_variants/chiseled_VANILLA_WOOD_bookshelf"
         },
         "trigger": "minecraft:recipe_unlocked"
       },

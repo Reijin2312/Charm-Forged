@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:kilns/firing/stone"
+        "recipes": "charm:kilns/firing/stone"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -8,6 +8,8 @@ import svenhjol.charm.feature.villager_attracting.VillagerAttracting;
 public final class Registers extends RegisterHolder<VillagerAttracting> {
     public Registers(VillagerAttracting feature) {
         super(feature);
+        feature.registry().entityAttribute(() -> net.minecraft.world.entity.EntityTypes.VILLAGER,
+            () -> net.minecraft.world.entity.ai.attributes.Attributes.TEMPT_RANGE);
     }
 
     @Override

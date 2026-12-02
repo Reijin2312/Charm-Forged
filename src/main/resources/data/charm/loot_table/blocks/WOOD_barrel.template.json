@@ -7,20 +7,18 @@
         "entries": [
           {
             "type": "minecraft:item",
-            "functions": [
+            "name": "charm:WOOD_barrel",
+            "modifier": [
               {
-                "function": "minecraft:copy_name",
-                "source": "block_entity"
+                "source": "block_entity",
+                "type": "minecraft:copy_name"
               }
-            ],
-            "name": "charm:WOOD_barrel"
+            ]
           }
         ],
-        "conditions": [
-          {
-            "condition": "minecraft:survives_explosion"
-          }
-        ]
+        "condition": {
+          "type": "minecraft:survives_explosion"
+        }
       }
     ]
   },

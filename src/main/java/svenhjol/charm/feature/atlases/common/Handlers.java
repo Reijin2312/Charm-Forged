@@ -30,7 +30,7 @@ public final class Handlers extends FeatureHolder<Atlases> {
 
     public ItemStackResult useAtlasInHand(Level level, Player player, InteractionHand hand) {
         var held = player.getItemInHand(hand);
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return ItemStackResult.consume(held);
         }
 
@@ -52,7 +52,7 @@ public final class Handlers extends FeatureHolder<Atlases> {
         var blockstate = level.getBlockState(context.getClickedPos());
 
         if (blockstate.is(BlockTags.BANNERS)) {
-            if (!level.isClientSide && context.getPlayer() instanceof ServerPlayer) {
+            if (!level.isClientSide() && context.getPlayer() instanceof ServerPlayer) {
                 var inventory = AtlasInventory.get(level, context.getItemInHand());
                 var mapdata = inventory.getActiveMap(level);
 
@@ -204,7 +204,7 @@ public final class Handlers extends FeatureHolder<Atlases> {
     }
 
     public void playerTick(Player player) {
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             var serverPlayer = (ServerPlayer) player;
 
             for (var hand : InteractionHand.values()) {
@@ -227,7 +227,7 @@ public final class Handlers extends FeatureHolder<Atlases> {
 
     public int getSlotFromHand(Player player, InteractionHand hand) {
         if (hand == InteractionHand.MAIN_HAND) {
-            return player.getInventory().selected;
+            return player.getInventory().getSelectedSlot();
         } else {
             return player.getInventory().getContainerSize() - 1;
         }

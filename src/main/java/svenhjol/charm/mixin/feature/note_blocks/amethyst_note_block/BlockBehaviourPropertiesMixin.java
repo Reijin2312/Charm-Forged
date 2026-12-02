@@ -15,14 +15,14 @@ import java.util.Locale;
 @Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class BlockBehaviourPropertiesMixin {
     @Shadow
-    public abstract boolean is(Block block);
+    public abstract Block getBlock();
 
     @ModifyReturnValue(
             method = "instrument",
             at = @At("RETURN")
     )
     private NoteBlockInstrument hookInstrument(NoteBlockInstrument original) {
-        if (is(Blocks.AMETHYST_BLOCK)) {
+        if (getBlock() == Blocks.AMETHYST_BLOCK) {
             return NoteBlockInstrument
                     .valueOf(AmethystNoteBlock.NOTE_BLOCK_ID.toUpperCase(Locale.ROOT));
         }

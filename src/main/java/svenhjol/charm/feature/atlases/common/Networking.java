@@ -1,11 +1,13 @@
 package svenhjol.charm.feature.atlases.common;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ComplexItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
 import svenhjol.charm.Charm;
@@ -18,23 +20,19 @@ public final class Networking extends FeatureHolder<Atlases> {
     }
 
     public void sendMapToClient(ServerPlayer player, ItemStack map, boolean markDirty) {
-        if (map.getItem().isComplex()) {
-            if (markDirty) {
-                var mapData = MapItem.getSavedData(map, player.level());
+        var mapId = map.get(DataComponents.MAP_ID);
+        var mapData = MapItem.getSavedData(mapId, player.level());
+        if (mapId == null || mapData == null) {
+            return;
+        }
+        if (markDirty) {
+            mapData.setColorsDirty(0, 0);
+        }
 
-                if (mapData == null) {
-                    return;
-                }
-
-                mapData.setColorsDirty(0, 0);
-            }
-
-            map.getItem().inventoryTick(map, player.level(), player, -1, true);
-            var packet = ((ComplexItem) map.getItem()).getUpdatePacket(map, player.level(), player);
-
-            if (packet != null) {
-                player.connection.send(packet);
-            }
+        map.getItem().inventoryTick(map, player.level(), player, EquipmentSlot.MAINHAND);
+        var packet = mapData.getUpdatePacket(mapId, player);
+        if (packet != null) {
+            player.connection.send(packet);
         }
     }
 
@@ -95,7 +93,7 @@ public final class Networking extends FeatureHolder<Atlases> {
             StreamCodec.of(C2SSwapAtlasSlot::encode, C2SSwapAtlasSlot::decode);
 
         public static void send(int slot) {
-            PacketDistributor.sendToServer(new C2SSwapAtlasSlot(slot));
+            ClientPacketDistributor.sendToServer(new C2SSwapAtlasSlot(slot));
         }
 
         @Override
@@ -119,7 +117,7 @@ public final class Networking extends FeatureHolder<Atlases> {
             StreamCodec.of(C2STransferAtlas::encode, C2STransferAtlas::decode);
 
         public static void send(int atlasSlot, int mapX, int mapZ, MoveMode moveMode) {
-            PacketDistributor.sendToServer(new C2STransferAtlas(atlasSlot, mapX, mapZ, moveMode));
+            ClientPacketDistributor.sendToServer(new C2STransferAtlas(atlasSlot, mapX, mapZ, moveMode));
         }
 
         @Override

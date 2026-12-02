@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:kilns/firing/deepslate"
+        "recipes": "charm:kilns/firing/deepslate"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -19,10 +19,10 @@ public class WoodBlockHolder {
         var woodId = holder.getMaterialName() + "_wood";
         var strippedWoodId = "stripped_" + holder.getMaterialName() + "_wood";
 
-        block = registry.block(woodId, () -> new CustomLogBlock(material));
-        item = registry.item(woodId, () -> new CustomLogBlock.BlockItem(block));
-        strippedBlock = registry.block(strippedWoodId, () -> new CustomLogBlock(material));
-        strippedItem = registry.item(strippedWoodId, () -> new CustomLogBlock.BlockItem(strippedBlock));
+        block = registry.block(woodId, key -> new CustomLogBlock(material, key));
+        item = registry.item(woodId, properties -> new CustomLogBlock.BlockItem(block, properties));
+        strippedBlock = registry.block(strippedWoodId, key -> new CustomLogBlock(material, key));
+        strippedItem = registry.item(strippedWoodId, properties -> new CustomLogBlock.BlockItem(strippedBlock, properties));
 
         // Wood can set on fire.
         registry.ignite(block);

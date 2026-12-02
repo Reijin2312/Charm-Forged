@@ -5,12 +5,8 @@
     "#W#"
   ],
   "key": {
-    "#": {
-      "item": "minecraft:stick"
-    },
-    "W": {
-      "item": "charm:azalea_planks"
-    }
+    "#": "minecraft:stick",
+    "W": "charm:azalea_planks"
   },
   "result": {
     "id": "charm:azalea_fence_gate"

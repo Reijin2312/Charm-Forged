@@ -1,16 +1,11 @@
 package svenhjol.charm.feature.chairs.client;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import svenhjol.charm.feature.chairs.common.Chair;
 
-class EntityRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<Chair> {
-    public EntityRenderer(EntityRendererProvider.Context context) {
+final class EntityRenderer extends NoopRenderer<Chair> {
+    EntityRenderer(EntityRendererProvider.Context context) {
         super(context);
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(Chair entity) {
-        return null;
     }
 }

@@ -1,7 +1,7 @@
 package svenhjol.charm.feature.crafting_from_inventory.client;
 
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import svenhjol.charm.charmony.event.KeyPressEvent;
 import svenhjol.charm.charmony.event.ScreenRenderEvent;
 import svenhjol.charm.charmony.event.ScreenSetupEvent;
@@ -17,7 +17,7 @@ public final class Registers extends RegisterHolder<CraftingFromInventoryClient>
         super(feature);
 
         openPortableCraftingKey = feature().registry().key("open_portable_crafting",
-            () -> new KeyMapping("key.charm.open_portable_crafting", GLFW.GLFW_KEY_V, "key.categories.inventory"));
+            () -> new KeyMapping("key.charm.open_portable_crafting", InputConstants.KEY_V, KeyMapping.Category.INVENTORY));
     }
 
     @Override

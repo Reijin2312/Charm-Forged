@@ -3,7 +3,7 @@ package svenhjol.charm.feature.atlases.client;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import svenhjol.charm.charmony.event.HeldItemRenderEvent;
 import svenhjol.charm.charmony.event.KeyPressEvent;
 import svenhjol.charm.charmony.feature.RegisterHolder;
@@ -22,7 +22,7 @@ public final class Registers extends RegisterHolder<AtlasesClient> {
             () -> AtlasScreen::new);
 
         openAtlasKey = feature().registry().key("open_atlas",
-            () -> new KeyMapping("key.charm.open_atlas", GLFW.GLFW_KEY_R, "key.categories.inventory"));
+            () -> new KeyMapping("key.charm.open_atlas", InputConstants.KEY_R, KeyMapping.Category.INVENTORY));
 
         // Client packet receivers
         feature().registry().packetReceiver(Networking.S2CSwappedAtlasSlot.TYPE,

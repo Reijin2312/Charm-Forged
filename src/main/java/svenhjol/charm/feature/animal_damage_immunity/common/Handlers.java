@@ -42,6 +42,6 @@ public final class Handlers extends FeatureHolder<AnimalDamageImmunity> {
 
     public boolean isPet(Entity entity) {
         return (entity instanceof TamableAnimal && ((TamableAnimal) entity).isTame())
-            || (entity instanceof OwnableEntity && ((OwnableEntity) entity).getOwnerUUID() != null);
+            || (entity instanceof OwnableEntity && ((OwnableEntity) entity).getOwnerReference() != null);
     }
 }

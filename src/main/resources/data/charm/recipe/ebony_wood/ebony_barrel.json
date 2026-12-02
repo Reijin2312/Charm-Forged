@@ -6,12 +6,8 @@
     "PSP"
   ],
   "key": {
-    "S": {
-      "item": "charm:ebony_slab"
-    },
-    "P": {
-      "item": "charm:ebony_planks"
-    }
+    "S": "charm:ebony_slab",
+    "P": "charm:ebony_planks"
   },
   "result": {
     "id": "charm:ebony_barrel"

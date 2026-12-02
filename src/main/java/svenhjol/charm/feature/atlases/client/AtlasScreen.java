@@ -1,31 +1,28 @@
 package svenhjol.charm.feature.atlases.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.MapRenderer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.MapRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.MapRenderState;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import java.util.ArrayList;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-import org.joml.Matrix4f;
 import svenhjol.charm.Charm;
 import svenhjol.charm.charmony.client.screen.CharmContainerScreen;
 import svenhjol.charm.charmony.helper.KeyboardHelper;
-import svenhjol.charm.charmony.helper.MapHelper;
 import svenhjol.charm.feature.atlases.common.AtlasInventory;
 import svenhjol.charm.feature.atlases.common.Menu;
 import svenhjol.charm.feature.atlases.common.MoveMode;
@@ -45,9 +42,8 @@ import java.util.stream.Collector;
  */
 @SuppressWarnings("ConstantConditions")
 public class AtlasScreen extends CharmContainerScreen<Menu> {
-    private static final RenderType MAP_BACKGROUND = RenderType.text(
-        ResourceLocation.parse("textures/map/map_background.png"));
-    private static final ResourceLocation CONTAINER_BACKGROUND = Charm.id("textures/gui/atlas.png");
+    private static final Identifier MAP_BACKGROUND = Identifier.withDefaultNamespace("textures/map/map_background.png");
+    private static final Identifier CONTAINER_BACKGROUND = Charm.id("textures/gui/atlas.png");
 
     private static final int SIZE = 48;
     private static final int LEFT = 74;
@@ -58,7 +54,6 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
     private static final int MAX_MAPS = 8;
     private static final int NORMAL_SIZE = 128;
     private static final float BASE_SCALE = (float) SIZE / NORMAL_SIZE;
-    private static final int LIGHT = 240;
     private final WorldMap worldMap = new WorldMap();
     private final SingleMap singleMap = new SingleMap(null);
     private Map<ButtonDirection, AtlasImageButton> buttons;
@@ -70,9 +65,7 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
     private final Inventory inventory;
 
     public AtlasScreen(Menu menu, Inventory inv, Component title) {
-        super(menu, inv, title, CONTAINER_BACKGROUND);
-        this.imageWidth = 175;
-        this.imageHeight = 168;
+        super(menu, inv, title, CONTAINER_BACKGROUND, 175, 168);
         this.inventory = inv;
         this.player = inv.player;
     }
@@ -93,7 +86,7 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
             buttons.put(direction, createButton(direction));
         }
 
-        mapItemRenderer = minecraft.gameRenderer.getMapRenderer();
+        mapItemRenderer = minecraft.getMapRenderer();
     }
 
     private AtlasImageButton createButton(ButtonDirection dir) {
@@ -112,29 +105,23 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        super.render(guiGraphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
         updateGui();
         updateButtonState();
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        super.renderLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        super.extractLabels(guiGraphics, mouseX, mouseY);
         var pose = guiGraphics.pose();
 
-        pose.pushPose();
-        pose.translate(LEFT, TOP, 0);
-        pose.scale(BASE_SCALE, BASE_SCALE, 1);
-
-        var bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        var background = bufferSource.getBuffer(MAP_BACKGROUND);
-
-        MapHelper.drawBackgroundVertex(pose, LIGHT, background);
-
-        mapGui.render(guiGraphics, bufferSource, mouseX, mouseY);
-        bufferSource.endBatch();
-        pose.popPose();
+        pose.pushMatrix();
+        pose.translate(LEFT, TOP);
+        pose.scale(BASE_SCALE);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, MAP_BACKGROUND, -7, -7, 0, 0, 142, 142, 142, 142);
+        mapGui.render(guiGraphics, mouseX, mouseY);
+        pose.popMatrix();
     }
 
     private void updateGui() {
@@ -172,16 +159,16 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (mapGui.mouseClicked(mouseX, mouseY, button)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (mapGui.mouseClicked(event.x(), event.y(), event.button())) {
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickType type) {
-        if (type == ClickType.QUICK_MOVE) {
+    protected void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput type) {
+        if (type == ContainerInput.QUICK_MOVE) {
             C2STransferAtlas.send(this.slot, slot.index, -1, MoveMode.FROM_INVENTORY);
         } else {
             super.slotClicked(slot, slotId, mouseButton, type);
@@ -192,38 +179,26 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
         mapGui = gui;
     }
 
-    /**
-     * MapRenderer#draw
-     * @see MapRenderer
-     */
-    private void renderDecorations(PoseStack pose, MultiBufferSource buffer, MapItemSavedData mapData, float relativeScale, Predicate<MapDecoration> filter) {
-        int k = 0;
+    private void renderMap(GuiGraphicsExtractor graphics, MapId id, MapItemSavedData data, float markerScale,
+                           Predicate<MapRenderState.MapDecorationRenderState> filter) {
+        var state = new MapRenderState();
+        mapItemRenderer.extractRenderState(id, data, state);
+        var decorations = new ArrayList<>(state.decorations);
+        state.decorations.clear();
+        graphics.map(state);
 
-        var mapDecorationTextures = Minecraft.getInstance().getMapDecorationTextures();
-
-        for (var decoration : mapData.getDecorations()) {
-            if (!filter.test(decoration)) continue;
-
-            pose.pushPose();
-            pose.translate(decoration.x() / 2f + 64, decoration.y() / 2f + 64, 0.02);
-            pose.mulPose(Axis.ZP.rotationDegrees(decoration.rot() * 22.5f));
-            pose.scale(relativeScale * 4, relativeScale * 4, 3);
-            pose.translate(-0.125, 0.125, 0);
-            var textureAtlasSprite = mapDecorationTextures.get(decoration);
-            float f1 = textureAtlasSprite.getU0();
-            float f2 = textureAtlasSprite.getV0();
-            float f3 = textureAtlasSprite.getU1();
-            float f4 = textureAtlasSprite.getV1();
-            Matrix4f matrix4f = pose.last().pose();
-            VertexConsumer builder = buffer.getBuffer(RenderType.text(textureAtlasSprite.atlasLocation()));
-            float z = k * 0.001f;
-            builder.addVertex(matrix4f, -1, 1, z).setColor(255, 255, 255, 255).setUv(f1, f2).setLight(LIGHT);
-            builder.addVertex(matrix4f, 1, 1, z).setColor(255, 255, 255, 255).setUv(f3, f2).setLight(LIGHT);
-            builder.addVertex(matrix4f, 1, -1, z).setColor(255, 255, 255, 255).setUv(f3, f4).setLight(LIGHT);
-            builder.addVertex(matrix4f, -1, -1, z).setColor(255, 255, 255, 255).setUv(f1, f4).setLight(LIGHT);
-            pose.popPose();
-
-            ++k;
+        var pose = graphics.pose();
+        for (var decoration : decorations) {
+            if (decoration.atlasSprite == null || !filter.test(decoration)) {
+                continue;
+            }
+            pose.pushMatrix();
+            pose.translate(decoration.x * 0.5f + 64, decoration.y * 0.5f + 64);
+            pose.rotate(decoration.rot * ((float) Math.PI / 8f));
+            pose.scale(markerScale * 4f);
+            pose.translate(-0.125f, -0.125f);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, decoration.atlasSprite, -1, -1, 2, 2);
+            pose.popMatrix();
         }
     }
 
@@ -261,7 +236,7 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
     }
 
     private interface MapGui {
-        void render(GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, int mouseX, int mouseY);
+        void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY);
 
         default boolean mouseClicked(double mouseX, double mouseY, int button) {
             return false;
@@ -338,7 +313,7 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, int mouseX, int mouseY) {
+        public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
             final Minecraft mc = Minecraft.getInstance();
             final Level level = mc.level;
             if (level == null || !updateExtremes()) {
@@ -357,37 +332,33 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
                 }
                 var mapId = mapInfo.getValue().mapId;
                 var mapData = level.getMapData(mapId);
-//                MapItemSavedData mapData = level.getMapData(MapItem.makeKey(mapId));
                 if (mapData != null) {
                     var pose = guiGraphics.pose();
-                    pose.pushPose();
-                    pose.translate(mapSize * (key.x - currentMin.x), mapSize * (key.y - currentMin.y), 0.1);
-                    pose.scale(mapScale, mapScale, 1);
-                    mapItemRenderer.render(pose, bufferSource, mapId, mapData, false, LIGHT);
-                    pose.translate(0, 0, 0.2);
-                    renderDecorations(pose, bufferSource, mapData, 1.5f * mapDistance,
-                        it -> it.type() != MapDecorationTypes.PLAYER_OFF_MAP && it.type() != MapDecorationTypes.PLAYER_OFF_LIMITS &&
-                            (it.type() != MapDecorationTypes.PLAYER || key.equals(playerIndex)));
-                    pose.popPose();
+                    pose.pushMatrix();
+                    pose.translate(mapSize * (key.x - currentMin.x), mapSize * (key.y - currentMin.y));
+                    pose.scale(mapScale);
+                    renderMap(guiGraphics, mapId, mapData, 1.5f * mapDistance,
+                        icon -> !icon.type.is(MapDecorationTypes.PLAYER_OFF_MAP) && !icon.type.is(MapDecorationTypes.PLAYER_OFF_LIMITS)
+                            && (!icon.type.is(MapDecorationTypes.PLAYER) || key.equals(playerIndex)));
+                    pose.popMatrix();
                 }
             }
             drawLines(guiGraphics);
         }
 
-        private void drawLines(GuiGraphics guiGraphics) {
+        private void drawLines(GuiGraphicsExtractor guiGraphics) {
             var pose = guiGraphics.pose();
-            pose.pushPose();
-            pose.translate(0, 0, 0.2);
+            pose.pushMatrix();
             // need to revert the base scale to avoid some lines being to thin to be drawn
-            pose.scale(0.5f / BASE_SCALE, 0.5f / BASE_SCALE, 1);
+            pose.scale(0.5f / BASE_SCALE);
 
             for (int xLine = 1; xLine < mapDistance; ++xLine) {
-                guiGraphics.vLine(xLine * 2 * SIZE / mapDistance, 0, 2 * SIZE, -1);
+                guiGraphics.verticalLine(xLine * 2 * SIZE / mapDistance, 0, 2 * SIZE, -1);
             }
             for (int yLine = 1; yLine < mapDistance; ++yLine) {
-                guiGraphics.hLine(0, 2 * SIZE, yLine * 2 * SIZE / mapDistance, -1);
+                guiGraphics.horizontalLine(0, 2 * SIZE, yLine * 2 * SIZE / mapDistance, -1);
             }
-            pose.popPose();
+            pose.popMatrix();
         }
 
         @Override
@@ -478,7 +449,7 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, int mouseX, int mouseY) {
+        public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
             Minecraft mc = Minecraft.getInstance();
             var level = mc.level;
 
@@ -491,12 +462,7 @@ public class AtlasScreen extends CharmContainerScreen<Menu> {
                 var mapData = level.getMapData(mapId);
 
                 if (mapData != null) {
-                    var pose = guiGraphics.pose();
-                    pose.pushPose();
-                    pose.translate(0, 0, 1);
-                    mapItemRenderer.render(pose, bufferSource, mapId, mapData, true, LIGHT);
-                    renderDecorations(pose, bufferSource, mapData, 2f, it -> true);
-                    pose.popPose();
+                    renderMap(guiGraphics, mapId, mapData, 2f, icon -> true);
                 }
             }
         }

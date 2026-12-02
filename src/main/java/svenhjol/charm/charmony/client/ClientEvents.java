@@ -3,12 +3,12 @@ package svenhjol.charm.charmony.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
@@ -86,7 +86,7 @@ public final class ClientEvents {
         handleHudRender(event.getGuiGraphics(), event.getPartialTick());
     }
 
-    private static void handleHudRender(GuiGraphics guiGraphics, DeltaTracker tickDelta) {
+    private static void handleHudRender(GuiGraphicsExtractor guiGraphics, DeltaTracker tickDelta) {
         HudRenderEvent.INSTANCE.getHandlers().forEach(
             handler -> handler.run(guiGraphics, tickDelta));
     }
@@ -95,7 +95,7 @@ public final class ClientEvents {
         Minecraft.getInstance().execute(() -> SoundPlayEvent.INSTANCE.invoke(event.getEngine(), event.getSound()));
     }
 
-    public static InteractionResult handleRenderHeldItem(float tickDelta, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress, PoseStack poseStack, MultiBufferSource bufferSource, int light) {
+    public static InteractionResult handleRenderHeldItem(float tickDelta, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress, PoseStack poseStack, SubmitNodeCollector bufferSource, int light) {
         for (var handler : HeldItemRenderEvent.INSTANCE.getHandlers()) {
             var result = handler.run(tickDelta, pitch, hand, swingProgress, stack, equipProgress, poseStack, bufferSource, light);
             if (result != InteractionResult.PASS) {
@@ -105,7 +105,7 @@ public final class ClientEvents {
         return InteractionResult.PASS;
     }
 
-    public static void handleRenderScreen(AbstractContainerScreen<?> container, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public static void handleRenderScreen(AbstractContainerScreen<?> container, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         ScreenRenderEvent.INSTANCE.getHandlers().forEach(
             handler -> handler.run(container, guiGraphics, mouseX, mouseY));
     }
@@ -115,7 +115,7 @@ public final class ClientEvents {
             handler -> handler.run(screen));
     }
 
-    public static void handleRenderTooltip(GuiGraphics guiGraphics, ItemStack itemStack, List<ClientTooltipComponent> lines, int x, int y) {
+    public static void handleRenderTooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, List<ClientTooltipComponent> lines, int x, int y) {
         TooltipRenderEvent.INSTANCE.invoke(guiGraphics, lines, x, y, itemStack);
     }
 

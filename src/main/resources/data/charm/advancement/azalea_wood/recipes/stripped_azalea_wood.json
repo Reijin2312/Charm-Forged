@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:azalea_wood/stripped_azalea_wood"
+        "recipes": "charm:azalea_wood/stripped_azalea_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

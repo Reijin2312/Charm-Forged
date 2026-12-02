@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:kilns/firing/terracotta"
+        "recipes": "charm:kilns/firing/terracotta"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony.helper;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import svenhjol.charm.charmony.Charmony;
 import svenhjol.charm.charmony.Log;
 
@@ -18,7 +18,7 @@ public final class ResourceLocationHelper {
      * @return True if the resource is matched
      */
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public static boolean match(ResourceLocation res, List<String> exactMatches, List<String> fuzzyMatches) {
+    public static boolean match(Identifier res, List<String> exactMatches, List<String> fuzzyMatches) {
         String path;
         var id = res.toString();
 

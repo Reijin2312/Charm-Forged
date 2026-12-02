@@ -12,15 +12,9 @@ public final class Registers extends RegisterHolder<KilnsClient> {
         super(feature);
         var registry = feature().registry();
         var common = feature().linked();
-
-        // Early registration of enums.
-        registry.recipeBookCategoryEnum("kiln_search", () -> Items.COMPASS);
-        registry.recipeBookCategoryEnum("kiln", common.registers.block);
-
         registry.menuScreen(common.registers.menu, () -> Screen::new);
-        registry.recipeBookCategory("kiln",
-            Resolve.feature(Firing.class).registers.recipeType,
-            common.registers.recipeBookType);
+        registry.recipeBookSearchCategory(Screen.SEARCH, Resolve.feature(Firing.class).registers.recipeBookCategory);
+
     }
 
     @Override

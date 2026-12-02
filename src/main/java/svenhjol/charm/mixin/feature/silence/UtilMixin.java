@@ -1,6 +1,6 @@
 package svenhjol.charm.mixin.feature.silence;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +13,7 @@ public class UtilMixin {
         method = "doFetchChoiceType",
         at = @At(
             value = "INVOKE",
-            target = "Lorg/slf4j/Logger;error(Ljava/lang/String;Ljava/lang/Object;)V",
+            target = "Lorg/slf4j/Logger;debug(Ljava/lang/String;Ljava/lang/Object;)V",
             remap = false
         )
     )
@@ -22,7 +22,7 @@ public class UtilMixin {
             LOGGER.info(message, entity);
         } else {
             // Vanilla behavior.
-            LOGGER.error(message, entity);
+            LOGGER.debug(message, entity);
         }
     }
 }

@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.ItemCombinerMenu;
+import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
@@ -24,8 +25,8 @@ public abstract class SmithingMenuMixin extends ItemCombinerMenu {
     @Unique
     private @Nullable Player player;
 
-    public SmithingMenuMixin(@Nullable MenuType<?> menuType, int i, Inventory inventory, ContainerLevelAccess access) {
-        super(menuType, i, inventory, access);
+    public SmithingMenuMixin(@Nullable MenuType<?> menuType, int i, Inventory inventory, ContainerLevelAccess access, ItemCombinerMenuSlotDefinition slots) {
+        super(menuType, i, inventory, access, slots);
     }
 
     @Override
@@ -74,22 +75,15 @@ public abstract class SmithingMenuMixin extends ItemCombinerMenu {
         return original;
     }
 
-    @ModifyReturnValue(
-            method = "mayPickup",
-            at = @At("RETURN")
-    )
-    private boolean hookMayPickup(boolean original) {
+    @Override
+    protected boolean mayPickup(Player player, boolean hasItem) {
         var instance = SmithingTableEvents.instance(player);
         if (instance != null) {
             var result = SmithingTableEvents.CAN_TAKE.invoke(instance, player);
-
-            if (result == InteractionResult.SUCCESS) {
-                return true;
-            } else if (result == InteractionResult.FAIL) {
-                return false;
-            }
+            if (result == InteractionResult.SUCCESS) return true;
+            if (result == InteractionResult.FAIL) return false;
         }
-        return original;
+        return super.mayPickup(player, hasItem);
     }
 
     @Inject(

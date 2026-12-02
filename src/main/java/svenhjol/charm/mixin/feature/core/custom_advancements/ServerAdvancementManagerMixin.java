@@ -1,35 +1,21 @@
 package svenhjol.charm.mixin.feature.core.custom_advancements;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import net.minecraft.resources.ResourceLocation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import java.util.stream.Stream;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.core.Holder;
 import net.minecraft.server.ServerAdvancementManager;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
 import svenhjol.charm.charmony.Resolve;
 import svenhjol.charm.feature.core.custom_advancements.CustomAdvancements;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @Mixin(ServerAdvancementManager.class)
-public abstract class ServerAdvancementManagerMixin extends SimpleJsonResourceReloadListener {
-    public ServerAdvancementManagerMixin(Gson gson, String string) {
-        super(gson, string);
-    }
-
-    @Override
-    protected Map<ResourceLocation, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+public abstract class ServerAdvancementManagerMixin {
+    @ModifyExpressionValue(method = "<init>", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/core/HolderLookup$RegistryLookup;listElements()Ljava/util/stream/Stream;"))
+    private Stream<Holder.Reference<Advancement>> charm$filterAdvancements(Stream<Holder.Reference<Advancement>> entries) {
         var handlers = Resolve.feature(CustomAdvancements.class).handlers;
-        var map = super.prepare(resourceManager, profilerFiller);
-        var copy = new HashMap<>(map);
-        map.forEach((key, val) -> {
-            if (handlers.shouldRemove(key)) {
-                copy.remove(key);
-            }
-        });
-        return copy;
+        return entries.filter(entry -> !handlers.shouldRemove(entry.key().identifier()));
     }
 }

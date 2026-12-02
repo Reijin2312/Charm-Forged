@@ -1,5 +1,6 @@
 package svenhjol.charm.charmony.common.mixin.event.entity_hurt;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,7 +18,7 @@ public class LivingEntityMixin {
         at = @At("HEAD"),
         cancellable = true
     )
-    private void hookApplyDamage(DamageSource source, float amount, CallbackInfo ci) {
+    private void hookApplyDamage(ServerLevel level, DamageSource source, float amount, CallbackInfo ci) {
         var result = EntityHurtEvent.INSTANCE.invoke((LivingEntity) (Object) this, source, amount);
         if (result == InteractionResult.FAIL) {
             ci.cancel();

@@ -1,12 +1,17 @@
 package svenhjol.charm.feature.wood.ebony_wood.client;
 
-import net.minecraft.client.renderer.RenderType;
 import svenhjol.charm.feature.core.custom_wood.CustomWood;
 import svenhjol.charm.feature.wood.ebony_wood.EbonyWoodClient;
 import svenhjol.charm.feature.wood.ebony_wood.common.EbonyMaterial;
 import svenhjol.charm.charmony.feature.RegisterHolder;
 
 import java.util.List;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.block.state.BlockState;
 
 public final class Registers extends RegisterHolder<EbonyWoodClient> {
     public Registers(EbonyWoodClient feature) {
@@ -15,18 +20,17 @@ public final class Registers extends RegisterHolder<EbonyWoodClient> {
         var registry = feature.registry();
         var holder = CustomWood.holder(EbonyMaterial.EBONY);
 
-        var door = holder.door().orElseThrow();
         var leaves = holder.leaves().orElseThrow();
-        var sapling = holder.sapling().orElseThrow();
-        var trapdoor = holder.trapdoor().orElseThrow();
+        registry.blockColor(new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return FoliageColor.FOLIAGE_DEFAULT;
+            }
 
-        // Cut out transparent areas.
-        registry.blockRenderType(door.block, RenderType::cutout);
-        registry.blockRenderType(sapling.block, RenderType::cutout);
-        registry.blockRenderType(trapdoor.block, RenderType::cutout);
-
-        // Foliage colors.
-        registry.itemColor(List.of(leaves.block));
-        registry.blockColor(registry::handleLeavesColor, List.of(leaves.block));
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return BiomeColors.getAverageFoliageColor(level, pos);
+            }
+        }, List.of(leaves.block));
     }
 }

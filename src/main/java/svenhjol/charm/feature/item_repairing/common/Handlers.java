@@ -4,7 +4,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import svenhjol.charm.feature.item_repairing.ItemRepairing;
 import svenhjol.charm.charmony.feature.FeatureHolder;
 
@@ -19,7 +19,8 @@ public final class Handlers extends FeatureHolder<ItemRepairing> {
             return true;
         }
 
-        if (feature().repairElytra() && !player.level().getGameRules().getBoolean(GameRules.RULE_DOINSOMNIA)
+        if (feature().repairElytra() && player.level() instanceof net.minecraft.server.level.ServerLevel server
+            && !server.getGameRules().get(GameRules.SPAWN_PHANTOMS)
             && leftStack.is(Items.ELYTRA) && rightStack.is(Items.LEATHER)) {
             return true;
         }

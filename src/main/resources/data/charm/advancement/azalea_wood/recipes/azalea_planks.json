@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:azalea_wood/azalea_planks"
+        "recipes": "charm:azalea_wood/azalea_planks"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

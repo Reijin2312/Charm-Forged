@@ -4,7 +4,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 
 import java.util.Optional;
 
@@ -27,7 +27,7 @@ public interface CustomWoodMaterial extends CustomMaterial {
 
     WoodType woodType();
 
-    default Optional<ResourceKey<ConfiguredFeature<?, ?>>> tree() {
+    default Optional<ResourceKey<Feature>> tree() {
         return Optional.empty();
     }
 }

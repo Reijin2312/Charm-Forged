@@ -21,7 +21,7 @@ public final class Handlers extends FeatureHolder<ArcanePurpur> {
     }
 
     public boolean tryChorusTeleport(LivingEntity entity, ItemStack stack) {
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             return false;
         }
 
@@ -73,7 +73,7 @@ public final class Handlers extends FeatureHolder<ArcanePurpur> {
         double y = target.getY();
         double z = target.getZ() + 0.5d;
 
-        var didTeleport = entity.randomTeleport(x, y, z, true); // True to show particle effect.
+        var didTeleport = entity.randomTeleport(x, y, z, true, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO); // True to show particle effect.
         if (!didTeleport) return false;
 
         var sound = SoundEvents.CHORUS_FRUIT_TELEPORT;
@@ -81,10 +81,7 @@ public final class Handlers extends FeatureHolder<ArcanePurpur> {
         entity.playSound(sound, 1.0f, 1.0f); // At new location
 
         if (entity instanceof ServerPlayer serverPlayer) {
-            serverPlayer.getCooldowns().addCooldown(Items.CHORUS_FRUIT, 20);
-            if (!serverPlayer.getAbilities().instabuild) {
-                stack.shrink(1);
-            }
+            serverPlayer.getCooldowns().addCooldown(stack, 20);
             feature().advancements.teleportedToBlock(serverPlayer);
         }
 

@@ -7,14 +7,14 @@
           "type": "minecraft:item",
           "weight": 1,
           "name": "lantern",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
               "components": {
                 "minecraft:block_state": {
                   "hanging": "true"
                 }
-              }
+              },
+              "type": "minecraft:set_components"
             }
           ]
         }
@@ -26,15 +26,15 @@
         {
           "type": "minecraft:item",
           "weight": 1,
-          "name": "chain",
-          "functions": [
+          "name": "minecraft:iron_chain",
+          "modifier": [
             {
-              "function": "minecraft:set_components",
               "components": {
                 "minecraft:block_state": {
                   "axis": "y"
                 }
-              }
+              },
+              "type": "minecraft:set_components"
             }
           ]
         }

@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:glint_color_templates/glint_color_template"
+        "recipes": "charm:glint_color_templates/glint_color_template"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

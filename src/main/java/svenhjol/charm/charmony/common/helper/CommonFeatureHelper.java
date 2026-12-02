@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony.common.helper;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import svenhjol.charm.charmony.Charmony;
 import svenhjol.charm.charmony.Log;
 import svenhjol.charm.charmony.Resolve;
@@ -19,7 +19,7 @@ public final class CommonFeatureHelper {
      * @return True if resource is an enabled Charmony feature.
      */
     @SuppressWarnings("unused")
-    public static boolean isDisabledCharmonyFeature(ResourceLocation id) {
+    public static boolean isDisabledCharmonyFeature(Identifier id) {
         var namespace = id.getNamespace();
         var path = id.getPath();
 
@@ -32,7 +32,7 @@ public final class CommonFeatureHelper {
         var niceFeatureName = TextHelper.snakeToUpperCamel(featureName);
 
         // Remove for disabled charm features.
-        if (!Resolve.isEnabled(Side.COMMON, new ResourceLocation(namespace, featureName))) {
+        if (!Resolve.isEnabled(Side.COMMON, Identifier.fromNamespaceAndPath(namespace, featureName))) {
             LOGGER.debug("Feature " + niceFeatureName + " not enabled for " + id);
             return true;
         }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:bundles_from_leather/bundle"
+        "recipes": "charm:bundles_from_leather/bundle"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

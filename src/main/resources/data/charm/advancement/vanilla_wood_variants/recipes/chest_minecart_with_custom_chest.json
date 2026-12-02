@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:vanilla_wood_variants/chest_minecart_with_custom_chest"
+        "recipes": "charm:vanilla_wood_variants/chest_minecart_with_custom_chest"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

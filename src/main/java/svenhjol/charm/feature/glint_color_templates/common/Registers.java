@@ -1,7 +1,7 @@
 package svenhjol.charm.feature.glint_color_templates.common;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -10,7 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 import svenhjol.charm.charmony.event.LootTableModifyEvent;
 import svenhjol.charm.charmony.event.SmithingTableEvents;
 import svenhjol.charm.charmony.event.SmithingTableEvents.SmithingTableInstance;
@@ -25,7 +26,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public final class Registers extends RegisterHolder<GlintColorTemplates> {
-    public final List<ResourceLocation> emptyDyes = new ArrayList<>();
+    public final List<Identifier> emptyDyes = new ArrayList<>();
     public final ResourceKey<LootTable> lootTable;
     public final Supplier<Item> item;
 
@@ -56,14 +57,11 @@ public final class Registers extends RegisterHolder<GlintColorTemplates> {
     }
 
     private Optional<LootPool.Builder> handleLootTableModify(ResourceKey<LootTable> key) {
-        if (key == lootTable) {
-            var builder = LootPool.lootPool();
-
-            if (RandomSource.create().nextDouble() < feature().lootChance()) {
-                builder.setRolls(ConstantValue.exactly(1));
-            }
-
-            builder.add(LootItem.lootTableItem(item.get()).setWeight(1));
+        if (lootTable.equals(key)) {
+            var builder = LootPool.lootPool()
+                .setRolls(Holder.direct(new ConstantValue(1)))
+                .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance((float) feature().lootChance()))
+                .add(LootItem.lootTableItem(item.get()).setWeight(1));
             return Optional.of(builder);
         }
 
@@ -92,7 +90,7 @@ public final class Registers extends RegisterHolder<GlintColorTemplates> {
                 return true;
             }
 
-            var dyeColor = ((DyeItem)slot2.getItem()).getDyeColor();
+            var dyeColor = slot2.get(net.minecraft.core.component.DataComponents.DYE);
             var itemToChange = slot1.copy();
 
             GlintColoring.apply(itemToChange, dyeColor);

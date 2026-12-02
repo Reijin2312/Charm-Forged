@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:azalea_wood/azalea_bookshelf"
+        "recipes": "charm:azalea_wood/azalea_bookshelf"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.crop_replanting.common;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -7,7 +8,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -32,9 +32,9 @@ public final class Handlers extends FeatureHolder<CropReplanting> {
         var offhand = player.getOffhandItem();
         ItemStack held;
 
-        if (mainhand.getItem() instanceof HoeItem) {
+        if (mainhand.is(net.minecraft.tags.ItemTags.HOES)) {
             held = mainhand;
-        } else if (offhand.getItem() instanceof HoeItem) {
+        } else if (offhand.is(net.minecraft.tags.ItemTags.HOES)) {
             held = offhand;
         } else {
             return InteractionResult.PASS;
@@ -60,7 +60,7 @@ public final class Handlers extends FeatureHolder<CropReplanting> {
             }
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             var serverPlayer = (ServerPlayer)player;
             var serverLevel = (ServerLevel)serverPlayer.level();
             var drops = Block.getDrops(state, serverLevel, pos, null, player, ItemStack.EMPTY);
@@ -73,7 +73,7 @@ public final class Handlers extends FeatureHolder<CropReplanting> {
 
                 if (!drop.isEmpty()) {
                     if (hasCollection) {
-                        player.getInventory().placeItemBackInInventory(drop);
+                        player.getInventory().placeItemBackInInventory(drop, net.minecraft.util.Prediction.SERVER_ONLY);
                     } else {
                         Block.popResource(level, pos, drop);
                     }
@@ -93,7 +93,7 @@ public final class Handlers extends FeatureHolder<CropReplanting> {
 
             // Damage the hoe a bit.
             if (!player.getAbilities().instabuild) {
-                held.hurtAndBreak(1, player, Player.getSlotForHand(hand));
+                held.hurtAndBreak(1, player, (hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND));
             }
 
             return InteractionResult.CONSUME;

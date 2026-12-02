@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:azalea_wood/azalea_chest_boat_with_vanilla_chest"
+        "recipes": "charm:azalea_wood/azalea_chest_boat_with_vanilla_chest"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

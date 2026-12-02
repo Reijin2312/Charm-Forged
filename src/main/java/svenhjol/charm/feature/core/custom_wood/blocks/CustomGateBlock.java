@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.core.custom_wood.blocks;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -12,8 +13,8 @@ import java.util.function.Supplier;
 public class CustomGateBlock extends FenceGateBlock implements IgniteProvider {
     protected final CustomMaterial material;
 
-    public CustomGateBlock(CustomWoodMaterial material) {
-        super(material.woodType(), material.blockProperties()
+    public CustomGateBlock(CustomWoodMaterial material, ResourceKey<Block> key) {
+        super(material.woodType(), material.blockProperties().setId(key)
             .strength(2.0F, 3.0F));
 
         this.material = material;
@@ -30,8 +31,8 @@ public class CustomGateBlock extends FenceGateBlock implements IgniteProvider {
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public <T extends Block> BlockItem(Supplier<T> block) {
-            super(block.get(), new Item.Properties());
+        public <T extends Block> BlockItem(Supplier<T> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

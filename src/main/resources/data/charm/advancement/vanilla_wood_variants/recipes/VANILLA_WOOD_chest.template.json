@@ -4,7 +4,7 @@
     "criteria": {
       "has_the_recipe": {
         "conditions": {
-          "recipe": "charm:vanilla_wood_variants/VANILLA_WOOD_chest"
+          "recipes": "charm:vanilla_wood_variants/VANILLA_WOOD_chest"
         },
         "trigger": "minecraft:recipe_unlocked"
       },

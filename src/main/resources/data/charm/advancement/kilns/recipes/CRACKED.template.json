@@ -4,7 +4,7 @@
     "criteria": {
       "has_the_recipe": {
         "conditions": {
-          "recipe": "charm:kilns/firing/CRACKED"
+          "recipes": "charm:kilns/firing/CRACKED"
         },
         "trigger": "minecraft:recipe_unlocked"
       },

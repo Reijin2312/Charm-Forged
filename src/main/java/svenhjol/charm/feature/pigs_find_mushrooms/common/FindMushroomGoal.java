@@ -4,11 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -18,6 +18,7 @@ import svenhjol.charm.feature.pigs_find_mushrooms.PigsFindMushrooms;
 public class FindMushroomGoal extends Goal implements FeatureResolver<PigsFindMushrooms> {
     private final Pig pig;
     private final Level level;
+    private boolean unearthedMushroom;
 
     public FindMushroomGoal(Pig pig) {
         this.pig = pig;
@@ -45,6 +46,7 @@ public class FindMushroomGoal extends Goal implements FeatureResolver<PigsFindMu
 
     @Override
     public void start() {
+        unearthedMushroom = false;
         feature().handlers.animationTicks.put(pig.getUUID(), adjustedTickDelay(40));
         level.broadcastEntityEvent(pig, (byte)10); // Might need change?
         pig.getNavigation().stop();
@@ -65,16 +67,18 @@ public class FindMushroomGoal extends Goal implements FeatureResolver<PigsFindMu
     public void tick() {
         var uuid = pig.getUUID();
         var random = pig.getRandom();
-        var mobGriefing = level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        var mobGriefing = level instanceof net.minecraft.server.level.ServerLevel server
+            && server.getGameRules().get(GameRules.MOB_GRIEFING);
         var tick = feature().handlers.animationTicks.getOrDefault(uuid, 0);
         pig.getNavigation().stop();
 
-        if (tick > 4) {
+        if (tick > 4 || unearthedMushroom) {
             return;
         }
 
         var pos = pig.blockPosition().below();
         if (isValidBlock(pos)) {
+            unearthedMushroom = true;
             if (mobGriefing && random.nextFloat() < feature().erodeChance()) {
                 level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 2);
                 level.levelEvent(2001, pos, Block.getId(Blocks.DIRT.defaultBlockState()));

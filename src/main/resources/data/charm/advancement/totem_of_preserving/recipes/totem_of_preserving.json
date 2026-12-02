@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:totem_of_preserving/totem_of_preserving"
+        "recipes": "charm:totem_of_preserving/totem_of_preserving"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

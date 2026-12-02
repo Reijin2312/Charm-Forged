@@ -1,5 +1,6 @@
 package svenhjol.charm.mixin.feature.animal_damage_immunity;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,11 +13,11 @@ import svenhjol.charm.feature.animal_damage_immunity.AnimalDamageImmunity;
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
     @Inject(
-        method = "hurt",
+        method = "hurtServer",
         at = @At("HEAD"),
         cancellable = true
     )
-    private void hurt(DamageSource damageSource, float f, CallbackInfoReturnable<Boolean> cir) {
+    private void hurt(ServerLevel level, DamageSource damageSource, float f, CallbackInfoReturnable<Boolean> cir) {
         var shouldHurt = Resolve.feature(AnimalDamageImmunity.class).handlers.shouldHurt((LivingEntity)(Object)this, damageSource);
         if (!shouldHurt) {
             cir.setReturnValue(false);

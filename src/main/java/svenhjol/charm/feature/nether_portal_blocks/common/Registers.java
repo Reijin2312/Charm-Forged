@@ -11,6 +11,6 @@ public final class Registers extends RegisterHolder<NetherPortalBlocks> {
 
     @Override
     public void onEnabled() {
-        PortalShape.FRAME = (blockState, blockView, blockPos) -> blockState.is(Tags.NETHER_PORTAL_BLOCKS);
+        PortalShape.FRAME = blockState -> blockState.is(Tags.NETHER_PORTAL_BLOCKS);
     }
 }

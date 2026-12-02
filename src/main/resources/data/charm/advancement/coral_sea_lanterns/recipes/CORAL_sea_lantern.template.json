@@ -4,7 +4,7 @@
     "criteria": {
       "has_the_recipe": {
         "conditions": {
-          "recipe": "charm:coral_sea_lanterns/CORAL_sea_lantern"
+          "recipes": "charm:coral_sea_lanterns/CORAL_sea_lantern"
         },
         "trigger": "minecraft:recipe_unlocked"
       },

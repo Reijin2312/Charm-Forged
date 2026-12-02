@@ -1,6 +1,6 @@
 {
     "template": {
-        "parent": "builtin/entity",
+        "parent": "minecraft:item/template_chest",
         "textures": {
             "particle": "NAMESPACE:block/WOOD_planks"
         },

@@ -2,6 +2,7 @@ package svenhjol.charm.neoforge;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.neoforge.common.world.BiomeModifier;
@@ -17,7 +18,7 @@ public record CharmBiomeModifier(Holder<PlacedFeature> ebonyTrees) implements Bi
         PlacedFeature.CODEC.fieldOf("ebony_trees").xmap(CharmBiomeModifier::new, CharmBiomeModifier::ebonyTrees);
 
     @Override
-    public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+    public void modify(RegistryAccess registries, Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
         if (phase == Phase.ADD) {
             Resolve.<CommonFeature, CommonLoader>tryLoader(Side.COMMON, Charm.ID).orElseThrow()
                 .registry().modifyBiome(biome, builder, ebonyTrees);

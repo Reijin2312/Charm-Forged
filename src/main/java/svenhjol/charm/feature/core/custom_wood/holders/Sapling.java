@@ -5,7 +5,7 @@ import svenhjol.charm.feature.core.custom_wood.blocks.CustomSaplingBlock;
 import svenhjol.charm.feature.core.custom_wood.common.CustomType;
 import svenhjol.charm.feature.core.custom_wood.common.CustomWoodHolder;
 
-import java.util.Optional;
+import net.minecraft.util.random.WeightedList;
 import java.util.function.Supplier;
 
 public class Sapling {
@@ -22,10 +22,10 @@ public class Sapling {
         }
 
         // Param 1 = Mega tree (?), Param 2 = Normal tree, Param 3 = Some variant, like with beehives (?)
-        var treeGrower = new TreeGrower(holder.getMaterialName(), Optional.empty(), tree, Optional.empty());
+        var treeGrower = new TreeGrower(holder.getMaterialName(), WeightedList.of(tree.orElseThrow()), WeightedList.of(), WeightedList.of(), null);
 
-        block = holder.ownerRegistry().block(saplingId, () -> new CustomSaplingBlock(holder.getMaterial(), treeGrower));
-        item = holder.ownerRegistry().item(saplingId, () -> new CustomSaplingBlock.BlockItem(block));
+        block = holder.ownerRegistry().block(saplingId, key -> new CustomSaplingBlock(holder.getMaterial(), treeGrower, key));
+        item = holder.ownerRegistry().item(saplingId, properties -> new CustomSaplingBlock.BlockItem(block, properties));
 
         holder.addItemToCreativeTab(item, CustomType.SAPLING);
     }

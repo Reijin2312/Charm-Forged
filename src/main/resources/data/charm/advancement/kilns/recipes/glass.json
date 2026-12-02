@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:kilns/firing/glass"
+        "recipes": "charm:kilns/firing/glass"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

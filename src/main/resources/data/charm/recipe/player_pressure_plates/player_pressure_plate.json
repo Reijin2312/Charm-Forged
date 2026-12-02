@@ -4,9 +4,7 @@
     "XX"
   ],
   "key": {
-    "X": {
-      "item": "minecraft:smooth_basalt"
-    }
+    "X": "minecraft:smooth_basalt"
   },
   "result": {
     "id": "charm:player_pressure_plate",

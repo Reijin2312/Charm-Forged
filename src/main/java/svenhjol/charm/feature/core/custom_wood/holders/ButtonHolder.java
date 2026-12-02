@@ -13,8 +13,8 @@ public class ButtonHolder {
     public ButtonHolder(CustomWoodHolder holder) {
         var id = holder.getMaterialName() + "_button";
 
-        block = holder.ownerRegistry().block(id, () -> new CustomWoodenButtonBlock(holder.getMaterial()));
-        item = holder.ownerRegistry().item(id, () -> new CustomWoodenButtonBlock.BlockItem(block));
+        block = holder.ownerRegistry().block(id, key -> new CustomWoodenButtonBlock(holder.getMaterial(), key));
+        item = holder.ownerRegistry().item(id, properties -> new CustomWoodenButtonBlock.BlockItem(block, properties));
 
         holder.addItemToCreativeTab(item, CustomType.BUTTON);
     }

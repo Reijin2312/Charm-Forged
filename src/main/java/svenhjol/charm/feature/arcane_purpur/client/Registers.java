@@ -41,10 +41,5 @@ public final class Registers extends RegisterHolder<ArcanePurpurClient> {
             CreativeModeTabs.BUILDING_BLOCKS,
             Items.PURPUR_SLAB
         );
-        registry.itemTab(
-            common.registers.block.get(),
-            CreativeModeTabs.BUILDING_BLOCKS,
-            Items.PURPUR_SLAB
-        );
     }
 }

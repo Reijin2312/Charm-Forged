@@ -20,7 +20,7 @@ public final class Handlers extends FeatureHolder<SuspiciousEffectsLastLonger> {
             var holder = entry.effect();
             var effect = holder.value();
 
-            if (!effect.isInstantenous()) {
+            if (!effect.isInstantaneous()) {
                 int newDuration;
                 int oldDuration = entry.duration();
 

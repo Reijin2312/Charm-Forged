@@ -26,7 +26,7 @@ public final class Handlers extends FeatureHolder<BeaconsHealMobs> {
 
         if (!level.isClientSide()) {
             var d0 = levels * 10.0d + 10.0d;
-            var bb = (new AABB(pos)).inflate(d0).inflate(0.0d, level.getMaxBuildHeight(), 0.0d);
+            var bb = (new AABB(pos)).inflate(d0).inflate(0.0d, level.getHeight(), 0.0d);
 
             if (primary.equals(MobEffects.REGENERATION) || secondary.equals(MobEffects.REGENERATION)) {
                 var mobs = level.getEntitiesOfClass(AgeableMob.class, bb);

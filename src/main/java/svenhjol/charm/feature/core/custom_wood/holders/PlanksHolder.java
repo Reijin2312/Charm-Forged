@@ -12,8 +12,8 @@ public class PlanksHolder {
 
     public PlanksHolder(CustomWoodHolder holder) {
         var id = holder.getMaterialName() + "_planks";
-        block = holder.ownerRegistry().block(id, () -> new CustomPlanksBlock(holder.getMaterial()));
-        item = holder.ownerRegistry().item(id, () -> new CustomPlanksBlock.BlockItem(block));
+        block = holder.ownerRegistry().block(id, key -> new CustomPlanksBlock(holder.getMaterial(), key));
+        item = holder.ownerRegistry().item(id, properties -> new CustomPlanksBlock.BlockItem(block, properties));
 
         holder.ownerRegistry().ignite(block); // Planks can set on fire.
         holder.addItemToCreativeTab(item, CustomType.PLANKS);

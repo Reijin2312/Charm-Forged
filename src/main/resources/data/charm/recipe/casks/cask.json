@@ -6,12 +6,8 @@
     "PCP"
   ],
   "key": {
-    "P": {
-      "tag": "minecraft:planks"
-    },
-    "C": {
-      "item": "minecraft:copper_ingot"
-    }
+    "P": "#minecraft:planks",
+    "C": "minecraft:copper_ingot"
   },
   "result": {
     "id": "charm:cask"

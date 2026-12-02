@@ -14,7 +14,7 @@ public final class TotemHelper {
 
         totem.shrink(1);
 
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             player.level().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 1.0f);
         }
 

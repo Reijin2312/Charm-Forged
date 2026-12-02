@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import svenhjol.charm.charmony.Resolve;
 import svenhjol.charm.charmony.feature.FeatureHolder;
@@ -43,11 +43,12 @@ public final class Handlers extends FeatureHolder<Collection> {
      * @see net.minecraft.world.level.block.Block#popResource(Level, BlockPos, ItemStack)
      */
     public boolean trySpawnToInventory(Level level, BlockPos pos, ItemStack stack) {
-        if (!level.isClientSide && !stack.isEmpty() && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel && !stack.isEmpty()
+            && serverLevel.getGameRules().get(GameRules.BLOCK_DROPS)) {
             if (BREAKING.containsKey(pos)) {
                 var player = level.getPlayerByUUID(BREAKING.get(pos));
                 if (player != null) {
-                    player.getInventory().placeItemBackInInventory(stack);
+                    player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
                     feature().advancements.usedCollection((ServerPlayer) player);
                     return true;
                 }

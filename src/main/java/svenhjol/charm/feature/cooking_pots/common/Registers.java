@@ -1,11 +1,7 @@
 package svenhjol.charm.feature.cooking_pots.common;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import svenhjol.charm.charmony.common.helper.ItemOverrideHelper;
 import svenhjol.charm.charmony.feature.RegisterHolder;
 import svenhjol.charm.feature.cooking_pots.CookingPots;
 import svenhjol.charm.feature.cooking_pots.common.dispenser.BowlBehavior;
@@ -27,17 +23,15 @@ public final class Registers extends RegisterHolder<CookingPots> {
     public final Supplier<SoundEvent> ambientSound;
     public final Supplier<SoundEvent> finishSound;
     public final Supplier<SoundEvent> takeSound;
-    public final FoodProperties mixedStewFoodProperties;
 
     public Registers(CookingPots feature) {
         super(feature);
         var registry = feature().registry();
 
         block = registry.block(BLOCK_ID, CookingPotBlock::new);
-        blockItem = registry.item(BLOCK_ID, () -> new CookingPotBlock.BlockItem(block));
+        blockItem = registry.item(BLOCK_ID, properties -> new CookingPotBlock.BlockItem(block, properties));
         blockEntity = registry.blockEntity(BLOCK_ID, () -> CookingPotBlockEntity::new, List.of(block));
 
-        mixedStewFoodProperties = feature().handlers.buildFoodProperties();
         mixedStewItem = registry.item(MIXED_STEW_ID, MixedStewItem::new);
 
         addSound = registry.soundEvent("cooking_pot_add");
@@ -51,9 +45,4 @@ public final class Registers extends RegisterHolder<CookingPots> {
 
     }
 
-    @Override
-    public void onEnabled() {
-        var foodProperties = feature().handlers.buildFoodProperties();
-        ItemOverrideHelper.dataComponentValue(mixedStewItem.get(), DataComponents.FOOD, foodProperties);
-    }
 }

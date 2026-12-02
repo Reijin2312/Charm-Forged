@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:arcane_purpur/arcane_purpur_stairs"
+        "recipes": "charm:arcane_purpur/arcane_purpur_stairs"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

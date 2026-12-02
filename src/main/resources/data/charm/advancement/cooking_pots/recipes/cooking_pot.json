@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:cooking_pots/cooking_pot"
+        "recipes": "charm:cooking_pots/cooking_pot"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

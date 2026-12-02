@@ -10,7 +10,6 @@ import svenhjol.charm.charmony.feature.ChildFeature;
 
 @Feature(description = "Azalea wood is obtainable from naturally occurring azalea trees or by growing azalea saplings.")
 public final class AzaleaWood extends CommonFeature implements ChildFeature<Wood> {
-    public static final String BOAT_ID = "charm_azalea";
     public final Registers registers;
     public final Providers providers;
 

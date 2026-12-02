@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:variant_wood/azalea_ladder"
+        "recipes": "charm:azalea_wood/azalea_ladder"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
@@ -41,7 +41,7 @@
   ],
   "rewards": {
     "recipes": [
-      "charm:variant_wood/azalea_ladder"
+      "charm:azalea_wood/azalea_ladder"
     ]
   }
 }

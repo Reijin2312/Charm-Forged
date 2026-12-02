@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:vanilla_wood_variants/lectern_with_custom_bookshelf"
+        "recipes": "charm:vanilla_wood_variants/lectern_with_custom_bookshelf"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

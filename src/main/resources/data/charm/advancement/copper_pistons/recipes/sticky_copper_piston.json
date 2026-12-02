@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:copper_pistons/sticky_copper_piston"
+        "recipes": "charm:copper_pistons/sticky_copper_piston"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

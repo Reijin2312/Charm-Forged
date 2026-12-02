@@ -1,7 +1,7 @@
 package svenhjol.charm.feature.coral_squids.common;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -55,7 +55,7 @@ public enum Variant implements StringRepresentable {
         return rare;
     }
 
-    public ResourceLocation getTexture() {
+    public Identifier getTexture() {
         return Charm.id("textures/entity/coral_squid/" + name + ".png");
     }
 

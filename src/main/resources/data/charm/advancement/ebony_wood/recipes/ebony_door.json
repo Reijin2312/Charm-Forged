@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:ebony_wood/ebony_door"
+        "recipes": "charm:ebony_wood/ebony_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

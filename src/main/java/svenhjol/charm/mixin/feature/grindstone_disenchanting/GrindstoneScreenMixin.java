@@ -1,6 +1,6 @@
 package svenhjol.charm.mixin.feature.grindstone_disenchanting;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.GrindstoneScreen;
 import net.minecraft.network.chat.Component;
@@ -37,12 +37,12 @@ public abstract class GrindstoneScreenMixin<T extends AbstractContainerMenu> ext
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         var screen = (GrindstoneScreen)(Object)this;
 
         Resolve.feature(GrindstoneDisenchantingClient.class).handlers
             .updateGrindstoneCost(screen, player.get(), guiGraphics, font, imageWidth);
 
-        super.renderLabels(guiGraphics, mouseX, mouseY);
+        super.extractLabels(guiGraphics, mouseX, mouseY);
     }
 }

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:casks/cask"
+        "recipes": "charm:casks/cask"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:azalea_wood/azalea_slab"
+        "recipes": "charm:azalea_wood/azalea_slab"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

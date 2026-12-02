@@ -1,6 +1,7 @@
 package svenhjol.charm.feature.core.custom_wood.holders;
 
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import svenhjol.charm.feature.core.custom_wood.blocks.CustomStandingSignBlock;
 import svenhjol.charm.charmony.common.block.CharmWallSignBlock;
 import svenhjol.charm.feature.core.custom_wood.common.CustomType;
@@ -23,15 +24,14 @@ public class SignHolder {
         var signId = holder.getMaterialName() + "_sign";
         var wallSignId = holder.getMaterialName() + "_wall_sign";
 
-        standingBlock = registry.block(signId, () -> new CustomStandingSignBlock(material, woodType));
+        standingBlock = registry.block(signId, key -> new CustomStandingSignBlock(material, woodType, key));
         wallBlock = registry.wallSignBlock(wallSignId, material, standingBlock, woodType);
-        item = registry.item(signId, () -> new CharmSignItem(material, standingBlock, wallBlock));
+        item = registry.item(signId, properties -> new CharmSignItem(standingBlock.get(), wallBlock.get(), properties));
 
         // This is needed so we can set the correct blocks to signs later on in the registration.
-        holder.feature().registers.addSignItem(item);
 
         // Associate with the sign block entity.
-        registry.blockEntityBlocks(() -> BlockEntityType.SIGN, List.of(standingBlock, wallBlock));
+        registry.blockEntityBlocks(() -> BlockEntityTypes.SIGN, List.of(standingBlock, wallBlock));
 
         holder.addItemToCreativeTab(item, CustomType.SIGN);
     }

@@ -8,26 +8,24 @@
         "entries": [
           {
             "type": "minecraft:item",
-            "functions": [
+            "name": "NAMESPACE:CUSTOM_WOOD_slab",
+            "modifier": [
               {
-                "function": "minecraft:set_count",
-                "conditions": [
-                  {
-                    "condition": "minecraft:block_state_property",
-                    "block": "NAMESPACE:CUSTOM_WOOD_slab",
-                    "properties": {
-                      "type": "double"
-                    }
-                  }
-                ],
                 "count": 2.0,
-                "add": false
+                "add": false,
+                "condition": {
+                  "type": "minecraft:match_block",
+                  "blocks": "NAMESPACE:CUSTOM_WOOD_slab",
+                  "state": {
+                    "type": "double"
+                  }
+                },
+                "type": "minecraft:set_count"
               },
               {
-                "function": "minecraft:explosion_decay"
+                "type": "minecraft:explosion_decay"
               }
-            ],
-            "name": "NAMESPACE:CUSTOM_WOOD_slab"
+            ]
           }
         ]
       }

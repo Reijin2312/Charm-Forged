@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:arcane_purpur/chiseled_arcane_purpur_block"
+        "recipes": "charm:arcane_purpur/chiseled_arcane_purpur_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:gunpowder_block/gunpowder_block_from_gunpowder"
+        "recipes": "charm:gunpowder_block/gunpowder_block_from_gunpowder"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

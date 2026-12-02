@@ -57,15 +57,15 @@
           "type": "minecraft:item",
           "weight": 1,
           "name": "gray_candle",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
               "components": {
                 "minecraft:block_state": {
                   "candles": "1",
                   "lit": "true"
                 }
-              }
+              },
+              "type": "minecraft:set_components"
             }
           ]
         }
@@ -78,15 +78,15 @@
           "type": "minecraft:item",
           "weight": 1,
           "name": "gray_candle",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
               "components": {
                 "minecraft:block_state": {
                   "candles": "2",
                   "lit": "true"
                 }
-              }
+              },
+              "type": "minecraft:set_components"
             }
           ]
         }
@@ -99,15 +99,15 @@
           "type": "minecraft:item",
           "weight": 1,
           "name": "gray_candle",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
               "components": {
                 "minecraft:block_state": {
                   "candles": "3",
                   "lit": "true"
                 }
-              }
+              },
+              "type": "minecraft:set_components"
             }
           ]
         }

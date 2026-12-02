@@ -6,17 +6,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "name": "charm:cask",
+          "modifier": [
             {
-              "function": "minecraft:copy_components",
               "include": [
                 "minecraft:custom_name",
                 "charm:cask"
               ],
-              "source": "block_entity"
+              "source": "block_entity",
+              "type": "minecraft:copy_components"
             }
-          ],
-          "name": "charm:cask"
+          ]
         }
       ],
       "rolls": 1.0

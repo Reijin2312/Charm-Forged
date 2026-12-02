@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import svenhjol.charm.feature.firing.Firing;
 import svenhjol.charm.feature.kilns.Kilns;
@@ -25,8 +26,8 @@ public class BlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     @Override
-    protected int getBurnDuration(ItemStack fuel) {
-        return super.getBurnDuration(fuel) / 2;
+    protected int getBurnDuration(ServerLevel level, ItemStack fuel) {
+        return super.getBurnDuration(level, fuel) / 2;
     }
 
     @Override

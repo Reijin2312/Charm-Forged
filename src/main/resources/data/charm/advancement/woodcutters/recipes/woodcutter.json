@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:woodcutters/woodcutter"
+        "recipes": "charm:woodcutters/woodcutter"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

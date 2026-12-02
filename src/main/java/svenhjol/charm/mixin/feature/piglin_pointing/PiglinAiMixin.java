@@ -2,6 +2,7 @@ package svenhjol.charm.mixin.feature.piglin_pointing;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
@@ -48,7 +49,7 @@ public abstract class PiglinAiMixin {
         ),
         cancellable = true
     )
-    private static void hookCheckBeforeLovedItemCheck(Piglin piglin, ItemEntity itemEntity, CallbackInfo ci, @Local ItemStack stack) {
+    private static void hookCheckBeforeLovedItemCheck(ServerLevel level, Piglin piglin, ItemEntity itemEntity, CallbackInfo ci, @Local ItemStack stack) {
         if (Resolve.feature(PiglinPointing.class).handlers.tryToPickup(piglin, stack)) {
             ci.cancel();
         }
@@ -58,11 +59,11 @@ public abstract class PiglinAiMixin {
         method = "stopHoldingOffHandItem",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/monster/piglin/PiglinAi;isBarterCurrency(Lnet/minecraft/world/item/ItemStack;)Z",
+            target = "Lnet/minecraft/world/item/ItemStack;isPiglinCurrency()Z",
             shift = At.Shift.BEFORE
         )
     )
-    private static void hookCheckBeforeBarterCurrency(Piglin piglin, boolean bl, CallbackInfo ci, @Local ItemStack stack) {
+    private static void hookCheckBeforeBarterCurrency(ServerLevel level, Piglin piglin, boolean bl, CallbackInfo ci, @Local ItemStack stack) {
         Resolve.feature(PiglinPointing.class).handlers.checkBlockAndFindStructure(piglin, stack);
     }
 

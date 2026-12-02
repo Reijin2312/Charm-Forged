@@ -5,7 +5,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import svenhjol.charm.charmony.feature.FeatureResolver;
 import svenhjol.charm.charmony.iface.CustomWoodMaterial;
 import svenhjol.charm.feature.wood.ebony_wood.EbonyWood;
@@ -37,7 +37,7 @@ public enum EbonyMaterial implements CustomWoodMaterial, FeatureResolver<EbonyWo
     }
 
     @Override
-    public Optional<ResourceKey<ConfiguredFeature<?, ?>>> tree() {
+    public Optional<ResourceKey<Feature>> tree() {
         return Optional.of(feature().registers.treeFeature);
     }
 

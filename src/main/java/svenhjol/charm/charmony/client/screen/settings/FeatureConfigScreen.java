@@ -45,7 +45,7 @@ public class FeatureConfigScreen extends SettingsScreen {
     public void onClose() {
         if (minecraft != null) {
             parent.refreshState();
-            minecraft.setScreen(parent);
+            minecraft.gui.setScreen(parent);
         }
     }
 

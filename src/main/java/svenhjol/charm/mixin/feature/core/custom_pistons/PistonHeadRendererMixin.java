@@ -14,14 +14,14 @@ import svenhjol.charm.feature.core.custom_pistons.CustomPistons;
 public class PistonHeadRendererMixin {
 
     @WrapOperation(
-            method = "render(Lnet/minecraft/world/level/block/piston/PistonMovingBlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V",
+            method = "extractRenderState(Lnet/minecraft/world/level/block/piston/PistonMovingBlockEntity;Lnet/minecraft/client/renderer/blockentity/state/PistonHeadRenderState;FLnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"
+                    target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"
             )
     )
-    private boolean redirectBlockStateChecks(BlockState instance, Block block, Operation<Boolean> original) {
-        if (Resolve.feature(CustomPistons.class).handlers.alsoCheckTags(instance, block)) {
+    private boolean redirectBlockStateChecks(BlockState instance, Object block, Operation<Boolean> original) {
+        if (block instanceof Block target && Resolve.feature(CustomPistons.class).handlers.alsoCheckTags(instance, target)) {
             return true;
         }
         return original.call(instance, block);

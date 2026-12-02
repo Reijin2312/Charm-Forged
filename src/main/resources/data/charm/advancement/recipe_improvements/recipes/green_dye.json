@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:recipe_improvements/green_dye"
+        "recipes": "charm:recipe_improvements/green_dye"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

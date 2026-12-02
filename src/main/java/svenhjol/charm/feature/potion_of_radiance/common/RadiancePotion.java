@@ -6,6 +6,6 @@ import net.minecraft.world.item.alchemy.Potion;
 
 public class RadiancePotion extends Potion {
     public RadiancePotion() {
-        super(new MobEffectInstance(MobEffects.GLOWING, 3600));
+        super("radiance", new MobEffectInstance(MobEffects.GLOWING, 3600));
     }
 }

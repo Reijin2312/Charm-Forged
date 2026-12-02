@@ -1,15 +1,9 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "minecraft:diamond"
-    },
-    "O": {
-      "item": "minecraft:obsidian"
-    },
-    "S": {
-      "item": "charm:glint_color_template"
-    }
+    "#": "minecraft:diamond",
+    "O": "minecraft:obsidian",
+    "S": "charm:glint_color_template"
   },
   "pattern": [
     "#S#",

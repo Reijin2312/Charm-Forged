@@ -21,7 +21,7 @@ public final class Registers extends RegisterHolder<AnimalArmorEnchanting> {
 
     @Override
     public void onWorldLoaded(MinecraftServer server, ServerLevel level) {
-        var registry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        var registry = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
         // Load horse armor from the tag and cache it in our registry.
         horseArmorEnchantments.clear();

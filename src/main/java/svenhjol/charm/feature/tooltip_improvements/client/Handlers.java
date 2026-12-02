@@ -1,12 +1,13 @@
 package svenhjol.charm.feature.tooltip_improvements.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,8 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class Handlers extends FeatureHolder<TooltipImprovements> {
-    public static final RenderType MAP_BACKGROUND
-        = RenderType.text(ResourceLocation.parse("textures/map/map_background.png"));
+    private static final Identifier MAP_BACKGROUND = Identifier.withDefaultNamespace("textures/map/map_background.png");
 
     public Handlers(TooltipImprovements feature) {
         super(feature);
@@ -32,7 +32,7 @@ public final class Handlers extends FeatureHolder<TooltipImprovements> {
     /**
      * Show a rendered map when hovering over a filled map item.
      */
-    public void hoverOverMap(GuiGraphics guiGraphics, List<ClientTooltipComponent> components, int tx, int ty, @Nullable ItemStack stack) {
+    public void hoverOverMap(GuiGraphicsExtractor guiGraphics, List<ClientTooltipComponent> components, int tx, int ty, @Nullable ItemStack stack) {
         if (stack != null && stack.getItem() == Items.FILLED_MAP) {
             var client = Minecraft.getInstance();
             var level = client.level;
@@ -49,7 +49,6 @@ public final class Handlers extends FeatureHolder<TooltipImprovements> {
             var x = tx;
             var y = ty - 72;
             var w = 64;
-            var light = 240;
             var right = x + w;
 
             if (right > client.getWindow().getGuiScaledWidth()) {
@@ -60,26 +59,15 @@ public final class Handlers extends FeatureHolder<TooltipImprovements> {
                 y = ty + components.size() * 10 + 8;
             }
 
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(x, y, 500.0);
-            guiGraphics.pose().scale(0.5F, 0.5F, 1.0F);
-
-            var bufferSource = client.renderBuffers().bufferSource();
-            var vertexConsumer = bufferSource.getBuffer(MAP_BACKGROUND);
-            var matrix4f = guiGraphics.pose().last().pose();
-
-            vertexConsumer.addVertex(matrix4f, -7.0F, 135.0F, 0.0F).setColor(255, 255, 255, 255).setUv(0.0F, 1.0F).setLight(light);
-            vertexConsumer.addVertex(matrix4f, 135.0F, 135.0F, 0.0F).setColor(255, 255, 255, 255).setUv(1.0F, 1.0F).setLight(light);
-            vertexConsumer.addVertex(matrix4f, 135.0F, -7.0F, 0.0F).setColor(255, 255, 255, 255).setUv(1.0F, 0.0F).setLight(light);
-            vertexConsumer.addVertex(matrix4f, -7.0F, -7.0F, 0.0F).setColor(255, 255, 255, 255).setUv(0.0F, 0.0F).setLight(light);
-
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0.0, 0.0, 1.0);
-
-            client.gameRenderer.getMapRenderer().render(guiGraphics.pose(), bufferSource, mapId, data, false, light);
-
-            guiGraphics.pose().popPose();
-            guiGraphics.pose().popPose();
+            var renderState = new MapRenderState();
+            client.getMapRenderer().extractRenderState(mapId, data, renderState);
+            var pose = guiGraphics.pose();
+            pose.pushMatrix();
+            pose.translate(x, y);
+            pose.scale(0.5F);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, MAP_BACKGROUND, -7, -7, 0, 0, 142, 142, 142, 142);
+            guiGraphics.map(renderState);
+            pose.popMatrix();
         }
     }
 
@@ -107,7 +95,7 @@ public final class Handlers extends FeatureHolder<TooltipImprovements> {
         ) {
             var data = stack.get(DataComponents.CONTAINER);
             if (data != null) {
-                var items = data.stream().toList();
+                var items = data.itemCopies().toList();
                 return Optional.of(new ShulkerBoxItemTooltip(items));
             }
         }

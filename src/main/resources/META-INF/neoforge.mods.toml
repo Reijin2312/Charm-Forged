@@ -8,19 +8,20 @@ version = "${mod_version}"
 displayName = "Charm"
 authors = "svenhjol, Coranthes, WarlordWossman, F43nd1r, muon-rw"
 description = "Small tweaks and additions to Minecraft without changing core gameplay."
-logoFile = "icon.png"
+iconFile = "icon.png"
+enumExtensions = "META-INF/enumextensions.json"
 
 [[dependencies.charm]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1,)"
+versionRange = "[26.3.0.46-beta,27)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.charm]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1]"
+versionRange = "[26.3]"
 ordering = "NONE"
 side = "BOTH"
 

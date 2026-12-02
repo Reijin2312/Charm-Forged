@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "charm:azalea_planks"
-    },
-    "X": {
-      "item": "charm:azalea_slab"
-    }
+    "#": "charm:azalea_planks",
+    "X": "charm:azalea_slab"
   },
   "pattern": [
     "###",

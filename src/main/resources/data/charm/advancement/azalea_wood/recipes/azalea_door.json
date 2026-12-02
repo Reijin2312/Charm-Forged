@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:azalea_wood/azalea_door"
+        "recipes": "charm:azalea_wood/azalea_door"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

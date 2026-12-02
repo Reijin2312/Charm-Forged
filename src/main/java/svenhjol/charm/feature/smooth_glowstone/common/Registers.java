@@ -16,6 +16,6 @@ public final class Registers extends RegisterHolder<SmoothGlowstone> {
 
         block = feature.registry().block(BLOCK_ID, Block::new);
         blockItem = feature.registry().item(BLOCK_ID,
-            () -> new Block.BlockItem(block.get()));
+            properties -> new Block.BlockItem(block.get(), properties));
     }
 }

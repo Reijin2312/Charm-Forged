@@ -1,8 +1,6 @@
 {
   "type": "charm:woodcutting",
-  "ingredient": {
-    "item": "charm:azalea_planks"
-  },
+  "ingredient": "charm:azalea_planks",
   "result": {
     "id": "charm:azalea_button",
     "count": 1

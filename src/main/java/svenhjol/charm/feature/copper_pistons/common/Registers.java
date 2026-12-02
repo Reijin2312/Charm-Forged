@@ -3,6 +3,7 @@ package svenhjol.charm.feature.copper_pistons.common;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import svenhjol.charm.charmony.feature.RegisterHolder;
 import svenhjol.charm.feature.copper_pistons.CopperPistons;
 import svenhjol.charm.feature.copper_pistons.block.CopperPistonBaseBlock;
@@ -31,10 +32,10 @@ public final class Registers extends RegisterHolder<CopperPistons> {
         stickyCopperPistonBlock = registry.block("sticky_copper_piston", StickyCopperPistonBaseBlock::new);
 
         copperPistonBlockItem = registry.item("copper_piston",
-            () -> new CopperPistonBaseBlock.BlockItem(copperPistonBlock));
+            properties -> new CopperPistonBaseBlock.BlockItem(copperPistonBlock, properties));
         stickyCopperPistonBlockItem = registry.item("sticky_copper_piston",
-            () -> new StickyCopperPistonBaseBlock.BlockItem(stickyCopperPistonBlock));
+            properties -> new StickyCopperPistonBaseBlock.BlockItem(stickyCopperPistonBlock, properties));
 
-        registry.blockEntityBlocks(() -> BlockEntityType.PISTON, List.of(movingCopperPistonBlock));
+        registry.blockEntityBlocks(() -> BlockEntityTypes.PISTON, List.of(movingCopperPistonBlock));
     }
 }
