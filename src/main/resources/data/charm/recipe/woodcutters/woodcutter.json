@@ -5,12 +5,8 @@
     "###"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "#": {
-      "tag": "minecraft:planks"
-    }
+    "I": "minecraft:iron_ingot",
+    "#": "#minecraft:planks"
   },
   "result": {
     "id": "charm:woodcutter"

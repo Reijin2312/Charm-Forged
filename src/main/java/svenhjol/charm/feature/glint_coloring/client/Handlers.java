@@ -1,176 +1,97 @@
 package svenhjol.charm.feature.glint_coloring.client;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.resources.ResourceLocation;
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.LayeringTransform;
+import net.minecraft.client.renderer.rendertype.OutputTarget;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import svenhjol.charm.Charm;
+import svenhjol.charm.charmony.feature.FeatureHolder;
 import svenhjol.charm.feature.glint_coloring.GlintColoring;
 import svenhjol.charm.feature.glint_coloring.GlintColoringClient;
-import svenhjol.charm.charmony.feature.FeatureHolder;
-
-import javax.annotation.Nullable;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.function.Consumer;
 
 public final class Handlers extends FeatureHolder<GlintColoringClient> {
-    public final Map<DyeColor, ResourceLocation> ITEM_TEXTURES = new HashMap<>();
-    public final Map<DyeColor, ResourceLocation> ENTITY_TEXTURES = new HashMap<>();
-    public final Map<DyeColor, RenderType> GLINT = new HashMap<>();
-    public final Map<DyeColor, RenderType> ENTITY_GLINT = new HashMap<>();
-    public final Map<DyeColor, RenderType> ENTITY_GLINT_DIRECT = new HashMap<>();
-    public final Map<DyeColor, RenderType> ARMOR_ENTITY_GLINT = new HashMap<>();
-
-    private ItemStack targetStack;
-    private boolean enabled = false;
+    private static final ThreadLocal<DyeColor> ACTIVE_COLOR = new ThreadLocal<>();
+    private final Map<DyeColor, RenderType> itemLayers = new EnumMap<>(DyeColor.class);
+    private final Map<DyeColor, RenderType> translucentLayers = new EnumMap<>(DyeColor.class);
+    private final Map<DyeColor, RenderType> entityLayers = new EnumMap<>(DyeColor.class);
+    private final Map<DyeColor, RenderType> armorLayers = new EnumMap<>(DyeColor.class);
+    private boolean enabled;
 
     public Handlers(GlintColoringClient feature) {
         super(feature);
     }
 
-    public void setEnabled(boolean flag) {
-        this.enabled = flag;
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
-    public boolean isEnabled() {
-        return enabled;
+    public DyeColor colorFor(ItemStack stack) {
+        return enabled && stack.hasFoil() ? GlintColoring.get(stack) : null;
     }
 
-    public void setTargetStack(@Nullable ItemStack targetStack) {
-        this.targetStack = targetStack;
+    public static DyeColor activeColor() {
+        return ACTIVE_COLOR.get();
     }
 
-    public void registerBuffers(Consumer<RenderType> register) {
-
-        for (DyeColor dyeColor : DyeColor.values()) {
-            ResourceLocation itemTexture;
-            ResourceLocation entityTexture;
-            var colorName = dyeColor.getSerializedName().toLowerCase(Locale.ROOT);
-
-            if (dyeColor.equals(DyeColor.PURPLE)) {
-                itemTexture = ItemRenderer.ENCHANTED_GLINT_ITEM;
-                entityTexture = ItemRenderer.ENCHANTED_GLINT_ENTITY;
-            } else {
-                itemTexture = Charm.id("textures/misc/enchanted_glints/" + colorName + "_glint.png");
-                entityTexture = Charm.id("textures/misc/enchanted_glints/" + colorName + "_glint.png");
-            }
-
-            ITEM_TEXTURES.put(dyeColor, itemTexture);
-            ENTITY_TEXTURES.put(dyeColor, entityTexture);
-
-            GLINT.put(dyeColor, createGlint(colorName, ITEM_TEXTURES.get(dyeColor)));
-            ENTITY_GLINT.put(dyeColor, createEntityGlint(colorName, ENTITY_TEXTURES.get(dyeColor)));
-            ENTITY_GLINT_DIRECT.put(dyeColor, createDirectEntityGlint(colorName, ENTITY_TEXTURES.get(dyeColor)));
-            ARMOR_ENTITY_GLINT.put(dyeColor, createArmorEntityGlint(colorName, ENTITY_TEXTURES.get(dyeColor)));
-            register.accept(GLINT.get(dyeColor));
-            register.accept(ENTITY_GLINT.get(dyeColor));
-            register.accept(ENTITY_GLINT_DIRECT.get(dyeColor));
-            register.accept(ARMOR_ENTITY_GLINT.get(dyeColor));
+    public static void setActiveColor(DyeColor color) {
+        if (color == null) {
+            ACTIVE_COLOR.remove();
+        } else {
+            ACTIVE_COLOR.set(color);
         }
     }
 
-    public RenderType createGlint(String color, ResourceLocation texture) {
-        RenderType renderLayer = RenderType.create("glint_" + color,
-            DefaultVertexFormat.POSITION_TEX,
-            VertexFormat.Mode.QUADS,
-            1536,
-            RenderType.CompositeState.builder()
-                .setShaderState(RenderStateShard.RENDERTYPE_GLINT_SHADER)
-                .setTextureState(new RenderStateShard.TextureStateShard(texture, true, false))
-                .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                .setCullState(RenderStateShard.NO_CULL)
-                .setDepthTestState(RenderStateShard.EQUAL_DEPTH_TEST)
-                .setTransparencyState(RenderStateShard.GLINT_TRANSPARENCY)
-                .setTexturingState(RenderStateShard.GLINT_TEXTURING)
-                .createCompositeState(false));
-
-        return renderLayer;
+    public void registerBuffers(java.util.function.Consumer<RenderType> register) {
+        var vanilla = net.minecraft.client.renderer.rendertype.RenderTypes.glint();
+        for (var color : DyeColor.values()) {
+            if (color == DyeColor.PURPLE) {
+                continue;
+            }
+            register.accept(layer(itemLayers, color, vanilla, "item", TextureTransform.GLINT_TEXTURING, false, false));
+            register.accept(layer(translucentLayers, color, vanilla, "translucent", TextureTransform.GLINT_TEXTURING, true, false));
+            register.accept(layer(entityLayers, color, vanilla, "entity", TextureTransform.ENTITY_GLINT_TEXTURING, false, false));
+            register.accept(layer(armorLayers, color, vanilla, "armor", TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING, false, true));
+        }
     }
 
-    public RenderType createEntityGlint(String color, ResourceLocation texture) {
-        RenderType renderLayer = RenderType.create("entity_glint_" + color,
-            DefaultVertexFormat.POSITION_TEX,
-            VertexFormat.Mode.QUADS,
-            1536,
-            RenderType.CompositeState.builder()
-                .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_GLINT_SHADER)
-                .setTextureState(new RenderStateShard.TextureStateShard(texture, true, false))
-                .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                .setCullState(RenderStateShard.NO_CULL)
-                .setDepthTestState(RenderStateShard.EQUAL_DEPTH_TEST)
-                .setTransparencyState(RenderStateShard.GLINT_TRANSPARENCY)
-                .setTexturingState(RenderStateShard.ENTITY_GLINT_TEXTURING)
-                .setOutputState(RenderStateShard.ITEM_ENTITY_TARGET)
-                .createCompositeState(false));
-
-        return renderLayer;
+    public RenderType itemGlint(RenderType original) {
+        return layer(itemLayers, activeColor(), original, "item", TextureTransform.GLINT_TEXTURING, false, false);
     }
 
-    public RenderType createArmorEntityGlint(String color, ResourceLocation texture) {
-        RenderType renderLayer = RenderType.create("armor_entity_glint_" + color,
-            DefaultVertexFormat.POSITION_TEX,
-            VertexFormat.Mode.QUADS,
-            1536,
-            RenderType.CompositeState.builder()
-                .setShaderState(RenderStateShard.RENDERTYPE_ARMOR_ENTITY_GLINT_SHADER)
-                .setTextureState(new RenderStateShard.TextureStateShard(texture, true, false))
-                .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                .setCullState(RenderStateShard.NO_CULL)
-                .setDepthTestState(RenderStateShard.EQUAL_DEPTH_TEST)
-                .setTransparencyState(RenderStateShard.GLINT_TRANSPARENCY)
-                .setTexturingState(RenderStateShard.ENTITY_GLINT_TEXTURING)
-                .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
-                .createCompositeState(false));
-
-        return renderLayer;
+    public RenderType translucentGlint(RenderType original) {
+        return layer(translucentLayers, activeColor(), original, "translucent", TextureTransform.GLINT_TEXTURING, true, false);
     }
 
-    public RenderType createDirectEntityGlint(String color, ResourceLocation texture) {
-        RenderType renderLayer = RenderType.create("entity_glint_direct_" + color,
-            DefaultVertexFormat.POSITION_TEX,
-            VertexFormat.Mode.QUADS,
-            1536,
-            RenderType.CompositeState.builder()
-                .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_GLINT_DIRECT_SHADER)
-                .setTextureState(new RenderStateShard.TextureStateShard(texture, true, false))
-                .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                .setCullState(RenderStateShard.NO_CULL)
-                .setDepthTestState(RenderStateShard.EQUAL_DEPTH_TEST)
-                .setTransparencyState(RenderStateShard.GLINT_TRANSPARENCY)
-                .setTexturingState(RenderStateShard.ENTITY_GLINT_TEXTURING)
-                .setOutputState(RenderStateShard.ITEM_ENTITY_TARGET)
-                .createCompositeState(false));
-
-        return renderLayer;
+    public RenderType entityGlint(RenderType original) {
+        return layer(entityLayers, activeColor(), original, "entity", TextureTransform.ENTITY_GLINT_TEXTURING, false, false);
     }
 
-    @Nullable
-    public RenderType getArmorEntityGlintRenderLayer() {
-        var color = GlintColoring.get(targetStack);
-        return ARMOR_ENTITY_GLINT.get(color);
+    public RenderType armorGlint(RenderType original) {
+        return layer(armorLayers, activeColor(), original, "armor", TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING, false, true);
     }
 
-    @Nullable
-    public RenderType getDirectEntityGlintRenderLayer() {
-        var color = GlintColoring.get(targetStack);
-        return ENTITY_GLINT_DIRECT.get(color);
-    }
-
-    @Nullable
-    public RenderType getEntityGlintRenderLayer() {
-        var color = GlintColoring.get(targetStack);
-        return ENTITY_GLINT.get(color);
-    }
-
-    @Nullable
-    public RenderType getGlintRenderLayer() {
-        var color = GlintColoring.get(targetStack);
-        return GLINT.get(color);
+    private static RenderType layer(Map<DyeColor, RenderType> cache, DyeColor color, RenderType original,
+                                    String name, TextureTransform transform, boolean translucent, boolean armor) {
+        if (color == null || color == DyeColor.PURPLE) {
+            return original;
+        }
+        return cache.computeIfAbsent(color, dye -> {
+            var colorName = dye.getSerializedName();
+            var texture = Charm.id("textures/misc/enchanted_glints/" + colorName + "_glint.png");
+            var setup = RenderSetup.builder(RenderPipelines.GLINT).withTexture("Sampler0", texture).setTextureTransform(transform);
+            if (translucent) {
+                setup.setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET);
+            }
+            if (armor) {
+                setup.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING);
+            }
+            return RenderType.create("charm_glint_" + name + '_' + colorName, setup.createRenderSetup());
+        });
     }
 }

@@ -1,8 +1,8 @@
 package svenhjol.charm.mixin.feature.repair_cost_unlimited;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
-import net.minecraft.world.entity.player.Abilities;
+import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -16,13 +16,13 @@ public class AnvilScreenMixin {
      * @see AnvilMenuMixin for the server side.
      */
     @Redirect(
-        method = "renderLabels",
+        method = "extractLabels",
         at = @At(
-            value = "FIELD",
-            target = "Lnet/minecraft/world/entity/player/Abilities;instabuild:Z"
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/player/LocalPlayer;hasInfiniteMaterials()Z"
         )
     )
-    private boolean hookRenderLabelsCheckAbilities(Abilities abilities, GuiGraphics guiGraphics, int x, int y) {
+    private boolean hookRenderLabelsCheckAbilities(LocalPlayer player, GuiGraphicsExtractor guiGraphics, int x, int y) {
         return true;
     }
 }

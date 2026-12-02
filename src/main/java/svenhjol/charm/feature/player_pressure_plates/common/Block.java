@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.player_pressure_plates.common;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -11,10 +12,10 @@ import javax.annotation.Nonnull;
 import java.util.function.Supplier;
 
 public class Block extends PressurePlateBlock {
-    public Block() {
-        super(BlockSetType.STONE, Properties.of()
+    public Block(ResourceKey<net.minecraft.world.level.block.Block> key) {
+        super(BlockSetType.STONE, Properties.of().setId(key)
             .requiresCorrectToolForDrops()
-            .noCollission()
+            .noCollision()
             .mapColor(MapColor.COLOR_BLACK)
             .strength(2f, 1200f));
     }
@@ -25,8 +26,8 @@ public class Block extends PressurePlateBlock {
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public BlockItem(Supplier<Block> block) {
-            super(block.get(), new Properties());
+        public BlockItem(Supplier<Block> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

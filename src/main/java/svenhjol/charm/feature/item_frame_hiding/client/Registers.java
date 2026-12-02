@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.item_frame_hiding.client;
 
-import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.core.particles.SimpleParticleType;
 import svenhjol.charm.charmony.feature.RegisterHolder;
 import svenhjol.charm.feature.item_frame_hiding.ItemFrameHidingClient;
@@ -9,7 +9,7 @@ import svenhjol.charm.feature.item_frame_hiding.common.Networking;
 import java.util.function.Supplier;
 
 public final class Registers extends RegisterHolder<ItemFrameHidingClient> {
-    public final Supplier<ParticleEngine.SpriteParticleRegistration<SimpleParticleType>> particle;
+    public final Supplier<ParticleResources.SpriteParticleRegistration<SimpleParticleType>> particle;
 
     public Registers(ItemFrameHidingClient feature) {
         super(feature);

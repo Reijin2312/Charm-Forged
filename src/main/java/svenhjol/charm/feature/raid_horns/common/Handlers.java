@@ -1,10 +1,11 @@
 package svenhjol.charm.feature.raid_horns.common;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -37,12 +38,12 @@ public final class Handlers extends FeatureHolder<RaidHorns> {
         if (!entity.level().isClientSide()
             && entity instanceof PatrollingMonster patroller
             && source.getEntity() instanceof Player
-            && entity.level().random.nextDouble() <= DROP_CHANCE + (EnchantmentsHelper.lootingLevel(source) * LOOTING_MULTIPLIER)
+            && entity.level().getRandom().nextDouble() <= DROP_CHANCE + (EnchantmentsHelper.lootingLevel(source) * LOOTING_MULTIPLIER)
         ) {
             if (patroller.isPatrolLeader()) {
                 var pos = patroller.blockPosition();
                 var horn = new ItemStack(feature().registers.item.get());
-                patroller.level().addFreshEntity(new ItemEntity(entity.getCommandSenderWorld(), pos.getX(), pos.getY(), pos.getZ(), horn));
+                patroller.level().addFreshEntity(new ItemEntity(entity.level(), pos.getX(), pos.getY(), pos.getZ(), horn));
             }
         }
 
@@ -82,10 +83,10 @@ public final class Handlers extends FeatureHolder<RaidHorns> {
 
             player.startUsingItem(hand);
             level.playSound(null, player, sound.get(), SoundSource.RECORDS, range, 1.0F);
-            player.getCooldowns().addCooldown(item, DURATION);
+            player.getCooldowns().addCooldown(held, DURATION);
 
             if (!player.getAbilities().instabuild) {
-                held.hurtAndBreak(1, player, Player.getSlotForHand(hand));
+                held.hurtAndBreak(1, player, (hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND));
             }
         }
 
@@ -121,9 +122,8 @@ public final class Handlers extends FeatureHolder<RaidHorns> {
             log().debug("not spawning, no chunks loaded for pos " + mutable);
             return false;
         } else {
-            var holder = level.getBiome(mutable);
-            if (holder.is(BiomeTags.WITHOUT_PATROL_SPAWNS)) {
-                log().debug("not spawning, biome is in WITHOUT_PATROL_SPAWNS");
+            if (!level.environmentAttributes().getValue(EnvironmentAttributes.CAN_PILLAGER_PATROL_SPAWN, mutable)) {
+                log().debug("not spawning, environment disables pillager patrols");
                 return false;
             } else {
                 var spawned = false;

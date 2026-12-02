@@ -1,9 +1,7 @@
 {
   "template": {
     "type": "charm:woodcutting",
-    "ingredient": {
-      "item": "minecraft:NETHER_WOOD_hyphae"
-    },
+    "ingredient": "minecraft:NETHER_WOOD_hyphae",
     "result": {
       "id": "minecraft:NETHER_WOOD_planks",
       "count": 4

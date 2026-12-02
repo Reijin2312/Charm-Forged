@@ -19,10 +19,10 @@ public class LogBlockHolder {
         var id = holder.getMaterialName() + "_log";
         var strippedId = "stripped_" + holder.getMaterialName() + "_log";
 
-        block = registry.block(id, () -> new CustomLogBlock(material));
-        item = registry.item(id, () -> new CustomLogBlock.BlockItem(block));
-        strippedBlock = registry.block(strippedId, () -> new CustomLogBlock(material));
-        strippedItem = registry.item(strippedId, () -> new CustomLogBlock.BlockItem(strippedBlock));
+        block = registry.block(id, key -> new CustomLogBlock(material, key));
+        item = registry.item(id, properties -> new CustomLogBlock.BlockItem(block, properties));
+        strippedBlock = registry.block(strippedId, key -> new CustomLogBlock(material, key));
+        strippedItem = registry.item(strippedId, properties -> new CustomLogBlock.BlockItem(strippedBlock, properties));
 
         // Logs can set on fire.
         registry.ignite(block);

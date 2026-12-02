@@ -1,11 +1,11 @@
 package svenhjol.charm.feature.raid_horns.common;
 
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import svenhjol.charm.charmony.common.item.CharmItem;
 import svenhjol.charm.feature.raid_horns.RaidHorns;
@@ -13,19 +13,19 @@ import svenhjol.charm.feature.raid_horns.RaidHorns;
 public class RaidHornItem extends CharmItem<RaidHorns> {
     private final static int DURABILITY = 4;
 
-    public RaidHornItem() {
-        super(new Properties().durability(DURABILITY));
+    public RaidHornItem(Properties properties) {
+        super(properties.durability(DURABILITY));
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         return feature().handlers.useHorn(this, level, player, hand)
-            .asInteractionResultHolder();
+            .asItemUseResult();
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.TOOT_HORN;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.TOOT_HORN;
     }
 
     @Override

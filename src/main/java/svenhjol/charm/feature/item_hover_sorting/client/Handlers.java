@@ -16,7 +16,7 @@ public final class Handlers extends FeatureHolder<ItemHoverSortingClient> {
     public InteractionResult mouseScroll(double direction) {
         var client = Minecraft.getInstance();
         if (client.level != null) {
-            var screen = client.screen;
+            var screen = client.gui.screen();
             if (screen instanceof AbstractContainerScreen<?> acs) {
                 var hoveredSlot = acs.hoveredSlot;
                 if (hoveredSlot == null) {

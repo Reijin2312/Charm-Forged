@@ -13,7 +13,7 @@ public final class Handlers extends FeatureHolder<DeepslateDungeons> {
     }
 
     public BlockState changeBlockState(WorldGenLevel level, BlockPos pos, BlockState state) {
-        if (level.getMinBuildHeight() < 0 && pos.getY() < 0) {
+        if (level.getMinY() < 0 && pos.getY() < 0) {
             var random = level.getRandom();
 
             if (state.getBlock() == Blocks.COBBLESTONE) {

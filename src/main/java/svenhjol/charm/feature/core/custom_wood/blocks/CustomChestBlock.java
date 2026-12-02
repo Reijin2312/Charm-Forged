@@ -1,5 +1,7 @@
 package svenhjol.charm.feature.core.custom_wood.blocks;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -18,8 +20,9 @@ public class CustomChestBlock extends ChestBlock implements VariantMaterialHolde
     private static final CustomWood CUSTOM_WOOD = Resolve.feature(CustomWood.class);
     private final CustomMaterial material;
 
-    public CustomChestBlock(CustomMaterial material) {
-        super(Properties.ofFullCopy(Blocks.CHEST), CUSTOM_WOOD.registers.chestBlockEntity::get);
+    public CustomChestBlock(CustomMaterial material, ResourceKey<Block> key) {
+        super(CUSTOM_WOOD.registers.chestBlockEntity::get, net.minecraft.sounds.SoundEvents.CHEST_OPEN,
+            net.minecraft.sounds.SoundEvents.CHEST_CLOSE, Properties.ofFullCopy(Blocks.CHEST).setId(key));
         this.material = material;
     }
 
@@ -36,8 +39,8 @@ public class CustomChestBlock extends ChestBlock implements VariantMaterialHolde
     public static class BlockItem extends net.minecraft.world.item.BlockItem implements FuelProvider {
         private final CustomMaterial material;
 
-        public BlockItem(Supplier<CustomChestBlock> block) {
-            super(block.get(), new Properties());
+        public BlockItem(Supplier<CustomChestBlock> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
             this.material = block.get().getMaterial();
         }
 

@@ -1,5 +1,7 @@
 package svenhjol.charm.feature.core.custom_wood.blocks;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -16,8 +18,8 @@ import java.util.function.Supplier;
 public class CustomBarrelBlock extends BarrelBlock {
     private final CustomMaterial material;
 
-    public CustomBarrelBlock(CustomMaterial material) {
-        super(Properties.ofFullCopy(Blocks.BARREL));
+    public CustomBarrelBlock(CustomMaterial material, ResourceKey<Block> key) {
+        super(Properties.ofFullCopy(Blocks.BARREL).setId(key));
         this.material = material;
 
         this.registerDefaultState(this.getStateDefinition()
@@ -39,8 +41,8 @@ public class CustomBarrelBlock extends BarrelBlock {
     public static class BlockItem extends net.minecraft.world.item.BlockItem implements FuelProvider {
         private final CustomMaterial material;
 
-        public BlockItem(Supplier<CustomBarrelBlock> block) {
-            super(block.get(), new Properties());
+        public BlockItem(Supplier<CustomBarrelBlock> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
             this.material = block.get().getMaterial();
         }
 

@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.woodcutters.common;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -20,8 +21,8 @@ public class Block extends StonecutterBlock {
     static final Component TITLE = Component.translatable("container.charm.woodcutter");
     final Woodcutters feature;
 
-    public Block(Woodcutters feature) {
-        super(Properties.of().strength(3.5f));
+    public Block(Woodcutters feature, ResourceKey<net.minecraft.world.level.block.Block> key) {
+        super(Properties.of().setId(key).strength(3.5f));
         this.feature = feature;
     }
 
@@ -31,7 +32,7 @@ public class Block extends StonecutterBlock {
             return InteractionResult.FAIL;
         }
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else {
             player.openMenu(state.getMenuProvider(level, pos));
@@ -46,8 +47,8 @@ public class Block extends StonecutterBlock {
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public BlockItem(Supplier<Block> block) {
-            super(block.get(), new Properties());
+        public BlockItem(Supplier<Block> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

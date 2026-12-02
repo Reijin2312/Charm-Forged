@@ -3,7 +3,7 @@ package svenhjol.charm.feature.atlases.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CartographyTableScreen;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -54,7 +54,7 @@ public final class Handlers extends FeatureHolder<AtlasesClient> {
 
     public InteractionResult renderHeldItem(float tickDelta, float pitch, InteractionHand hand, float swingProgress,
                                             ItemStack itemStack, float equipProgress, PoseStack poseStack,
-                                            MultiBufferSource multiBufferSource, int light) {
+                                            SubmitNodeCollector multiBufferSource, int light) {
         if (itemStack.getItem() == feature().linked().registers.item.get()) {
             if (renderer == null) {
                 renderer = new AtlasRenderer();

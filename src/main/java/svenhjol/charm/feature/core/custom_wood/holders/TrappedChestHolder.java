@@ -17,8 +17,8 @@ public class TrappedChestHolder {
         var material = holder.getMaterial();
         var id = "trapped_" + holder.getMaterialName() + "_chest";
 
-        block = registry.block(id, () -> new CustomTrappedChestBlock(material));
-        item = registry.item(id, () -> new CustomTrappedChestBlock.BlockItem(block));
+        block = registry.block(id, key -> new CustomTrappedChestBlock(material, key));
+        item = registry.item(id, properties -> new CustomTrappedChestBlock.BlockItem(block, properties));
 
         // Trapped chests can be used as furnace fuel.
         registry.fuel(item);

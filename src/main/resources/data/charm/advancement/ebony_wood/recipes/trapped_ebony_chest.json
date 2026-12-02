@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:variant_wood/trapped_ebony_chest"
+        "recipe": "charm:ebony_wood/trapped_ebony_chest"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
@@ -41,7 +41,7 @@
   ],
   "rewards": {
     "recipes": [
-      "charm:variant_wood/trapped_ebony_chest"
+      "charm:ebony_wood/trapped_ebony_chest"
     ]
   }
 }

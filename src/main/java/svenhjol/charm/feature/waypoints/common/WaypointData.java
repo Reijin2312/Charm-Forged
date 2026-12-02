@@ -7,6 +7,6 @@ import net.minecraft.world.item.DyeColor;
 
 public record WaypointData(BlockPos pos, Component title, DyeColor color) {
     public String makeHash(ServerLevel level) {
-        return level.dimension().location().toString() + pos.asLong() + color.getName() + title.getString();
+        return level.dimension().identifier().toString() + pos.asLong() + color.getName() + title.getString();
     }
 }

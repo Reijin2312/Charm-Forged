@@ -19,7 +19,7 @@ public final class Handlers extends FeatureHolder<ParrotsStayOnShoulder> {
     }
 
     public void playerTick(Player player) {
-        if (!player.level().isClientSide
+        if (!player.level().isClientSide()
             && player.level().getGameTime() % 10 == 0
             && (player.isSecondaryUseActive() || player.isUnderWater())
         ) {

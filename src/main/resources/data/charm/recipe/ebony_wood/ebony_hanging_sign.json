@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "charm:stripped_ebony_log"
-    },
-    "X": {
-      "item": "minecraft:chain"
-    }
+    "#": "charm:stripped_ebony_log",
+    "X": "minecraft:iron_chain"
   },
   "pattern": [
     "X X",

@@ -5,6 +5,9 @@ import com.google.common.collect.Table;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Holder;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -18,6 +21,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -81,7 +86,7 @@ public class AtlasInventory implements MenuProvider, Container {
             AtlasData.create(id).save(stack);
         }
 
-        var cache = level.isClientSide ? CLIENT_CACHE : SERVER_CACHE;
+        var cache = level.isClientSide() ? CLIENT_CACHE : SERVER_CACHE;
         var inventory = cache.get(id);
 
         if (inventory == null) {
@@ -187,7 +192,7 @@ public class AtlasInventory implements MenuProvider, Container {
                 setChanged();
 
                 player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 0.5f,
-                    player.level().random.nextFloat() * 0.1F + 0.9F);
+                    player.level().getRandom().nextFloat() * 0.1F + 0.9F);
 
                 return mapInfo;
             }
@@ -315,19 +320,25 @@ public class AtlasInventory implements MenuProvider, Container {
         mapInfos.clear();
     }
 
+    private void playAtlasSound(ServerPlayer player, SoundEvent sound) {
+        var random = player.getRandom();
+        player.connection.send(new ClientboundSoundPacket(Holder.direct(sound), SoundSource.BLOCKS,
+            player.getX(), player.getY(), player.getZ(), 0.4f, random.nextFloat() * 0.1f + 0.9f, random.nextLong()));
+    }
+
     @Override
-    public void startOpen(Player player) {
+    public void startOpen(ContainerUser user) {
         isOpen = true;
-        if (!player.level().isClientSide) {
-            player.playNotifySound(ATLASES.registers.openSound.get(), SoundSource.BLOCKS, 0.4f, player.level().random.nextFloat() * 0.1F + 0.9F);
+        if (user instanceof ServerPlayer player) {
+            playAtlasSound(player, ATLASES.registers.openSound.get());
         }
     }
 
     @Override
-    public void stopOpen(Player player) {
+    public void stopOpen(ContainerUser user) {
         isOpen = false;
-        if (!player.level().isClientSide) {
-            player.playNotifySound(ATLASES.registers.closeSound.get(), SoundSource.BLOCKS, 0.4f, player.level().random.nextFloat() * 0.1F + 0.9F);
+        if (user instanceof ServerPlayer player) {
+            playAtlasSound(player, ATLASES.registers.closeSound.get());
         }
     }
 

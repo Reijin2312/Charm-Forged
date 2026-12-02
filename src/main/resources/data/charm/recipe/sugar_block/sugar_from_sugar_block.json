@@ -1,9 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "charm:sugar_block"
-    }
+    "charm:sugar_block"
   ],
   "result": {
     "id": "minecraft:sugar",

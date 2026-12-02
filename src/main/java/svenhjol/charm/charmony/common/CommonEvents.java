@@ -61,13 +61,13 @@ public final class CommonEvents {
     }
 
     private static void updateAnvil(net.neoforged.neoforge.event.AnvilUpdateEvent event) {
-        AnvilUpdateEvent.INSTANCE.invoke(event.getPlayer(), event.getLeft(), event.getRight(), event.getCost())
+        AnvilUpdateEvent.INSTANCE.invoke(event.getPlayer(), event.getLeft(), event.getRight(), event.getXpCost())
             .ifPresent(recipe -> {
                 if (recipe.output.isEmpty()) {
                     event.setCanceled(true);
                 } else {
                     event.setOutput(recipe.output);
-                    event.setCost(recipe.experienceCost);
+                    event.setXpCost(recipe.experienceCost);
                     event.setMaterialCost(recipe.materialCost);
                 }
             });
@@ -80,7 +80,7 @@ public final class CommonEvents {
         }
     }
 
-    private static void breakBlock(BlockEvent.BreakEvent event) {
+    private static void breakBlock(net.neoforged.neoforge.event.level.block.BreakBlockEvent event) {
         if (!BlockBreakEvent.INSTANCE.invoke(event.getPlayer().level(), event.getPos(), event.getState(), event.getPlayer())) {
             event.setCanceled(true);
         }
@@ -124,9 +124,11 @@ public final class CommonEvents {
 
     private static void useItem(PlayerInteractEvent.RightClickItem event) {
         var result = ItemUseEvent.INSTANCE.invoke(event.getEntity(), event.getLevel(), event.getHand());
-        if (result.getResult() != InteractionResult.PASS) {
-            event.getEntity().setItemInHand(event.getHand(), result.getObject());
-            event.setCancellationResult(result.getResult());
+        if (result != InteractionResult.PASS) {
+            if (result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null) {
+                event.getEntity().setItemInHand(event.getHand(), success.heldItemTransformedTo());
+            }
+            event.setCancellationResult(result);
             event.setCanceled(true);
         }
     }

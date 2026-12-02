@@ -1,8 +1,10 @@
 package svenhjol.charm.feature.core.custom_wood.blocks;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
@@ -24,8 +26,9 @@ public class CustomTrappedChestBlock extends ChestBlock implements VariantMateri
     private static final CustomWood CUSTOM_WOOD = Resolve.feature(CustomWood.class);
     private final CustomMaterial material;
 
-    public CustomTrappedChestBlock(CustomMaterial material) {
-        super(Properties.ofFullCopy(Blocks.TRAPPED_CHEST), CUSTOM_WOOD.registers.trappedChestBlockEntity::get);
+    public CustomTrappedChestBlock(CustomMaterial material, ResourceKey<Block> key) {
+        super(CUSTOM_WOOD.registers.trappedChestBlockEntity::get, net.minecraft.sounds.SoundEvents.CHEST_OPEN,
+            net.minecraft.sounds.SoundEvents.CHEST_CLOSE, Properties.ofFullCopy(Blocks.TRAPPED_CHEST).setId(key));
         this.material = material;
     }
 
@@ -37,7 +40,7 @@ public class CustomTrappedChestBlock extends ChestBlock implements VariantMateri
     }
 
     @Override
-    protected Stat<ResourceLocation> getOpenChestStat() {
+    protected Stat<Identifier> getOpenChestStat() {
         return Stats.CUSTOM.get(Stats.TRIGGER_TRAPPED_CHEST);
     }
 
@@ -76,8 +79,8 @@ public class CustomTrappedChestBlock extends ChestBlock implements VariantMateri
     public static class BlockItem extends net.minecraft.world.item.BlockItem implements FuelProvider {
         private final CustomMaterial material;
 
-        public BlockItem(Supplier<CustomTrappedChestBlock> block) {
-            super(block.get(), new Properties());
+        public BlockItem(Supplier<CustomTrappedChestBlock> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
             this.material = block.get().getMaterial();
         }
 

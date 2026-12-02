@@ -1,7 +1,7 @@
 package svenhjol.charm.feature.mooblooms.common;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.LevelAccessor;
 import svenhjol.charm.Charm;
 
@@ -25,7 +25,7 @@ public enum MoobloomType {
 
     private final String name;
     private final FlowerBlockState flower;
-    private final ResourceLocation texture;
+    private final Identifier texture;
     public final static List<MoobloomType> COMMON_TYPES = List.of(
         ALLIUM, AZURE_BLUET, BLUE_ORCHID, CORNFLOWER, DANDELION,
         LILY_OF_THE_VALLEY, ORANGE_TULIP, OXEYE_DAISY, PINK_TULIP,
@@ -39,7 +39,7 @@ public enum MoobloomType {
     MoobloomType(String name, FlowerBlockState flower) {
         this.name = name;
         this.flower = flower;
-        this.texture = new ResourceLocation(Charm.ID, "textures/entity/moobloom/" + name + ".png");
+        this.texture = Identifier.fromNamespaceAndPath(Charm.ID, "textures/entity/moobloom/" + name + ".png");
     }
 
     public FlowerBlockState getFlower() {
@@ -50,7 +50,7 @@ public enum MoobloomType {
         return name;
     }
 
-    public ResourceLocation getTexture() {
+    public Identifier getTexture() {
         return texture;
     }
 

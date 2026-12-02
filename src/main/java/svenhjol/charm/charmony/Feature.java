@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import svenhjol.charm.charmony.feature.ChildFeature;
 import svenhjol.charm.charmony.feature.Conditional;
 import svenhjol.charm.charmony.feature.Metadata;
@@ -60,7 +60,7 @@ public abstract class Feature implements Conditional {
         return log;
     }
 
-    public ResourceLocation id(String id) {
+    public Identifier id(String id) {
         return loader.id(id);
     }
 

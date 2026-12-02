@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import svenhjol.charm.charmony.feature.FeatureHolder;
@@ -17,17 +16,14 @@ public final class Handlers extends FeatureHolder<CookingPotsClient> {
         super(feature);
     }
 
-    public int handleBlockColor(BlockState state, BlockAndTintGetter level, BlockPos pos, int tintIndex) {
-        if (tintIndex == 0) {
-            return switch (state.getValue(CookingPotBlock.COOKING_STATUS)) {
-                case EMPTY -> -1;
-                case HAS_SOME_WATER -> 0x1199dd;
-                case FILLED_WITH_WATER -> 0x0088cc;
-                case HAS_SOME_FOOD -> 0x807046;
-                case COOKED -> 0x442800;
-            };
-        }
-        return -1;
+    public int handleBlockColor(BlockState state) {
+        return switch (state.getValue(CookingPotBlock.COOKING_STATUS)) {
+            case EMPTY -> -1;
+            case HAS_SOME_WATER -> 0xFF1199DD;
+            case FILLED_WITH_WATER -> 0xFF0088CC;
+            case HAS_SOME_FOOD -> 0xFF807046;
+            case COOKED -> 0xFF442800;
+        };
     }
 
     public void handleAddedToCookingPot(Player player, Networking.S2CAddedToCookingPot packet) {

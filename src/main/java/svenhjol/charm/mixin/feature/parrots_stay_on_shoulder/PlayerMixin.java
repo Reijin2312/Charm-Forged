@@ -2,7 +2,7 @@ package svenhjol.charm.mixin.feature.parrots_stay_on_shoulder;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import svenhjol.charm.charmony.Resolve;
 import svenhjol.charm.feature.parrots_stay_on_shoulder.ParrotsStayOnShoulder;
 
-@Mixin(Player.class)
+@Mixin(ServerPlayer.class)
 public abstract class PlayerMixin extends Entity {
     @Shadow
     private long timeEntitySatOnShoulder;

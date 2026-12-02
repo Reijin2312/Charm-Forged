@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony.server;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.NotImplementedException;
 import svenhjol.charm.charmony.Registry;
 
@@ -12,7 +12,7 @@ public class ServerRegistry implements Registry {
     }
 
     @Override
-    public ResourceLocation id(String path) {
+    public Identifier id(String path) {
         throw new NotImplementedException("No server features yet");
     }
 }

@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.path_converting.common;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -26,7 +27,7 @@ public final class Handlers extends FeatureHolder<PathConverting> {
         if (feature().pathToDirt() && stack.getItem() instanceof HoeItem && state.is(Blocks.DIRT_PATH)) {
             player.swing(hand);
 
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 11);
                 level.playSound(null, pos, feature().registers.pathToDirtSound.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
@@ -36,7 +37,7 @@ public final class Handlers extends FeatureHolder<PathConverting> {
         } else if (feature().dirtToPath() && stack.getItem() instanceof ShovelItem && state.is(Blocks.DIRT)) {
             player.swing(hand);
 
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 level.setBlock(pos, Blocks.DIRT_PATH.defaultBlockState(), 11);
                 level.playSound(null, pos, feature().registers.dirtToPathSound.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
@@ -45,9 +46,9 @@ public final class Handlers extends FeatureHolder<PathConverting> {
 
         if (success) {
             if (!player.getAbilities().instabuild) {
-                stack.hurtAndBreak(1, player, Player.getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, (hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND));
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
         }
 
         return InteractionResult.PASS;

@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.crop_replanting.common;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -60,7 +61,7 @@ public final class Handlers extends FeatureHolder<CropReplanting> {
             }
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             var serverPlayer = (ServerPlayer)player;
             var serverLevel = (ServerLevel)serverPlayer.level();
             var drops = Block.getDrops(state, serverLevel, pos, null, player, ItemStack.EMPTY);
@@ -93,7 +94,7 @@ public final class Handlers extends FeatureHolder<CropReplanting> {
 
             // Damage the hoe a bit.
             if (!player.getAbilities().instabuild) {
-                held.hurtAndBreak(1, player, Player.getSlotForHand(hand));
+                held.hurtAndBreak(1, player, (hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND));
             }
 
             return InteractionResult.CONSUME;

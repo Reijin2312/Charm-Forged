@@ -46,7 +46,7 @@ public final class Handlers extends FeatureHolder<ItemFrameHiding> {
                 }
 
                 frame.setInvisible(false);
-                return InteractionResult.sidedSuccess(level.isClientSide());
+                return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
             }
         }
 
@@ -89,7 +89,7 @@ public final class Handlers extends FeatureHolder<ItemFrameHiding> {
                 });
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
         }
 
         return InteractionResult.PASS;

@@ -5,8 +5,8 @@
     "X"
   ],
   "key": {
-    "X": {"item": "minecraft:stick"},
-    "S": {"tag": "minecraft:soul_fire_base_blocks"}
+    "X": "minecraft:stick",
+    "S": "#minecraft:soul_fire_base_blocks"
   },
   "result": {
     "id": "minecraft:soul_torch",

@@ -1,0 +1,10 @@
+{
+  "template": {
+    "parent": "minecraft:block/template_hanging_sign_rot_2",
+    "textures": {
+      "all": "charm:block/CUSTOM_WOOD_hanging_sign",
+      "particle": "charm:block/stripped_CUSTOM_WOOD_log"
+    }
+  },
+  "variants": "custom_wood"
+}

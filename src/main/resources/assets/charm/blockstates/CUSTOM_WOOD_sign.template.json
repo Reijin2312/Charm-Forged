@@ -1,8 +1,65 @@
 {
   "template": {
     "variants": {
-      "": {
-        "model": "NAMESPACE:block/CUSTOM_WOOD_sign"
+      "rotation=0": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_0"
+      },
+      "rotation=1": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_1"
+      },
+      "rotation=10": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_2",
+        "y": 180
+      },
+      "rotation=11": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_3",
+        "y": 180
+      },
+      "rotation=12": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_0",
+        "y": 270
+      },
+      "rotation=13": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_1",
+        "y": 270
+      },
+      "rotation=14": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_2",
+        "y": 270
+      },
+      "rotation=15": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_3",
+        "y": 270
+      },
+      "rotation=2": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_2"
+      },
+      "rotation=3": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_3"
+      },
+      "rotation=4": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_0",
+        "y": 90
+      },
+      "rotation=5": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_1",
+        "y": 90
+      },
+      "rotation=6": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_2",
+        "y": 90
+      },
+      "rotation=7": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_3",
+        "y": 90
+      },
+      "rotation=8": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_0",
+        "y": 180
+      },
+      "rotation=9": {
+        "model": "charm:block/CUSTOM_WOOD_sign_rot_1",
+        "y": 180
       }
     }
   },

@@ -2,7 +2,7 @@ package svenhjol.charm.feature.lumberjacks.common;
 
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import svenhjol.charm.charmony.Resolve;
@@ -78,10 +78,10 @@ public final class Registers extends RegisterHolder<Lumberjacks> {
 
             // Tier 3
             registry.villagerTrade(profession, 3, () -> new GenericTrades.EmeraldsForTag<>(
-                BlockTags.WARPED_STEMS, 7, 1, 1, 0, 10, 20));
+                net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.withDefaultNamespace("warped_stems")), 7, 1, 1, 0, 10, 20));
 
             registry.villagerTrade(profession, 3, () -> new GenericTrades.EmeraldsForTag<>(
-                BlockTags.CRIMSON_STEMS, 7, 1, 1, 0, 10, 20));
+                net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.withDefaultNamespace("crimson_stems")), 7, 1, 1, 0, 10, 20));
 
             registry.villagerTrade(profession, 3, () -> new Trades.SaplingsForEmeralds(
                 List.of(Items.ACACIA_SAPLING, Items.DARK_OAK_SAPLING), 2, 1, 10, 20));

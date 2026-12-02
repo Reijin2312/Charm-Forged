@@ -1,11 +1,14 @@
 package svenhjol.charm.feature.storage_blocks.gunpowder_block.common;
 
+import net.minecraft.resources.ResourceKey;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -20,8 +23,8 @@ import java.util.function.Supplier;
 public class Block extends FallingBlock implements FeatureResolver<GunpowderBlock> {
     static final MapCodec<Block> CODEC = simpleCodec(Block::new);
 
-    public Block() {
-        this(Properties.of()
+    public Block(ResourceKey<net.minecraft.world.level.block.Block> key) {
+        this(Properties.of().setId(key)
             .sound(SoundType.SAND)
             .strength(0.5f));
     }
@@ -31,14 +34,19 @@ public class Block extends FallingBlock implements FeatureResolver<GunpowderBloc
     }
 
     @Override
+    public int getDustColor(BlockState state, BlockGetter level, BlockPos pos) {
+        return 0xFF454349;
+    }
+
+    @Override
     protected MapCodec<? extends FallingBlock> codec() {
         return CODEC;
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block block, BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block block, Orientation orientation, boolean isMoving) {
         if (!tryTouchLava(level, pos, state)) {
-            super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+            super.neighborChanged(state, level, pos, block, orientation, isMoving);
         }
     }
 
@@ -81,8 +89,8 @@ public class Block extends FallingBlock implements FeatureResolver<GunpowderBloc
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public BlockItem(Supplier<Block> block) {
-            super(block.get(), new Properties());
+        public BlockItem(Supplier<Block> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

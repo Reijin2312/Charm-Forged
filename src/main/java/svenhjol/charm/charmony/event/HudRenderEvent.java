@@ -1,7 +1,7 @@
 package svenhjol.charm.charmony.event;
 
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 @SuppressWarnings("unused")
 public class HudRenderEvent extends CharmEvent<HudRenderEvent.Handler> {
@@ -11,6 +11,6 @@ public class HudRenderEvent extends CharmEvent<HudRenderEvent.Handler> {
 
     @FunctionalInterface
     public interface Handler {
-        void run(GuiGraphics guiGraphics, DeltaTracker deltaTracker);
+        void run(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker);
     }
 }

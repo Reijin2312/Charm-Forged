@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.mooblooms.common;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,7 +10,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -20,7 +22,7 @@ import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.PinkPetalsBlock;
+import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import svenhjol.charm.charmony.enums.EventResult;
 import svenhjol.charm.charmony.feature.FeatureHolder;
@@ -78,7 +80,7 @@ public final class Handlers extends FeatureHolder<Mooblooms> {
             shear(moobloom, SoundSource.PLAYERS);
             moobloom.gameEvent(GameEvent.SHEAR, player);
             if (!level.isClientSide()) {
-                held.hurtAndBreak(1, player, Moobloom.getSlotForHand(hand));
+                held.hurtAndBreak(1, player, (hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND));
             }
 
             return EventResult.SUCCESS;
@@ -93,7 +95,7 @@ public final class Handlers extends FeatureHolder<Mooblooms> {
         var flower = moobloom.getMoobloomType().getFlower();
 
         if (flower.equals(FlowerBlockState.PINK_PETALS)) {
-            level.setBlock(pos, flower.getBlockState().setValue(PinkPetalsBlock.AMOUNT,
+            level.setBlock(pos, flower.getBlockState().setValue(FlowerBedBlock.AMOUNT,
                 level.getRandom().nextInt(3) + 1), 2);
         } else if (flower.equals(FlowerBlockState.SUNFLOWER)) {
             ((BlockItem)Items.SUNFLOWER)
@@ -114,10 +116,10 @@ public final class Handlers extends FeatureHolder<Mooblooms> {
                 moobloom.getX(), moobloom.getY(0.5D), moobloom.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             moobloom.discard();
 
-            var cow = EntityType.COW.create(level);
+            var cow = EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.CONVERSION);
             if (cow == null) return;
 
-            cow.moveTo(moobloom.getX(), moobloom.getY(), moobloom.getZ(), moobloom.getYRot(), moobloom.getXRot());
+            cow.snapTo(moobloom.getX(), moobloom.getY(), moobloom.getZ(), moobloom.getYRot(), moobloom.getXRot());
             cow.setHealth(moobloom.getHealth());
             cow.yBodyRot = moobloom.yBodyRot;
 

@@ -1,6 +1,7 @@
 package svenhjol.charm.feature.core.custom_wood.holders;
 
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import svenhjol.charm.feature.core.custom_wood.blocks.CustomChiseledBookshelfBlock;
 import svenhjol.charm.feature.core.custom_wood.common.CustomType;
 import svenhjol.charm.feature.core.custom_wood.common.CustomWoodHolder;
@@ -17,14 +18,14 @@ public class ChiseledBookshelfHolder {
         var material = holder.getMaterial();
         var id = "chiseled_" + holder.getMaterialName() + "_bookshelf";
 
-        block = registry.block(id, () -> new CustomChiseledBookshelfBlock(material));
-        item = registry.item(id, () -> new CustomChiseledBookshelfBlock.BlockItem(block));
+        block = registry.block(id, key -> new CustomChiseledBookshelfBlock(material, key));
+        item = registry.item(id, properties -> new CustomChiseledBookshelfBlock.BlockItem(block, properties));
 
         // Can be used as furnace fuel.
         registry.fuel(item);
 
         // Associate blocks with block entity dynamically.
-        registry.blockEntityBlocks(() -> BlockEntityType.CHISELED_BOOKSHELF, List.of(block));
+        registry.blockEntityBlocks(() -> BlockEntityTypes.CHISELED_BOOKSHELF, List.of(block));
 
         // Add to creative menu.
         holder.addItemToCreativeTab(item, CustomType.CHISELED_BOOKSHELF);

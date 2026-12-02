@@ -1,20 +1,20 @@
 package svenhjol.charm.mixin.feature.spyglass_scope_hiding;
 
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Gui.class)
+@Mixin(Hud.class)
 public class GuiMixin {
     @Inject(
-        method = "renderSpyglassOverlay",
+        method = "extractSpyglassOverlay",
         at = @At("HEAD"),
         cancellable = true
     )
-    private void hookRenderCameraOverlays(GuiGraphics guiGraphics, float f, CallbackInfo ci) {
+    private void hookRenderCameraOverlays(GuiGraphicsExtractor guiGraphics, float f, CallbackInfo ci) {
         ci.cancel();
     }
 }

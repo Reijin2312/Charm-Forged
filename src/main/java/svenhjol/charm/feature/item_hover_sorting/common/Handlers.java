@@ -34,11 +34,11 @@ public final class Handlers extends FeatureHolder<ItemHoverSorting> {
             if (bundleContents == null) return;
 
             List<ItemStack> contents = new LinkedList<>();
-            bundleContents.itemsCopy().forEach(contents::add);
+            bundleContents.items().forEach(template -> contents.add(template.create()));
             if (contents.isEmpty()) return;
 
             ItemHoverSortEvent.sortByScrollDirection(contents, direction);
-            var newContents = new BundleContents(contents);
+            var newContents = new BundleContents(contents.stream().map(net.minecraft.world.item.ItemStackTemplate::fromNonEmptyStack).toList());
 
             stack.set(DataComponents.BUNDLE_CONTENTS, newContents);
             feature().advancements.sortedItemsWhileHovering(player);
@@ -51,7 +51,7 @@ public final class Handlers extends FeatureHolder<ItemHoverSorting> {
 
             if (data != null) {
                 // Merge and sort.
-                var stacks = new ArrayList<>(data.stream().toList());
+                var stacks = new ArrayList<>(data.allItemsCopyStream().toList());
                 ItemTidyingHelper.mergeStacks(stacks);
                 ItemHoverSortEvent.sortByScrollDirection(stacks, direction);
 

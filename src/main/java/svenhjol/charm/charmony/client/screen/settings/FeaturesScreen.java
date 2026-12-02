@@ -55,6 +55,6 @@ public class FeaturesScreen extends SettingsScreen {
         if (minecraft == null) return;
 
         var screen = requiresRestart ? new RestartScreen() : parent;
-        minecraft.setScreen(screen);
+        minecraft.gui.setScreen(screen);
     }
 }

@@ -58,9 +58,9 @@ public final class AtlasData {
         this.scale = scale;
         this.emptyMaps = NonNullList.withSize(AtlasInventory.EMPTY_MAP_SLOTS, ItemStack.EMPTY);
         for (int i = 0; i < emptyMaps.size(); i++) {
-            this.emptyMaps.set(i, emptyMaps.get(i));
+            this.emptyMaps.set(i, emptyMaps.get(i).copy());
         }
-        this.filledMaps = filledMaps;
+        this.filledMaps = List.copyOf(filledMaps);
     }
 
     public static Mutable create(UUID id) {
@@ -90,7 +90,11 @@ public final class AtlasData {
     }
 
     public List<ItemStack> getEmptyMaps() {
-        return emptyMaps;
+        var copy = NonNullList.withSize(emptyMaps.size(), ItemStack.EMPTY);
+        for (int i = 0; i < emptyMaps.size(); i++) {
+            copy.set(i, emptyMaps.get(i).copy());
+        }
+        return copy;
     }
 
     public List<AtlasMapData> getFilledMaps() {
@@ -109,6 +113,20 @@ public final class AtlasData {
         return scale;
     }
 
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof AtlasData data)) return false;
+        return activeMap == data.activeMap && scale == data.scale && id.equals(data.id)
+            && filledMaps.equals(data.filledMaps)
+            && ItemStack.listMatches(emptyMaps, data.emptyMaps);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(id, scale, activeMap, filledMaps, ItemStack.hashStackList(emptyMaps));
+    }
+
     public static class Mutable {
         private List<ItemStack> emptyMaps;
         private List<AtlasMapData> filledMaps;
@@ -117,7 +135,7 @@ public final class AtlasData {
         private int scale;
 
         public Mutable(AtlasData data) {
-            this.emptyMaps = new ArrayList<>(data.emptyMaps);
+            this.emptyMaps = new ArrayList<>(data.getEmptyMaps());
             this.filledMaps = new ArrayList<>(data.filledMaps);
             this.activeMap = data.activeMap;
             this.id = data.id;

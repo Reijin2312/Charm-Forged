@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": {
-      "tag": "charm:chests/normal"
-    },
-    "-": {
-      "item": "minecraft:shulker_shell"
-    }
+    "#": "#charm:chests/normal",
+    "-": "minecraft:shulker_shell"
   },
   "pattern": [
     "-",

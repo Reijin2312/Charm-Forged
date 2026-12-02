@@ -1,9 +1,10 @@
 package svenhjol.charm.feature.trade_improvements.common;
 
 import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import svenhjol.charm.charmony.common.villages.TradeListings;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -26,48 +27,48 @@ public final class Registers extends RegisterHolder<TradeImprovements> {
         if (feature().enchantedBooks()) {
             var tier = 2;
             var xp = 5;
-            registry.villagerTrade(() -> VillagerProfession.LIBRARIAN, tier, () -> new GenericTrades.EmeraldsForItems(
+            registry.villagerTrade(VillagerProfession.LIBRARIAN, tier, () -> new GenericTrades.EmeraldsForItems(
                 Items.ENCHANTED_BOOK, 1, 0, 5, 0, xp, 16));
         }
 
         if (feature().repairedAnvils()) {
             var tier = 2;
             var xp = 5;
-            registry.villagerTrade(() -> VillagerProfession.ARMORER, tier, () -> new AnvilRepair(tier, xp));
-            registry.villagerTrade(() -> VillagerProfession.WEAPONSMITH, tier, () -> new AnvilRepair(tier, xp));
-            registry.villagerTrade(() -> VillagerProfession.TOOLSMITH, tier, () -> new AnvilRepair(tier, xp));
+            registry.villagerTrade(VillagerProfession.ARMORER, tier, () -> new AnvilRepair(tier, xp));
+            registry.villagerTrade(VillagerProfession.WEAPONSMITH, tier, () -> new AnvilRepair(tier, xp));
+            registry.villagerTrade(VillagerProfession.TOOLSMITH, tier, () -> new AnvilRepair(tier, xp));
         }
 
         if (feature().leatherForRottenFlesh()) {
             var tier = 3;
             var xp = 10;
-            registry.villagerTrade(() -> VillagerProfession.LEATHERWORKER, tier, () -> new GenericTrades.ItemsForItems(
+            registry.villagerTrade(VillagerProfession.LEATHERWORKER, tier, () -> new GenericTrades.ItemsForItems(
                 Items.ROTTEN_FLESH, Items.LEATHER, 10, 5, 1, 0, xp, 8));
         }
 
         if (feature().beefForRottenFlesh()) {
             var tier = 3;
             var xp = 10;
-            registry.villagerTrade(() -> VillagerProfession.BUTCHER, tier, () -> new GenericTrades.ItemsForItems(
+            registry.villagerTrade(VillagerProfession.BUTCHER, tier, () -> new GenericTrades.ItemsForItems(
                 Items.ROTTEN_FLESH, Items.BEEF, 8, 5, 1, 0, xp, 8));
         }
 
         if (feature().phantomMembrane()) {
             var tier = 4;
             var xp = 15;
-            registry.villagerTrade(() -> VillagerProfession.CLERIC, tier, () -> new GenericTrades.EmeraldsForItems(
+            registry.villagerTrade(VillagerProfession.CLERIC, tier, () -> new GenericTrades.EmeraldsForItems(
                 Items.PHANTOM_MEMBRANE, 3, 3, 1, 0, xp, 8));
         }
 
         if (feature().bundles()) {
             var tier = 5;
             var xp = 30;
-            registry.villagerTrade(() -> VillagerProfession.LEATHERWORKER, tier, () -> new GenericTrades.EmeraldsForItems(
+            registry.villagerTrade(VillagerProfession.LEATHERWORKER, tier, () -> new GenericTrades.EmeraldsForItems(
                 Items.BUNDLE, 12, 10, 1, 0, xp, 1));
         }
     }
 
-    public static class AnvilRepair implements VillagerTrades.ItemListing {
+    public static class AnvilRepair implements TradeListings.ItemListing {
         private final int villagerXp;
         private final int maxUses;
 
@@ -78,7 +79,7 @@ public final class Registers extends RegisterHolder<TradeImprovements> {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             var item = random.nextBoolean() ? Items.DAMAGED_ANVIL : Items.CHIPPED_ANVIL;
 
             return new MerchantOffer(

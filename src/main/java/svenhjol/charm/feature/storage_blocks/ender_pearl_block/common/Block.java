@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.storage_blocks.ender_pearl_block.common;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
@@ -13,8 +14,8 @@ import svenhjol.charm.charmony.common.block.CharmBlockItem;
 import java.util.function.Supplier;
 
 public class Block extends CharmBlock<EnderPearlBlock> {
-    public Block() {
-        super(Properties.of()
+    public Block(ResourceKey<net.minecraft.world.level.block.Block> key) {
+        super(Properties.of().setId(key)
             .sound(SoundType.GLASS)
             .strength(2.0f));
     }
@@ -39,8 +40,8 @@ public class Block extends CharmBlock<EnderPearlBlock> {
     }
 
     static class BlockItem extends CharmBlockItem<Block> {
-        public BlockItem(Supplier<Block> block) {
-            super(block, new Properties());
+        public BlockItem(Supplier<Block> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block, properties.useBlockDescriptionPrefix());
         }
     }
 }

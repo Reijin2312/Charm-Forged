@@ -2,7 +2,7 @@ package svenhjol.charm.feature.mob_drops.chicken_drops;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Chicken;
+import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import svenhjol.charm.charmony.annotation.Configurable;
@@ -51,12 +51,12 @@ public final class ChickenDrops extends CommonFeature implements ChildFeature<Mo
     @Override
     public ItemStack stackByChance(Chicken chicken) {
         if (chicken.isAlive()
-            && !chicken.level().isClientSide
+            && !chicken.level().isClientSide()
             && !chicken.isBaby()
             && !chicken.isChickenJockey()
-            && chicken.level().random.nextInt(featherDropChance()) == 0
+            && chicken.level().getRandom().nextInt(featherDropChance()) == 0
         ) {
-            var random = chicken.level().random;
+            var random = chicken.level().getRandom();
             chicken.playSound(registers.shedFeatherSound.get(), 0.2f, 0.9f + (random.nextFloat() * 0.5f));
             return new ItemStack(Items.FEATHER);
         }

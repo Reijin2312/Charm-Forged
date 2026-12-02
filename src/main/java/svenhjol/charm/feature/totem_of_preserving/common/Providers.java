@@ -30,9 +30,9 @@ public final class Providers extends ProviderHolder<TotemOfPreserving> implement
         List<ItemStack> out = new ArrayList<>();
         var inventory = player.getInventory();
 
-        out.addAll(inventory.items);
-        out.addAll(inventory.armor);
-        out.addAll(inventory.offhand);
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            out.add(inventory.getItem(slot));
+        }
 
         return out;
     }
@@ -41,9 +41,7 @@ public final class Providers extends ProviderHolder<TotemOfPreserving> implement
     public void deleteInventoryItems(Player player) {
         var inventory = player.getInventory();
 
-        inventory.items.clear();
-        inventory.armor.clear();
-        inventory.offhand.clear();
+        inventory.clearContent();
     }
 
     @Override
@@ -61,7 +59,7 @@ public final class Providers extends ProviderHolder<TotemOfPreserving> implement
                 return Optional.of(offHand);
             }
 
-            for (var item : player.getInventory().items) {
+            for (var item : player.getInventory().getNonEquipmentItems()) {
                 if (item.is(totem)) {
                     return Optional.of(item);
                 }

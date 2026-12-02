@@ -18,7 +18,7 @@ public final class Handlers extends FeatureHolder<NoteBlockLowerPitch> {
 
     public InteractionResult useBlock(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
         if (hand != InteractionHand.MAIN_HAND
-            || level.isClientSide
+            || level.isClientSide()
             || !player.getMainHandItem().isEmpty()
             || !player.isSecondaryUseActive()) {
             return InteractionResult.PASS;

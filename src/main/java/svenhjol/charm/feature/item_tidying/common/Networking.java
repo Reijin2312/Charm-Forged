@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.item_tidying.common;
 
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -33,7 +33,7 @@ public final class Networking extends FeatureHolder<ItemTidying> {
         }
 
         public static void send(TidyType tidyType)  {
-            PacketDistributor.sendToServer(new C2STidyInventory(tidyType));
+            ClientPacketDistributor.sendToServer(new C2STidyInventory(tidyType));
         }
     }
 }

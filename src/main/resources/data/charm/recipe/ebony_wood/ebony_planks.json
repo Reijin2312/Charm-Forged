@@ -1,9 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "tag": "charm:ebony_logs"
-    }
+    "#charm:ebony_logs"
   ],
   "result": {
     "id": "charm:ebony_planks",

@@ -1,5 +1,7 @@
 package svenhjol.charm.feature.wood.ebony_wood.common;
 
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
@@ -32,6 +34,8 @@ public final class Registers extends RegisterHolder<EbonyWood> {
         blockSetType = registry.blockSetType(material);
         woodType = registry.woodType(material);
 
+        registry.new Register<>(Registries.FEATURE, () -> Registry.register(
+            BuiltInRegistries.FEATURE, Charm.id("ebony_tree_patch"), new EbonyTreePatchFeature()));
         treeFeature = ResourceKey.create(Registries.CONFIGURED_FEATURE, Charm.id("ebony_tree"));
         treesFeature = ResourceKey.create(Registries.CONFIGURED_FEATURE, Charm.id("ebony_trees"));
 

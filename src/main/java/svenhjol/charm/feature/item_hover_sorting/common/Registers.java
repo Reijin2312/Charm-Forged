@@ -44,11 +44,11 @@ public final class Registers extends RegisterHolder<ItemHoverSorting> {
 
         cachedBlockTags.forEach(
             blockTagKey -> holder.addAll(TagHelper.getValues(registryAccess
-                .registryOrThrow(blockTagKey.registry()), blockTagKey)));
+                .lookupOrThrow(blockTagKey.registry()), blockTagKey)));
 
         cachedItemTags.forEach(
             itemTagKey -> holder.addAll(TagHelper.getValues(registryAccess
-                .registryOrThrow(itemTagKey.registry()), itemTagKey)));
+                .lookupOrThrow(itemTagKey.registry()), itemTagKey)));
 
         holder.addAll(cachedSortables);
 

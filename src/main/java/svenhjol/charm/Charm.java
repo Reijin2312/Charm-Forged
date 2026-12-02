@@ -1,6 +1,6 @@
 package svenhjol.charm;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import svenhjol.charm.charmony.common.CommonFeature;
 import svenhjol.charm.feature.aerial_affinity.AerialAffinity;
 import svenhjol.charm.feature.animal_armor_enchanting.AnimalArmorEnchanting;
@@ -80,8 +80,8 @@ import java.util.List;
 public final class Charm {
     public static final String ID = "charm";
 
-    public static ResourceLocation id(String path) {
-        return new ResourceLocation(ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(ID, path);
     }
 
     public static List<Class<? extends CommonFeature>> features() {

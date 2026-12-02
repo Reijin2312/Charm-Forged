@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import svenhjol.charm.charmony.enums.Side;
 
 import java.util.*;
@@ -37,7 +37,7 @@ public final class Resolve {
     /**
      * Return true if a feature exists and is enabled.
      */
-    public static boolean isEnabled(Side side, ResourceLocation id) {
+    public static boolean isEnabled(Side side, Identifier id) {
         var namespace = id.getNamespace();
         Loader<?> loader;
 

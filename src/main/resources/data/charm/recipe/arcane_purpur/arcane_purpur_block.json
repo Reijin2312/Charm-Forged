@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "minecraft:purpur_block"
-    },
-    "E": {
-      "item": "charm:endermite_powder"
-    }
+    "#": "minecraft:purpur_block",
+    "E": "charm:endermite_powder"
   },
   "pattern": [
     "###",

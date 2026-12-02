@@ -1,10 +1,9 @@
 package svenhjol.charm.feature.compasses_show_position.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
@@ -17,13 +16,13 @@ public final class Handlers extends FeatureHolder<CompassesShowPosition> {
     }
 
     @SuppressWarnings("ConstantValue")
-    public void hudRender(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+    public void hudRender(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         var minecraft = Minecraft.getInstance();
         if (minecraft == null || minecraft.player == null) return;
         var player = minecraft.player;
         
         // Don't show if Hide GUI is enabled.
-        if (minecraft.options.hideGui) {
+        if (minecraft.gui.hud.isHidden()) {
             return;
         }
 
@@ -42,7 +41,7 @@ public final class Handlers extends FeatureHolder<CompassesShowPosition> {
         float lineHeight;
         var gui = minecraft.gui;
         var window = minecraft.getWindow();
-        var font = gui.getFont();
+        var font = minecraft.font;
         var direction = player.getDirection();
         var pos = player.blockPosition();
         var alpha = 220 << 24 & 0xFF000000;
@@ -83,7 +82,7 @@ public final class Handlers extends FeatureHolder<CompassesShowPosition> {
         }
 
         if (feature().showBiome()) {
-            var biomeRes = player.level().getBiome(pos).unwrap().map(key -> key != null ? key.location() : null, unknown -> null);
+            var biomeRes = player.level().getBiome(pos).unwrap().map(key -> key != null ? key.identifier() : null, unknown -> null);
             if (biomeRes != null) {
                 var biomeName = I18n.get("biome." + biomeRes.getNamespace() + "." + biomeRes.getPath());
                 var biomeText = Component.translatable("gui.charm.compass.biome", biomeName).getString();
@@ -103,24 +102,23 @@ public final class Handlers extends FeatureHolder<CompassesShowPosition> {
     }
 
     @SuppressWarnings("SameParameterValue")
-    public void renderText(GuiGraphics guiGraphics, Font font, String text, float translateX, float translateY, int offsetX, int offsetY, int color) {
+    public void renderText(GuiGraphicsExtractor guiGraphics, Font font, String text, float translateX, float translateY, int offsetX, int offsetY, int color) {
         var pose = guiGraphics.pose();
         var useX = offsetX;
 
-        pose.pushPose();
-        pose.translate(translateX, translateY, 0.0);
+        pose.pushMatrix();
+        pose.translate((float) translateX, (float) translateY);
 
         if (feature().compactView()) {
             var scaleFactor = 0.75f;
             useX = -32; // Align all text to the left when in compact mode
-            pose.scale(scaleFactor, scaleFactor, scaleFactor);
+            pose.scale(scaleFactor);
         }
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        guiGraphics.drawString(font, text, useX, offsetY, color);
-        RenderSystem.disableBlend();
 
-        pose.popPose();
+        guiGraphics.text(font, text, useX, offsetY, color);
+
+
+        pose.popMatrix();
     }
 }

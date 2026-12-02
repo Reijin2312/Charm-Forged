@@ -10,7 +10,6 @@ import svenhjol.charm.charmony.feature.ChildFeature;
 
 @Feature(description = "Ebony is a dark wood obtainable from ebony trees that grow in savanna biomes.")
 public final class EbonyWood extends CommonFeature implements ChildFeature<Wood> {
-    public static final String BOAT_ID = "charm_ebony";
     public final Registers registers;
     public final Providers providers;
 

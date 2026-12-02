@@ -12,8 +12,8 @@ public class TrapdoorHolder {
 
     public TrapdoorHolder(CustomWoodHolder holder) {
         var id = holder.getMaterialName() + "_trapdoor";
-        block = holder.ownerRegistry().block(id, () -> new CustomWoodenTrapdoorBlock(holder.getMaterial()));
-        item = holder.ownerRegistry().item(id, () -> new CustomWoodenTrapdoorBlock.BlockItem(block));
+        block = holder.ownerRegistry().block(id, key -> new CustomWoodenTrapdoorBlock(holder.getMaterial(), key));
+        item = holder.ownerRegistry().item(id, properties -> new CustomWoodenTrapdoorBlock.BlockItem(block, properties));
 
         holder.addItemToCreativeTab(item, CustomType.TRAPDOOR);
     }
