@@ -1,3 +1,15 @@
+# Charm: Forge & NeoForge
+
+Charm adds vanilla-style tweaks, blocks, and small mechanics to Minecraft. This branch targets **Minecraft 1.21.1** on **NeoForge**. The other release branches are named by Minecraft version.
+
+Build and run the automated server checks with Java 21 and `./gradlew build runGameTestServer`.
+
+- [Releases on Modrinth](https://modrinth.com/mod/charm-forge-neoforge)
+- [Report an issue with this port](https://github.com/Reijin2312/Charm-Forged/issues/new/choose)
+- [New Dawn Discord](https://discord.gg/BHxhJSn5uR)
+
+## Upstream attribution
+
 # Charm (Forked) for Minecraft 1.21.1
 
 Charm (Forked) is a fork of Charm by Svenhjol, with minor bugfixes and compatibility tweaks, made for use in a few modpacks. 
