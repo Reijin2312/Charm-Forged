@@ -2,10 +2,12 @@ package svenhjol.charm.feature.woodcutters.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -19,12 +21,12 @@ import java.util.List;
  * Much copypasta from {@link net.minecraft.client.gui.screens.inventory.StonecutterScreen}.
  */
 public class Screen extends AbstractContainerScreen<Menu> {
-   private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.parse("container/stonecutter/scroller");
-   private static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.parse("container/stonecutter/scroller_disabled");
-   private static final ResourceLocation RECIPE_SELECTED_SPRITE = ResourceLocation.parse("container/stonecutter/recipe_selected");
-   private static final ResourceLocation RECIPE_HIGHLIGHTED_SPRITE = ResourceLocation.parse("container/stonecutter/recipe_highlighted");
-   private static final ResourceLocation RECIPE_SPRITE = ResourceLocation.parse("container/stonecutter/recipe");
-   private static final ResourceLocation BG_LOCATION = ResourceLocation.parse("textures/gui/container/stonecutter.png");
+   private static final Identifier SCROLLER_SPRITE = Identifier.parse("container/stonecutter/scroller");
+   private static final Identifier SCROLLER_DISABLED_SPRITE = Identifier.parse("container/stonecutter/scroller_disabled");
+   private static final Identifier RECIPE_SELECTED_SPRITE = Identifier.parse("container/stonecutter/recipe_selected");
+   private static final Identifier RECIPE_HIGHLIGHTED_SPRITE = Identifier.parse("container/stonecutter/recipe_highlighted");
+   private static final Identifier RECIPE_SPRITE = Identifier.parse("container/stonecutter/recipe");
+   private static final Identifier BG_LOCATION = Identifier.parse("textures/gui/container/stonecutter.png");
    private float scrollAmount;
    private boolean scrolling;
    private int startIndex;
@@ -37,6 +39,7 @@ public class Screen extends AbstractContainerScreen<Menu> {
    }
 
    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+      this.menu.updateRecipeList();
       super.render(guiGraphics, mouseX, mouseY, delta);
       this.renderTooltip(guiGraphics, mouseX, mouseY);
    }
@@ -44,10 +47,10 @@ public class Screen extends AbstractContainerScreen<Menu> {
    protected void renderBg(GuiGraphics guiGraphics, float delta, int mouseX, int mouseY) {
       int i = this.leftPos;
       int j = this.topPos;
-      guiGraphics.blit(BG_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
+      guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
       int k = (int)(41.0f * this.scrollAmount);
       var sprite = this.isScrollbarActive() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-      guiGraphics.blitSprite(sprite, i + 119, j + 15 + k, 12, 15);
+      guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, i + 119, j + 15 + k, 12, 15);
       int l = this.leftPos + 52;
       int m = this.topPos + 14;
       int n = this.startIndex + 12;
@@ -69,9 +72,9 @@ public class Screen extends AbstractContainerScreen<Menu> {
             int n = i + m % 4 * 16;
             int o = j + m / 4 * 18 + 2;
             if (x >= n && x < n + 16 && y >= o && y < o + 18) {
-               guiGraphics.renderTooltip(this.font, list.get(l)
+               guiGraphics.setTooltipForNextFrame(this.font, list.get(l)
                    .value()
-                   .getResultItem(this.minecraft.level.registryAccess()), x, y);
+                   .getResultItem(), x, y);
             }
          }
       }
@@ -86,7 +89,7 @@ public class Screen extends AbstractContainerScreen<Menu> {
          var resourceLocation = n == this.menu.getSelectedRecipeIndex()
              ? RECIPE_SELECTED_SPRITE
              : (i >= p && j >= r && i < p + 16 && j < r + 18 ? RECIPE_HIGHLIGHTED_SPRITE : RECIPE_SPRITE);
-         guiGraphics.blitSprite(resourceLocation, p, r - 1, 16, 18);
+         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, p, r - 1, 16, 18);
       }
    }
 
@@ -99,11 +102,13 @@ public class Screen extends AbstractContainerScreen<Menu> {
          int k = x + j % 4 * 16;
          int l = j / 4;
          int m = y + l * 18 + 2;
-         guiGraphics.renderItem(list.get(i).value().getResultItem(this.minecraft.level.registryAccess()), k, m);
+         guiGraphics.renderItem(list.get(i).value().getResultItem(), k, m);
       }
    }
 
-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+      double mouseX = event.x();
+      double mouseY = event.y();
       this.scrolling = false;
       if (this.minecraft == null || this.minecraft.player == null || this.minecraft.gameMode == null) {
          return false;
@@ -132,20 +137,20 @@ public class Screen extends AbstractContainerScreen<Menu> {
          }
       }
 
-      return super.mouseClicked(mouseX, mouseY, button);
+      return super.mouseClicked(event, doubleClick);
    }
 
    @Override
-   public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+   public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
       if (this.scrolling && this.isScrollbarActive()) {
          int i = this.topPos + 14;
          int j = i + 54;
-         this.scrollAmount = ((float)mouseY - (float)i - 7.5F) / ((float)(j - i) - 15.0F);
+         this.scrollAmount = ((float)event.y() - (float)i - 7.5F) / ((float)(j - i) - 15.0F);
          this.scrollAmount = Mth.clamp(this.scrollAmount, 0.0F, 1.0F);
          this.startIndex = (int)((double)(this.scrollAmount * (float)this.getMaxScroll()) + 0.5D) * 4;
          return true;
       } else {
-         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+         return super.mouseDragged(event, deltaX, deltaY);
       }
    }
 
@@ -170,7 +175,7 @@ public class Screen extends AbstractContainerScreen<Menu> {
 
    private void containerChanged() {
       this.displayRecipes = (this.menu).hasInputItem();
-      if (!this.displayRecipes) {
+      if (!this.isScrollbarActive() || this.startIndex >= this.menu.getNumRecipes()) {
          this.scrollAmount = 0.0F;
          this.startIndex = 0;
       }

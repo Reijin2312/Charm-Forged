@@ -29,7 +29,7 @@ public final class Registers extends RegisterHolder<Casks> {
         var registry = feature().registry();
 
         block = registry.block(BLOCK_ID, CaskBlock::new);
-        blockItem = registry.item(BLOCK_ID, () -> new CaskBlock.BlockItem(block));
+        blockItem = registry.item(BLOCK_ID, properties -> new CaskBlock.BlockItem(block, properties));
         blockEntity = registry.blockEntity(BLOCK_ID, () -> CaskBlockEntity::new, List.of(block));
         
         // Cask and homebrew item data.

@@ -26,7 +26,7 @@ public final class Registers extends RegisterHolder<AmethystNoteBlock> {
         var registry = BuiltInRegistries.SOUND_EVENT;
 
         registry.getResourceKey(sound.get())
-            .flatMap(registry::getHolder)
+            .flatMap(registry::get)
             .ifPresent(
                 holder -> feature().parent().handlers.setNoteBlockSound(
                     AmethystNoteBlock.NOTE_BLOCK_ID,

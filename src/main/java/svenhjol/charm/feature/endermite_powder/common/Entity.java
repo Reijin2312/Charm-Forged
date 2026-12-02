@@ -1,7 +1,9 @@
 package svenhjol.charm.feature.endermite_powder.common;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -37,19 +39,24 @@ public class Entity extends net.minecraft.world.entity.Entity {
     }
 
     @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(TARGET_X, 0);
         builder.define(TARGET_Z, 0);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        entityData.set(TARGET_X, tag.getInt(TARGET_X_TAG));
-        entityData.set(TARGET_Z, tag.getInt(TARGET_Z_TAG));
+    protected void readAdditionalSaveData(ValueInput tag) {
+        entityData.set(TARGET_X, tag.getIntOr(TARGET_X_TAG, 0));
+        entityData.set(TARGET_Z, tag.getIntOr(TARGET_Z_TAG, 0));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         tag.putInt(TARGET_X_TAG, entityData.get(TARGET_X));
         tag.putInt(TARGET_Z_TAG, entityData.get(TARGET_Z));
     }

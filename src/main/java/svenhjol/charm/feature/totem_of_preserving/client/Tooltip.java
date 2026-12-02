@@ -19,7 +19,7 @@ public record Tooltip(List<ItemStack> items) implements ClientTooltipComponent, 
     }
 
     @Override
-    public int getHeight() {
+    public int getHeight(Font font) {
         return this.gridSizeY() * SLOT_SIZE_Y + MARGIN_Y;
     }
 
@@ -39,7 +39,7 @@ public record Tooltip(List<ItemStack> items) implements ClientTooltipComponent, 
     }
 
     @Override
-    public void renderImage(Font font, int i, int j, GuiGraphics guiGraphics) {
+    public void renderImage(Font font, int i, int j, int width, int height, GuiGraphics guiGraphics) {
         defaultRenderImage(font, i, j, guiGraphics);
     }
 }

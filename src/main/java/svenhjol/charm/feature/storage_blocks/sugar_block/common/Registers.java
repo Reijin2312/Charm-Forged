@@ -17,7 +17,7 @@ public final class Registers extends RegisterHolder<SugarBlock> {
         super(feature);
 
         block = feature().registry().block(ID, Block::new);
-        item = feature().registry().item(ID, () -> new Block.BlockItem(block));
+        item = feature().registry().item(ID, properties -> new Block.BlockItem(block, properties));
         dissolveSound = feature().registry().soundEvent("sugar_dissolve");
     }
 

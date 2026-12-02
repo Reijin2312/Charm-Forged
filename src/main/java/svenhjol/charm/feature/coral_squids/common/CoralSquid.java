@@ -1,5 +1,7 @@
 package svenhjol.charm.feature.coral_squids.common;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,8 +25,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Bucketable;
-import net.minecraft.world.entity.animal.Squid;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.squid.Squid;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -69,8 +71,8 @@ public class CoralSquid extends WaterAnimal implements Bucketable, FeatureResolv
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData groupData) {
-        if (spawnType == MobSpawnType.BUCKET) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, @Nullable SpawnGroupData groupData) {
+        if (spawnType == EntitySpawnReason.BUCKET) {
             return groupData;
         }
         var random = level.getRandom();
@@ -79,7 +81,7 @@ public class CoralSquid extends WaterAnimal implements Bucketable, FeatureResolv
     }
 
     @SuppressWarnings("deprecation")
-    public static boolean canSpawn(EntityType<CoralSquid> type, LevelAccessor level, MobSpawnType spawnReason, BlockPos pos, RandomSource random) {
+    public static boolean canSpawn(EntityType<CoralSquid> type, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random) {
         var coralBelow = false;
 
         for (int y = 0; y > -16; y--) {
@@ -116,17 +118,17 @@ public class CoralSquid extends WaterAnimal implements Bucketable, FeatureResolv
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
+    public void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putInt(VARIANT_TAG, getVariant().getId());
         nbt.putBoolean(CORAL_SQUID_FROM_BUCKET_TAG, this.isFromBucket());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
+    public void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
-        this.setVariant(Variant.byId(nbt.getInt(VARIANT_TAG)));
-        this.setFromBucket(nbt.getBoolean(CORAL_SQUID_FROM_BUCKET_TAG));
+        this.setVariant(Variant.byId(nbt.getIntOr(VARIANT_TAG, 0)));
+        this.setFromBucket(nbt.getBooleanOr(CORAL_SQUID_FROM_BUCKET_TAG, false));
     }
 
     protected void registerGoals() {
@@ -138,7 +140,7 @@ public class CoralSquid extends WaterAnimal implements Bucketable, FeatureResolv
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean allowDrops) { // For 24w20a
         super.dropCustomDeathLoot(level, source, allowDrops);
         if (random.nextFloat() < feature().dropChance()) {
-            this.spawnAtLocation(getVariant().getDrop());
+            this.spawnAtLocation(level, getVariant().getDrop());
         }
     }
 
@@ -187,7 +189,7 @@ public class CoralSquid extends WaterAnimal implements Bucketable, FeatureResolv
         this.oldTentacleAngle = this.tentacleAngle;
         this.tentacleMovement += this.tentacleSpeed;
         if ((double)this.tentacleMovement > Math.PI * 2) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.tentacleMovement = (float)Math.PI * 2;
             } else {
                 this.tentacleMovement -= (float)Math.PI * 2;
@@ -197,7 +199,7 @@ public class CoralSquid extends WaterAnimal implements Bucketable, FeatureResolv
                 this.level().broadcastEntityEvent(this, (byte)19);
             }
         }
-        if (this.isInWaterOrBubble()) {
+        if (this.isInWater()) {
             if (this.tentacleMovement < (float)Math.PI) {
                 float f = this.tentacleMovement / (float)Math.PI;
                 this.tentacleAngle = Mth.sin(f * f * (float)Math.PI) * (float)Math.PI * 0.25f;
@@ -212,7 +214,7 @@ public class CoralSquid extends WaterAnimal implements Bucketable, FeatureResolv
                 this.speed *= 0.9f;
                 this.rotateSpeed *= 0.99f;
             }
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.setDeltaMovement(this.swimX * this.speed, this.swimY * this.speed, this.swimZ * this.speed);
             }
             Vec3 vec3 = this.getDeltaMovement();
@@ -223,7 +225,7 @@ public class CoralSquid extends WaterAnimal implements Bucketable, FeatureResolv
             this.xBodyRot += (-((float)Mth.atan2(d, vec3.y)) * 57.295776f - this.xBodyRot) * 0.1f;
         } else {
             this.tentacleAngle = Mth.abs(Mth.sin(this.tentacleMovement)) * (float)Math.PI * 0.25f;
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 double e = this.getDeltaMovement().y;
                 e = this.hasEffect(MobEffects.LEVITATION) ? 0.05 * (double)(this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1) : (e -= this.getGravity());
                 this.setDeltaMovement(0.0, e * (double)0.98f, 0.0);
@@ -286,7 +288,7 @@ public class CoralSquid extends WaterAnimal implements Bucketable, FeatureResolv
     @Override
     public void loadFromBucketTag(CompoundTag nbt) {
         Bucketable.loadDefaultDataFromBucketTag(this, nbt);
-        setVariant(Variant.byId(nbt.getInt(VARIANT_TAG)));
+        setVariant(Variant.byId(nbt.getIntOr(VARIANT_TAG, 0)));
     }
 
     @Override

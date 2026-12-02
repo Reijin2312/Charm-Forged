@@ -1,5 +1,6 @@
 package svenhjol.charm.charmony.common.block;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.StairBlock;
@@ -12,8 +13,8 @@ import java.util.function.Supplier;
 public class CharmStairBlock extends StairBlock implements IgniteProvider {
     protected final CustomMaterial material;
 
-    public CharmStairBlock(CustomMaterial material, BlockState state) {
-        super(state, material.blockProperties()
+    public CharmStairBlock(CustomMaterial material, BlockState state, ResourceKey<Block> key) {
+        super(state, material.blockProperties().setId(key)
             .strength(2.0f, 3.0f));
         
         this.material = material;
@@ -30,8 +31,8 @@ public class CharmStairBlock extends StairBlock implements IgniteProvider {
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public <T extends Block> BlockItem(Supplier<T> block) {
-            super(block.get(), new Item.Properties());
+        public <T extends Block> BlockItem(Supplier<T> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.core.custom_advancements.common;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import svenhjol.charm.feature.core.custom_advancements.CustomAdvancements;
@@ -37,7 +37,7 @@ public final class Handlers extends FeatureHolder<CustomAdvancements> {
         }
     }
 
-    public boolean shouldRemove(ResourceLocation id) {
+    public boolean shouldRemove(Identifier id) {
         return CommonFeatureHelper.isDisabledCharmonyFeature(id)
             || ResourceLocationHelper.match(id, exactRemove, fuzzyRemove);
     }
@@ -45,9 +45,9 @@ public final class Handlers extends FeatureHolder<CustomAdvancements> {
     /**
      * Call by any mod to trigger the ActionPerformed advancement.
      */
-    public void trigger(ResourceLocation advancement, Player player) {
+    public void trigger(Identifier advancement, Player player) {
         // Don't do anything on the client.
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             feature().registers.actionPerformed.trigger(advancement, (ServerPlayer)player);
         }
     }

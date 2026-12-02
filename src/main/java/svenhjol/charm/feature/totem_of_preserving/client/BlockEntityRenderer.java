@@ -2,50 +2,68 @@ package svenhjol.charm.feature.totem_of_preserving.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import svenhjol.charm.feature.totem_of_preserving.common.Item;
 import svenhjol.charm.feature.totem_of_preserving.TotemOfPreserving;
 import svenhjol.charm.feature.totem_of_preserving.common.BlockEntity;
 import svenhjol.charm.charmony.feature.FeatureResolver;
 
-public class BlockEntityRenderer<T extends BlockEntity> implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer<T>, FeatureResolver<TotemOfPreserving> {
+public class BlockEntityRenderer implements
+    net.minecraft.client.renderer.blockentity.BlockEntityRenderer<BlockEntity, BlockEntityRenderer.State>,
+    FeatureResolver<TotemOfPreserving> {
+
     private final ItemStack stack;
+    private final ItemModelResolver itemModels;
 
     public BlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+        this.itemModels = context.itemModelResolver();
         this.stack = new ItemStack(feature().registers.item.get());
         Item.setGlint(this.stack);
     }
 
     @Override
-    public void render(T entity, float tickDelta, PoseStack poseStack, MultiBufferSource bufferSource, int light, int overlay) {
-        poseStack.pushPose();
-        poseStack.scale(1f, 1f, 1f);
-        poseStack.translate(0.5f, 0.5f, 0.5f);
-        poseStack.scale(0.5f, 0.5f, 0.5f);
+    public State createRenderState() {
+        return new State();
+    }
 
-        var itemRenderer = Minecraft.getInstance().getItemRenderer();
-        var level = Minecraft.getInstance().level;
+    @Override
+    public void extractRenderState(BlockEntity entity, State state, float tickDelta, Vec3 camera,
+                                   ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
+        BlockEntityRenderState.extractBase(entity, state, crumblingOverlay);
+        var level = entity.getLevel();
+        var gameTime = level == null ? 0L : level.getGameTime();
+        state.rotation = ((gameTime % 480) + tickDelta) * 0.75f;
+        itemModels.updateForTopItem(state.item, stack, ItemDisplayContext.FIXED, level, null, entity.getBlockPos().hashCode());
+    }
 
-        var rotateTicks = entity.getRotateTicks();
-        entity.setRotateTicks(rotateTicks += 0.25f);
-
-        if (rotateTicks >= 360f) {
-            rotateTicks = 0f;
-            entity.setRotateTicks(rotateTicks);
-        }
-
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotateTicks));
-        itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, 0xf000f0, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, level, entity.hashCode());
-        poseStack.popPose();
+    @Override
+    public void submit(State state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
+        poses.pushPose();
+        poses.translate(0.5f, 0.5f, 0.5f);
+        poses.scale(0.5f, 0.5f, 0.5f);
+        poses.mulPose(Axis.YP.rotationDegrees(state.rotation));
+        state.item.submit(poses, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
+        poses.popPose();
     }
 
     @Override
     public Class<TotemOfPreserving> typeForFeature() {
         return TotemOfPreserving.class;
+    }
+
+    public static final class State extends BlockEntityRenderState {
+        private final ItemStackRenderState item = new ItemStackRenderState();
+        private float rotation;
     }
 }

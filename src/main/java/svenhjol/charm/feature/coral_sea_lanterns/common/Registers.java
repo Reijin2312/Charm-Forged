@@ -18,8 +18,8 @@ public final class Registers extends RegisterHolder<CoralSeaLanterns> {
 
         for (var material : Material.values()) {
             var id = material.getSerializedName() + "_sea_lantern";
-            var block = registry.block(id, () -> new Block(material));
-            var blockItem = registry.item(id, () -> new Block.BlockItem(block));
+            var block = registry.block(id, key -> new Block(material, key));
+            var blockItem = registry.item(id, properties -> new Block.BlockItem(block, properties));
             blocks.put(material, block);
             blockItems.put(material, blockItem);
         }

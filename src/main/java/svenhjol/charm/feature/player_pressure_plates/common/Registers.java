@@ -16,6 +16,6 @@ public final class Registers extends RegisterHolder<PlayerPressurePlates> {
 
         var registry = feature().registry();
         block = registry.block(ID, Block::new);
-        blockItem = registry.item(ID, () -> new Block.BlockItem(block));
+        blockItem = registry.item(ID, properties -> new Block.BlockItem(block, properties));
     }
 }

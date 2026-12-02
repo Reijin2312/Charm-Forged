@@ -1,6 +1,8 @@
 package svenhjol.charm.charmony.client.mixin.event.render_tooltip_callback;
 
 import net.minecraft.client.gui.Font;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
@@ -9,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import svenhjol.charm.charmony.client.ClientEvents;
-import svenhjol.charm.charmony.helper.TooltipHelper;
 
 import java.util.List;
 
@@ -21,12 +22,10 @@ public class GuiGraphicsMixin {
      * Modules can hook into the tooltip before it is rendered.
      */
     @Inject(
-        method = "renderTooltipInternal",
+        method = "renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;Lnet/minecraft/world/item/ItemStack;)V",
         at = @At("HEAD")
     )
-    private void hookRenderOrderedTooltip(Font font, List<ClientTooltipComponent> lines, int x, int y, ClientTooltipPositioner clientTooltipPositioner, CallbackInfo ci) {
-        var itemStack = TooltipHelper.getTooltipItemStack();
+    private void hookRenderOrderedTooltip(Font font, List<ClientTooltipComponent> lines, int x, int y, ClientTooltipPositioner clientTooltipPositioner, Identifier background, ItemStack itemStack, CallbackInfo ci) {
         ClientEvents.handleRenderTooltip((GuiGraphics)(Object)this, itemStack, lines, x, y);
-        TooltipHelper.clearTooltipItemStack();
     }
 }

@@ -1,9 +1,7 @@
 {
   "template": {
     "type": "charm:woodcutting",
-    "ingredient": {
-      "item": "minecraft:VANILLA_WOOD_planks"
-    },
+    "ingredient": "minecraft:VANILLA_WOOD_planks",
     "result": {
       "id": "minecraft:VANILLA_WOOD_pressure_plate",
       "count": 1

@@ -40,11 +40,11 @@ public final class Registers extends RegisterHolder<ArcanePurpur> {
         block = registry.block(BLOCK_ID,
             ArcanePurpurBlock::new);
         blockItem = registry.item(BLOCK_ID,
-            () -> new ArcanePurpurBlock.BlockItem(block));
+            properties -> new ArcanePurpurBlock.BlockItem(block, properties));
         slab = registry.block(SLAB_ID,
-            () -> new ArcanePurpurSlab(material.get()));
+            key -> new ArcanePurpurSlab(material.get(), key));
         slabItem = registry.item(SLAB_ID,
-            () -> new ArcanePurpurSlab.BlockItem(slab));
+            properties -> new ArcanePurpurSlab.BlockItem(slab, properties));
 
         // Stairs register in two parts.
         var pair = registry.stairsBlock(STAIRS_ID,
@@ -55,14 +55,14 @@ public final class Registers extends RegisterHolder<ArcanePurpur> {
         glyphBlock = registry.block(GLYPH_BLOCK_ID,
             ArcanePurpurGlyphBlock::new);
         glyphBlockItem = registry.item(GLYPH_BLOCK_ID,
-            () -> new ArcanePurpurGlyphBlock.BlockItem(glyphBlock));
+            properties -> new ArcanePurpurGlyphBlock.BlockItem(glyphBlock, properties));
         chiseledBlock = registry.block(CHISELED_BLOCK_ID,
             ChiseledArcanePurpurBlock::new);
         chiseledBlockItem = registry.item(CHISELED_BLOCK_ID,
-            () -> new ChiseledArcanePurpurBlock.BlockItem(chiseledBlock));
+            properties -> new ChiseledArcanePurpurBlock.BlockItem(chiseledBlock, properties));
         chiseledGlyphBlock = registry.block(CHISELED_GLYPH_BLOCK_ID,
             ChiseledArcanePurpurGlyphBlock::new);
         chiseledGlyphBlockItem = registry.item(CHISELED_GLYPH_BLOCK_ID,
-            () -> new ChiseledArcanePurpurGlyphBlock.BlockItem(chiseledGlyphBlock));
+            properties -> new ChiseledArcanePurpurGlyphBlock.BlockItem(chiseledGlyphBlock, properties));
     }
 }

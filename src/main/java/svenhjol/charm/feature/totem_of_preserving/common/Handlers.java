@@ -3,7 +3,7 @@ package svenhjol.charm.feature.totem_of_preserving.common;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -33,7 +33,7 @@ import svenhjol.charm.feature.totem_of_preserving.TotemOfPreserving;
 import java.util.*;
 
 public final class Handlers extends FeatureHolder<TotemOfPreserving> {
-    public final Map<ResourceLocation, List<BlockPos>> protectedPositions = new HashMap<>();
+    public final Map<Identifier, List<BlockPos>> protectedPositions = new HashMap<>();
 
     public Handlers(TotemOfPreserving feature) {
         super(feature);
@@ -49,7 +49,7 @@ public final class Handlers extends FeatureHolder<TotemOfPreserving> {
                 || player.getAbilities().instabuild))
         ) {
             var serverLevel = (ServerLevel)level;
-            var dimension = serverLevel.dimension().location();
+            var dimension = serverLevel.dimension().identifier();
 
             // Create a new totem item and give it to player.
             log().debug("Player has interacted with totem holder block at pos: " + pos + ", player: " + player);
@@ -85,12 +85,12 @@ public final class Handlers extends FeatureHolder<TotemOfPreserving> {
     }
 
     public void serverWantsToRemoveBlock(Level level, BlockPos pos) {
-        var dimension = level.dimension().location();
+        var dimension = level.dimension().identifier();
 
         if (feature().handlers.protectedPositions.containsKey(dimension)
             && feature().handlers.protectedPositions.get(dimension).contains(pos)
             && level.getBlockEntity(pos) instanceof BlockEntity totem
-            && !level.isClientSide) {
+            && !level.isClientSide()) {
 
             log().debug("Something wants to overwrite the totem block, emergency item drop");
             var items = totem.getItems();
@@ -104,7 +104,7 @@ public final class Handlers extends FeatureHolder<TotemOfPreserving> {
 
     @SuppressWarnings("unused")
     public InteractionResult playerInventoryDrop(Player player, Inventory inventory) {
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             return InteractionResult.PASS;
         }
 
@@ -126,7 +126,7 @@ public final class Handlers extends FeatureHolder<TotemOfPreserving> {
             var totemWorksFromInventory = Resolve.isEnabled(Side.COMMON, Charm.id("totems_work_from_inventory"));
 
             if (!totemWorksFromInventory) {
-                for (var held : player.getHandSlots()) {
+                for (var held : List.of(player.getMainHandItem(), player.getOffhandItem())) {
                     if (!held.is(feature().registers.item.get())) {
                         continue;
                     }
@@ -210,8 +210,8 @@ public final class Handlers extends FeatureHolder<TotemOfPreserving> {
 
         // Do spawn checks.
         BlockPos spawnPos = null;
-        var maxHeight = level.getMaxBuildHeight() - 1;
-        var minHeight = level.getMinBuildHeight() + 1;
+        var maxHeight = level.getMaxY();
+        var minHeight = level.getMinY() + 1;
         var state = level.getBlockState(pos);
         var fluid = level.getFluidState(pos);
 
@@ -318,7 +318,7 @@ public final class Handlers extends FeatureHolder<TotemOfPreserving> {
         totemBlockEntity.setDirty();
 
         feature().handlers.protectedPositions
-            .computeIfAbsent(level.dimension().location(), a -> new ArrayList<>())
+            .computeIfAbsent(level.dimension().identifier(), a -> new ArrayList<>())
             .add(spawnPos);
 
         log().info("Spawned a totem at: " + spawnPos);
@@ -394,7 +394,7 @@ public final class Handlers extends FeatureHolder<TotemOfPreserving> {
             destroyTotem(totem, player);
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             // Add totem items to the world.
             for (var stack : data.items()) {
                 var itemEntity = new ItemEntity(level, pos.getX(), pos.getY() + 0.5d, pos.getZ(), stack);
@@ -413,7 +413,7 @@ public final class Handlers extends FeatureHolder<TotemOfPreserving> {
     }
 
     private void destroyTotem(ItemStack stack, Player player) {
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             TotemHelper.destroy(player, stack);
         } else {
             ClientEffectHelper.destroyTotem(player.blockPosition());

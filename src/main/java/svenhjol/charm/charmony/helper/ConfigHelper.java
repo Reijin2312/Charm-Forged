@@ -30,11 +30,11 @@ public final class ConfigHelper {
 
     public static boolean isModLoaded(String id) {
         var mods = ModList.get();
-        return mods == null ? FMLLoader.getLoadingModList().getModFileById(id) != null : mods.isLoaded(id);
+        return mods == null ? FMLLoader.getCurrent().getLoadingModList().getModFileById(id) != null : mods.isLoaded(id);
     }
 
     public static boolean isDevEnvironment() {
-        return !FMLLoader.isProduction();
+        return !FMLLoader.getCurrent().isProduction();
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")

@@ -15,19 +15,21 @@ public class Menu extends AbstractFurnaceMenu {
     private static final Kilns KILNS = Resolve.feature(Kilns.class);
     private static final Firing FIRING = Resolve.feature(Firing.class);
 
+    private static final RecipeBookType BOOK_TYPE = RecipeBookType.valueOf("CHARM_KILN");
+
     public Menu(int syncId, Inventory playerInventory) {
         super(KILNS.registers.menu.get(), FIRING.registers.recipeType.get(),
-            RecipeBookType.valueOf("KILN"), syncId, playerInventory);
+            svenhjol.charm.feature.firing.common.Registers.INPUTS, BOOK_TYPE, syncId, playerInventory);
     }
 
     public Menu(int syncId, Inventory playerInventory, Container inventory, ContainerData propertyDelegate) {
         super(KILNS.registers.menu.get(), FIRING.registers.recipeType.get(),
-            RecipeBookType.valueOf("KILN"), syncId, playerInventory, inventory, propertyDelegate);
+            svenhjol.charm.feature.firing.common.Registers.INPUTS, BOOK_TYPE, syncId, playerInventory, inventory, propertyDelegate);
     }
 
     @Override
     public void clicked(int slot, int button, ClickType clickType, Player player) {
-        if (!player.level().isClientSide
+        if (!player.level().isClientSide()
             && slot == 2
             && clickType == ClickType.PICKUP) {
             KILNS.advancements.firedItem(player);

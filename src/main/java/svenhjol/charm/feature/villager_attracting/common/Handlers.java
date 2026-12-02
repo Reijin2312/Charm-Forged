@@ -4,7 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -24,6 +24,10 @@ public final class Handlers extends FeatureHolder<VillagerAttracting> {
         if (entity instanceof Villager villager) {
             Predicate<ItemStack> ingredient = stack -> stack.is(Tags.VILLAGER_LOVED);
             var goalSelector = villager.goalSelector;
+            var range = villager.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.TEMPT_RANGE);
+            if (range != null && range.getBaseValue() == 0.0) {
+                range.setBaseValue(10.0);
+            }
 
             if (goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof TemptGoal)) {
                 goalSelector.addGoal(3, new TemptGoal(villager, 0.6, ingredient, false));
@@ -34,7 +38,7 @@ public final class Handlers extends FeatureHolder<VillagerAttracting> {
     }
 
     public void playerTick(Player player) {
-        if (!player.level().isClientSide
+        if (!player.level().isClientSide()
             && player.level().getGameTime() % 40 == 0
             && player.getMainHandItem().is(Tags.VILLAGER_LOVED)
         ) {

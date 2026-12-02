@@ -4,10 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BlockItemStateProperties;
@@ -50,10 +51,10 @@ public final class Trades extends FeatureHolder<Beekeepers> {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             var registryAccess = merchant.level().registryAccess();
             var tag = Tags.BEEKEEPERS_SELL_FLOWERS;
-            var flowers = TagHelper.getValues(registryAccess.registryOrThrow(tag.registry()), tag);
+            var flowers = TagHelper.getValues(registryAccess.lookupOrThrow(tag.registry()), tag);
             var index = random.nextInt(flowers.size());
             var flower = flowers.get(index);
             var cost = baseCost + random.nextInt(extraCost + 1);
@@ -84,7 +85,7 @@ public final class Trades extends FeatureHolder<Beekeepers> {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity entity, RandomSource random) {
             var flowers = List.of(
                 Items.SUNFLOWER,
                 Items.PEONY,
@@ -119,7 +120,7 @@ public final class Trades extends FeatureHolder<Beekeepers> {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             var shears = new ItemStack(Items.SHEARS);
             var cost = baseEmeralds;
 
@@ -166,7 +167,7 @@ public final class Trades extends FeatureHolder<Beekeepers> {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             var out = new ItemStack(Items.BEEHIVE);
 
             var beehive = new BeehiveBlockEntity(BlockPos.ZERO, Blocks.BEEHIVE.defaultBlockState());

@@ -21,9 +21,14 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'maven.modrinth:rei:b8gfS9Je'
-    compileOnly 'maven.modrinth:architectury-api:xGfBrBzj'
+    compileOnly 'maven.modrinth:rei:p0bsGl2I'
+    compileOnly 'maven.modrinth:architectury-api:EvL9NK2R'
     compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+    if (providers.gradleProperty('charmPortReiCheck').isPresent()) {
+        runtimeOnly 'maven.modrinth:rei:p0bsGl2I'
+        runtimeOnly 'maven.modrinth:architectury-api:EvL9NK2R'
+        runtimeOnly 'maven.modrinth:cloth-config:Wsus0EWg'
+    }
 }
 
 sourceSets {
@@ -33,10 +38,23 @@ sourceSets {
     }
 }
 
+def optionalClientChecks = providers.gradleProperty('charmPortOptional').isPresent()
+def clientSmokeDirectory = optionalClientChecks ? 'port-client-optional' : 'port-client-smoke'
+
 neoForge {
     version = neoforge_version
     runs {
-        client { client() }
+        client {
+            client()
+            if (providers.gradleProperty('charmPortClientSmoke').isPresent()) {
+                gameDirectory = layout.buildDirectory.dir(clientSmokeDirectory).get().asFile
+                systemProperty 'charm.portClientSmoke', 'true'
+                systemProperty 'charm.portOptional', optionalClientChecks.toString()
+                systemProperty 'charm.portAudiovisual', providers.gradleProperty('charmPortAudiovisual').isPresent().toString()
+                systemProperty 'charm.portWorldScenarios', providers.gradleProperty('charmPortWorldScenarios').isPresent().toString()
+                systemProperty 'charm.portReiCheck', providers.gradleProperty('charmPortReiCheck').isPresent().toString()
+            }
+        }
         server {
             server()
             programArgument '--nogui'
@@ -45,6 +63,7 @@ neoForge {
             type = 'gameTestServer'
             gameDirectory = file('build/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'charm'
+            systemProperty 'charm.runGameTests', 'true'
         }
     }
     mods {
@@ -58,9 +77,14 @@ neoForge {
 def templates = fileTree('src/main/resources') { include '**/*.template.json' }
 def variantLists = fileTree('src/main/resources/META-INF/variants') { include '*.variants' }
 def expandedResources = layout.buildDirectory.dir('generated/charm-resources')
+def itemModels = fileTree('src/main/resources/assets/charm/models/item') {
+    include '*.json'
+    exclude '*.template.json'
+}
+def itemDefinitions = fileTree('src/main/resources/assets/charm/items') { include '*.json' }
 
 tasks.register('expandCharmResources') {
-    inputs.files(templates, variantLists)
+    inputs.files(templates, variantLists, itemModels, itemDefinitions)
     outputs.dir(expandedResources)
     doLast {
         def destination = expandedResources.get().asFile
@@ -93,6 +117,23 @@ tasks.register('expandCharmResources') {
                 output.setText(contents + '\n', 'UTF-8')
             }
         }
+        // Use the existing model for items without a dedicated 1.21.11 item definition.
+        def models = itemModels.files + fileTree(new File(destination, 'assets/charm/models/item')) {
+            include '*.json'
+        }.files
+        models.each { modelFile ->
+            if (modelFile.name == 'tooting_raid_horn.json') return
+            def path = "assets/charm/items/${modelFile.name}"
+            def itemDefinition = new File(destination, path)
+            if (!itemDefinition.exists() && !file("src/main/resources/${path}").exists()) {
+                def modelId = modelFile.name.replaceFirst(/\.json$/, '')
+                itemDefinition.parentFile.mkdirs()
+                itemDefinition.setText(JsonOutput.prettyPrint(JsonOutput.toJson([
+                    model: [type: 'minecraft:model', model: "charm:item/${modelId}"]
+                ])) + '\n', 'UTF-8')
+            }
+        }
+
     }
 }
 
@@ -106,3 +147,38 @@ tasks.named('processResources') {
 }
 
 tasks.named('jar') { from('LICENSE') }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '500']
+}
+
+if (providers.gradleProperty('charmPortClientSmoke').isPresent()) {
+    def result = layout.buildDirectory.file("${clientSmokeDirectory}/charm-port-client.txt")
+    tasks.named('runClient') {
+        doFirst {
+            delete(result.get().asFile)
+            if (optionalClientChecks) {
+                def config = layout.buildDirectory.file("${clientSmokeDirectory}/config/charm-common.toml").get().asFile
+                config.parentFile.mkdirs()
+                config.text = '''[RecipeImprovements.RecipeUnlocking]
+Enabled = true
+
+[RespawnAnchorsWorkEverywhere]
+Enabled = true
+
+[Silence]
+Enabled = true
+'''
+                new File(config.parentFile, 'charm-client.toml').text = '''[SpyglassScopeHiding]
+Enabled = false
+'''
+            }
+        }
+        doLast {
+            if (!result.get().asFile.isFile()) {
+                throw new GradleException('Charm client closed before its smoke test completed')
+            }
+        }
+    }
+}

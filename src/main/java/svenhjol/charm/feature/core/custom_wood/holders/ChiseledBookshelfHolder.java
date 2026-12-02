@@ -17,8 +17,8 @@ public class ChiseledBookshelfHolder {
         var material = holder.getMaterial();
         var id = "chiseled_" + holder.getMaterialName() + "_bookshelf";
 
-        block = registry.block(id, () -> new CustomChiseledBookshelfBlock(material));
-        item = registry.item(id, () -> new CustomChiseledBookshelfBlock.BlockItem(block));
+        block = registry.block(id, key -> new CustomChiseledBookshelfBlock(material, key));
+        item = registry.item(id, properties -> new CustomChiseledBookshelfBlock.BlockItem(block, properties));
 
         // Can be used as furnace fuel.
         registry.fuel(item);

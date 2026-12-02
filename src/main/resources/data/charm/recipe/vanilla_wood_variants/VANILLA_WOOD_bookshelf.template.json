@@ -2,12 +2,8 @@
   "template": {
     "type": "minecraft:crafting_shaped",
     "key": {
-      "#": {
-        "item": "minecraft:VANILLA_WOOD_planks"
-      },
-      "X": {
-        "item": "minecraft:book"
-      }
+      "#": "minecraft:VANILLA_WOOD_planks",
+      "X": "minecraft:book"
     },
     "pattern": [
       "###",

@@ -2,7 +2,7 @@ package svenhjol.charm.feature.lumberjacks.common;
 
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import svenhjol.charm.charmony.Resolve;

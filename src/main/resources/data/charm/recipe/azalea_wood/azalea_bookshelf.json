@@ -6,12 +6,8 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "charm:azalea_planks"
-    },
-    "X": {
-      "item": "minecraft:book"
-    }
+    "#": "charm:azalea_planks",
+    "X": "minecraft:book"
   },
   "result": {
     "id": "charm:azalea_bookshelf"

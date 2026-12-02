@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.kilns.common;
 
+import net.minecraft.resources.ResourceKey;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,8 +22,8 @@ import java.util.function.Supplier;
 public class Block extends AbstractFurnaceBlock implements FeatureResolver<Kilns> {
     private static final MapCodec<Block> CODEC = simpleCodec(Block::new);
 
-    public Block() {
-        this(Properties.of()
+    public Block(ResourceKey<net.minecraft.world.level.block.Block> key) {
+        this(Properties.of().setId(key)
             .strength(3.5f)
             .lightLevel(l -> l.getValue(BlockStateProperties.LIT) ? 13 : 0));
     }
@@ -76,8 +77,8 @@ public class Block extends AbstractFurnaceBlock implements FeatureResolver<Kilns
     }
 
     static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public BlockItem(Supplier<Block> block) {
-            super(block.get(), new Properties());
+        public BlockItem(Supplier<Block> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

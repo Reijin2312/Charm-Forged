@@ -17,7 +17,7 @@ public class LivingEntityMixin {
     )
     private boolean hookShouldDropLoot(boolean original) {
         if (this instanceof OwnableEntity ownable
-                && ownable.getOwnerUUID() != null) {
+                && ownable.getOwnerReference() != null) {
             return Resolve.feature(AnimalReviving.class).dropLootOnDeath();
         }
         return original;
@@ -29,7 +29,7 @@ public class LivingEntityMixin {
     )
     private boolean hookShouldDropExperience(boolean original) {
         if (this instanceof OwnableEntity ownable
-                && ownable.getOwnerUUID() != null) {
+                && ownable.getOwnerReference() != null) {
             return Resolve.feature(AnimalReviving.class).dropExperienceOnDeath();
         }
         return original;

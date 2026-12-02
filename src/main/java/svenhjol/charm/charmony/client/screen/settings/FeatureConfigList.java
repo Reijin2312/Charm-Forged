@@ -22,7 +22,6 @@ public class FeatureConfigList extends AbstractSelectionList<FeatureConfigList.E
     private final Map<Field, Entry> entries = new HashMap<>();
     private final Map<Field, Object> newValues = new HashMap<>();
     private boolean requiresRestart = false;
-    private int extraScrollHeight = 0;
 
     public FeatureConfigList(Feature feature, Minecraft minecraft, int width, FeatureConfigScreen parent) {
         super(minecraft, width, parent.layout().getContentHeight() - parent.layout().getFooterHeight() + 10, parent.layout().getHeaderHeight(), 25);
@@ -42,13 +41,8 @@ public class FeatureConfigList extends AbstractSelectionList<FeatureConfigList.E
     }
 
     @Override
-    protected boolean isSelectedItem(int i) {
-        return false;
-    }
-
-    @Override
-    protected int getMaxPosition() {
-        return super.getMaxPosition() + extraScrollHeight + SettingsScreen.CONTENT_BOTTOM_MARGIN;
+    protected int contentHeight() {
+        return super.contentHeight() + SettingsScreen.CONTENT_BOTTOM_MARGIN;
     }
 
     public void readConfig() {
@@ -80,7 +74,7 @@ public class FeatureConfigList extends AbstractSelectionList<FeatureConfigList.E
 
                 if (entry != null) {
                     entries.put(field, entry);
-                    addEntry(entry);
+                    addEntry(entry, entry instanceof MultiLineTextBoxEntry multiline ? 45 + multiline.height() : 25);
                 }
 
             } catch (Exception e) {
@@ -162,7 +156,7 @@ public class FeatureConfigList extends AbstractSelectionList<FeatureConfigList.E
 
         @Override
         public void renderChild(GuiGraphics guiGraphics, int y, int offsetX, int l, int m, int mouseX, int mouseY, float tickDelta) {
-            var buttonX = FeatureConfigList.this.getScrollbarPosition() - enabledButton.getWidth() - 10;
+            var buttonX = FeatureConfigList.this.scrollBarX() - enabledButton.getWidth() - 10;
             var buttonY = y - 2;
 
             enabledButton.setPosition(buttonX, buttonY);
@@ -320,7 +314,7 @@ public class FeatureConfigList extends AbstractSelectionList<FeatureConfigList.E
 
         @Override
         public void renderChild(GuiGraphics guiGraphics, int y, int offsetX, int l, int m, int mouseX, int mouseY, float tickDelta) {
-            var boxX = FeatureConfigList.this.getScrollbarPosition() - inputBox.getWidth() - 10;
+            var boxX = FeatureConfigList.this.scrollBarX() - inputBox.getWidth() - 10;
             var boxY = y + (m / 2) - 10;
             inputBox.visible = true;
             inputBox.setPosition(boxX, boxY);
@@ -334,13 +328,12 @@ public class FeatureConfigList extends AbstractSelectionList<FeatureConfigList.E
         public MultiLineTextBoxEntry(Field field, String label, String description) {
             super(field, label, description);
             var font = FeatureConfigList.this.minecraft.font;
-            inputBox = new MultiLineEditBox(font, 0, 0, width() - 1, height(), Component.empty(), Component.empty());
+            inputBox = MultiLineEditBox.builder().build(font, width() - 1, height(), Component.empty());
             inputBox.setValueListener(this::onChange);
             inputBox.setCharacterLimit(maxLength());
             inputBox.visible = false;
             refreshState();
             addChildren(inputBox);
-            addExtraScrollHeight(height() + 20); // Add margin for the text counter
         }
 
         @SuppressWarnings("unchecked")
@@ -373,11 +366,9 @@ public class FeatureConfigList extends AbstractSelectionList<FeatureConfigList.E
 
         @Override
         public void renderChild(GuiGraphics guiGraphics, int y, int offsetX, int l, int m, int mouseX, int mouseY, float tickDelta) {
-            var layout = FeatureConfigList.this.parent.layout();
-            var boxX = FeatureConfigList.this.getScrollbarPosition() - getRowWidth() - 4;
-            var boxY = y + (m / 2) + 10;
+            var boxX = FeatureConfigList.this.scrollBarX() - getRowWidth() - 4;
+            var boxY = y + 22;
             inputBox.visible = true;
-            inputBox.setHeight(Mth.clamp(layout.getContentHeight() - y, 0, 60)); // Dumb z-index hack
             inputBox.setPosition(boxX, boxY);
             inputBox.render(guiGraphics, mouseX, mouseY, tickDelta);
         }
@@ -456,15 +447,12 @@ public class FeatureConfigList extends AbstractSelectionList<FeatureConfigList.E
             FeatureConfigList.this.parent.addChildren(widgets);
         }
 
-        public void addExtraScrollHeight(int height) {
-            FeatureConfigList.this.extraScrollHeight += height;
-        }
-
         public abstract void renderChild(GuiGraphics guiGraphics, int y, int offsetX, int l, int m, int mouseX, int mouseY, float tickDelta);
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int y, int offsetX, int l, int m, int mouseX, int mouseY, boolean bl, float tickDelta) {
-            y += SettingsScreen.CONTENT_TOP_MARGIN;
+        public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+            var offsetX = getContentX();
+            var y = getContentY() + SettingsScreen.CONTENT_TOP_MARGIN;
 
             var font = FeatureConfigList.this.minecraft.font;
             var color = 0xefefef;
@@ -480,11 +468,11 @@ public class FeatureConfigList extends AbstractSelectionList<FeatureConfigList.E
 
             if (mouseX >= textLeft && mouseX <= textLeft + labelWidth
                 && mouseY >= textTop && mouseY <= textTop + 6) {
-                guiGraphics.renderTooltip(font, tooltip, Optional.empty(), mouseX, mouseY);
+                guiGraphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), mouseX, mouseY);
             }
 
             guiGraphics.drawString(font, label, offsetX + 5, y + 2, color);
-            renderChild(guiGraphics, y, offsetX, l, m, mouseX, mouseY, tickDelta);
+            renderChild(guiGraphics, y, offsetX, getContentWidth(), getContentHeight(), mouseX, mouseY, tickDelta);
         }
     }
 }

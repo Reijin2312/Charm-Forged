@@ -19,7 +19,7 @@ public class FarmBlockMixin {
         at = @At("HEAD"),
         cancellable = true
     )
-    private void hookOnLandedUpon(Level level, BlockState state, BlockPos pos, Entity entity, float distance, CallbackInfo ci) {
+    private void hookOnLandedUpon(Level level, BlockState state, BlockPos pos, Entity entity, double distance, CallbackInfo ci) {
         if (Resolve.feature(CropFeatherFalling.class).handlers.hasFeatherFalling(entity)) {
             ci.cancel();
         }

@@ -56,10 +56,10 @@ public final class EnchantmentsHelper {
 
     @Nullable
     public static Holder<Enchantment> holder(RegistryAccess registryAccess, ResourceKey<Enchantment> key) {
-        var registry = registryAccess.registry(Registries.ENCHANTMENT).orElse(null);
+        var registry = registryAccess.lookup(Registries.ENCHANTMENT).orElse(null);
         if (registry == null) return null;
 
-        var resolved = registry.getHolder(key).orElse(null);
+        var resolved = registry.get(key).orElse(null);
         if (resolved == null) return null;
 
         return resolved;

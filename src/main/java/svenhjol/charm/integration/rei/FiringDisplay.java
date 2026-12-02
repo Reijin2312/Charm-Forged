@@ -1,48 +1,26 @@
 package svenhjol.charm.integration.rei;
 
-import me.shedaniel.rei.api.common.category.CategoryIdentifier;
-import me.shedaniel.rei.api.common.display.SimpleGridMenuDisplay;
-import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
-import me.shedaniel.rei.api.common.entry.EntryIngredient;
-import me.shedaniel.rei.api.common.registry.RecipeManagerContext;
-import me.shedaniel.rei.api.common.util.EntryIngredients;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import me.shedaniel.rei.api.common.category.CategoryIdentifier;
+import me.shedaniel.rei.api.common.display.DisplaySerializer;
+import me.shedaniel.rei.api.common.display.SimpleGridMenuDisplay;
+import me.shedaniel.rei.api.common.entry.EntryIngredient;
+import me.shedaniel.rei.plugin.common.displays.cooking.DefaultCookingDisplay;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import svenhjol.charm.feature.firing.common.FiringRecipe;
 
-/**
- * See me.shedaniel.rei.plugin.common.displays.cooking.DefaultSmokingDisplay
- * for reference implementation.
- */
-@SuppressWarnings("unused")
-public class FiringDisplay extends BasicDisplay implements SimpleGridMenuDisplay {
-    private final RecipeHolder<?> recipe;
-    private final float xp;
-    private final double cookTime;
+public final class FiringDisplay extends DefaultCookingDisplay implements SimpleGridMenuDisplay {
+    public static final DisplaySerializer<FiringDisplay> SERIALIZER = serializer(FiringDisplay::new);
 
-    @SuppressWarnings("UnstableApiUsage")
-    public FiringDisplay(RecipeHolder<? extends AbstractCookingRecipe> recipe) {
-        this(EntryIngredients.ofIngredients(recipe.value().getIngredients()),
-            Collections.singletonList(EntryIngredients.of(recipe.value().getResultItem(BasicDisplay.registryAccess()))),
-            recipe, recipe.value().getExperience(), recipe.value().getCookingTime());
+    public FiringDisplay(RecipeHolder<FiringRecipe> recipe) {
+        super(recipe);
     }
 
-    public FiringDisplay(List<EntryIngredient> input, List<EntryIngredient> output, CompoundTag tag) {
-        this(input, output, RecipeManagerContext.getInstance().byId(tag, "location"),
-            tag.getFloat("xp"), tag.getDouble("cookTime"));
-    }
-
-    public FiringDisplay(List<EntryIngredient> input, List<EntryIngredient> output, @Nullable RecipeHolder<?> recipe, float xp, double cookTime) {
-        super(input, output, Optional.ofNullable(recipe).map(RecipeHolder::id));
-        this.recipe = recipe;
-        this.xp = xp;
-        this.cookTime = cookTime;
+    private FiringDisplay(List<EntryIngredient> inputs, List<EntryIngredient> outputs,
+                          Optional<Identifier> location, float experience, double cookingTime) {
+        super(inputs, outputs, location, experience, cookingTime);
     }
 
     public float getXp() {
@@ -63,20 +41,13 @@ public class FiringDisplay extends BasicDisplay implements SimpleGridMenuDisplay
         return 1;
     }
 
-    @ApiStatus.Internal
-    public Optional<RecipeHolder<?>> getOptionalRecipe() {
-        return Optional.ofNullable(recipe);
-    }
-
-    public static <R extends FiringDisplay> Serializer<R> serializer(Serializer.RecipeLessConstructor<R> constructor) {
-        return Serializer.ofRecipeLess(constructor, (display, tag) -> {
-            tag.putFloat("xp", display.getXp());
-            tag.putDouble("cookTime", display.getCookingTime());
-        });
-    }
-
     @Override
     public CategoryIdentifier<?> getCategoryIdentifier() {
         return Definitions.FIRING;
+    }
+
+    @Override
+    public DisplaySerializer<FiringDisplay> getSerializer() {
+        return SERIALIZER;
     }
 }

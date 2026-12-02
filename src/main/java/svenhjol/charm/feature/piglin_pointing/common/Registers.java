@@ -3,9 +3,10 @@ package svenhjol.charm.feature.piglin_pointing.common;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.core.Registry;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.piglin.Piglin;
@@ -19,14 +20,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Registers extends RegisterHolder<PiglinPointing> {
-    public final EntityDataAccessor<Boolean> entityDataIsPointing;
+    public final CommonRegistry.Register<AttachmentType<Boolean>> pointing;
     public final CommonRegistry.Register<MemoryModuleType<BlockPos>> pointingAtTarget;
     public final List<Pair<TagKey<Item>, TagKey<Structure>>> DIRECTION_BARTERING = new ArrayList<>();
 
     public Registers(PiglinPointing feature) {
         super(feature);
 
-        entityDataIsPointing = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
+        pointing = feature.registry().new Register<>(NeoForgeRegistries.Keys.ATTACHMENT_TYPES,
+            () -> Registry.register(NeoForgeRegistries.ATTACHMENT_TYPES, svenhjol.charm.Charm.id("piglin_pointing"),
+                AttachmentType.builder(() -> false).sync(ByteBufCodecs.BOOL).build()));
         pointingAtTarget = feature.registry().memoryModuleType("pointing_at_target");
 
         registerDirectionBartering(Tags.PIGLIN_BARTERS_FOR_BASTIONS, Tags.PIGLIN_BASTION_LOCATED);

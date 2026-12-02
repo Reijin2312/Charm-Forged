@@ -1,16 +1,13 @@
 package svenhjol.charm.feature.core.custom_wood.client;
 
-import net.minecraft.client.model.BoatModel;
-import net.minecraft.client.model.ChestBoatModel;
+import net.minecraft.client.model.object.boat.BoatModel;
+import net.minecraft.client.renderer.entity.BoatRenderer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.level.block.state.properties.ChestType;
-import svenhjol.charm.charmony.event.BlockItemRenderEvent;
-import svenhjol.charm.charmony.event.ClientEntityJoinEvent;
 import svenhjol.charm.charmony.feature.RegisterHolder;
 import svenhjol.charm.feature.core.custom_wood.CustomWoodClient;
 import svenhjol.charm.feature.core.custom_wood.common.CustomType;
@@ -25,7 +22,6 @@ public final class Registers extends RegisterHolder<CustomWoodClient> {
     public Registers(CustomWoodClient feature) {
         super(feature);
         var registry = feature.registry();
-        var chestTypes = List.of(ChestType.SINGLE, ChestType.LEFT, ChestType.RIGHT);
         var holders = feature.linked().registers.holders;
         var materials = holders.keySet();
 
@@ -34,46 +30,24 @@ public final class Registers extends RegisterHolder<CustomWoodClient> {
             var materialName = holder.getMaterialName();
             var woodType = holder.woodType();
 
-            // BOAT: Register models.
             holder.boat().ifPresent(boat -> {
-                registry.modelLayer(
-                    () -> new ModelLayerLocation(registry.id("boat/" + materialName), "main"),
-                    BoatModel::createBodyModel);
-
-                registry.modelLayer(
-                    () -> new ModelLayerLocation(registry.id("chest_boat/" + materialName), "main"),
-                    ChestBoatModel::createBodyModel);
-            });
-
-            // CHEST: Add textures to the custom block entity renderer.
-            holder.chest().ifPresent(chest -> {
-                var base = "normal";
-                for (var chestType : chestTypes) {
-                    var chestTypeName = chestType == ChestType.SINGLE ? "" : "_" + chestType.getSerializedName().toLowerCase();
-                    var textureId = new ResourceLocation(holder.ownerId(), "entity/chest/" + material.getSerializedName() + "_" + base + chestTypeName);
-
-                    // Store the texture reference in the chest renderer.
-                    CustomBlockEntityRenderer.addTexture(material, chestType, textureId, false);
-                }
+                // Keep the existing texture identifiers for resource packs.
+                var boatLayer = new ModelLayerLocation(
+                    Identifier.withDefaultNamespace("boat/" + holder.ownerId() + "_" + materialName), "main");
+                var chestBoatLayer = new ModelLayerLocation(
+                    Identifier.withDefaultNamespace("chest_boat/" + holder.ownerId() + "_" + materialName), "main");
+                registry.modelLayer(() -> boatLayer, BoatModel::createBoatModel);
+                registry.modelLayer(() -> chestBoatLayer, BoatModel::createChestBoatModel);
+                registry.entityRenderer(boat.boatEntity, () -> context -> new BoatRenderer(context, boatLayer));
+                registry.entityRenderer(boat.chestBoatEntity, () -> context -> new BoatRenderer(context, chestBoatLayer));
             });
 
             // LADDER: Cut out transparent areas.
-            holder.ladder().ifPresent(ladder -> registry.blockRenderType(ladder.block, RenderType::cutout));
+            holder.ladder().ifPresent(ladder -> registry.blockRenderType(ladder.block, ChunkSectionLayer.CUTOUT));
 
             // SIGN: Register material.
             holder.sign().ifPresent(sign -> registry.signMaterial(() -> woodType));
 
-            // TRAPPED CHEST: Add textures to the custom block entity renderer.
-            holder.trappedChest().ifPresent(trappedChest -> {
-                var base = "trapped";
-                for (var chestType : chestTypes) {
-                    var chestTypeName = chestType == ChestType.SINGLE ? "" : "_" + chestType.getSerializedName().toLowerCase();
-                    var textureId = new ResourceLocation(holder.ownerId(), "entity/chest/" + material.getSerializedName() + "_" + base + chestTypeName);
-
-                    // Store the texture reference in the chest renderer.
-                    CustomBlockEntityRenderer.addTexture(material, chestType, textureId, true);
-                }
-            });
         }
 
         // Bind the chest block entities to their custom renderers.
@@ -87,11 +61,7 @@ public final class Registers extends RegisterHolder<CustomWoodClient> {
     public void onEnabled() {
         var registry = feature().registry();
 
-        // Without this event handler the chest textures will be invisible.
-        BlockItemRenderEvent.INSTANCE.handle(feature().handlers::renderChestBlockItem);
         
-        // When the player enters the game this will apply fixes to custom sign items.
-        ClientEntityJoinEvent.INSTANCE.handle(feature().handlers::clientEntityJoin);
         
         // Build the creative menu.
         var table = feature().linked().registers.getItemCreativeTabs();

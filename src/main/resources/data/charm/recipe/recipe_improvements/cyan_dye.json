@@ -1,9 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "minecraft:warped_roots"
-    }
+    "minecraft:warped_roots"
   ],
   "result": {
     "id": "minecraft:cyan_dye",

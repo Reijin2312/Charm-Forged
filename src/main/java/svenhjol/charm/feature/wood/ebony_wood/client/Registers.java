@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.wood.ebony_wood.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import svenhjol.charm.feature.core.custom_wood.CustomWood;
 import svenhjol.charm.feature.wood.ebony_wood.EbonyWoodClient;
 import svenhjol.charm.feature.wood.ebony_wood.common.EbonyMaterial;
@@ -21,12 +21,11 @@ public final class Registers extends RegisterHolder<EbonyWoodClient> {
         var trapdoor = holder.trapdoor().orElseThrow();
 
         // Cut out transparent areas.
-        registry.blockRenderType(door.block, RenderType::cutout);
-        registry.blockRenderType(sapling.block, RenderType::cutout);
-        registry.blockRenderType(trapdoor.block, RenderType::cutout);
+        registry.blockRenderType(door.block, ChunkSectionLayer.CUTOUT);
+        registry.blockRenderType(sapling.block, ChunkSectionLayer.CUTOUT);
+        registry.blockRenderType(trapdoor.block, ChunkSectionLayer.CUTOUT);
 
         // Foliage colors.
-        registry.itemColor(List.of(leaves.block));
         registry.blockColor(registry::handleLeavesColor, List.of(leaves.block));
     }
 }

@@ -4,11 +4,8 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.Holder;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -17,11 +14,11 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.stats.RecipeBookSettings;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -30,13 +27,13 @@ import net.minecraft.world.entity.ai.behavior.GiveGiftToHero;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerTrades;
-import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerTrades;
+import net.minecraft.world.entity.npc.villager.VillagerTrades.ItemListing;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.RecipeBookType;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -69,6 +66,8 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import net.neoforged.neoforge.event.village.WandererTradesEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import svenhjol.charm.charmony.Feature;
 import svenhjol.charm.charmony.network.CharmPayloads;
@@ -90,15 +89,13 @@ import svenhjol.charm.charmony.iface.IgniteProvider;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
-import static net.minecraft.world.entity.npc.VillagerTrades.TRADES;
-import static net.minecraft.world.entity.npc.VillagerTrades.WANDERING_TRADER_TRADES;
 
 @SuppressWarnings({"unused", "UnusedReturnValue", "UnnecessaryLocalVariable"})
 public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
-    private static final List<String> RECIPE_BOOK_TYPE_ENUMS = new ArrayList<>();
     private static final Map<ItemLike, List<ConditionalDispenseItemBehavior>> CONDITIONAL_DISPENSER_BEHAVIORS = new HashMap<>();
     private final List<DeferredPotionMix> deferredPotionMixes = new ArrayList<>(); // Must be on the instance!
     private final CommonLoader loader;
@@ -124,7 +121,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     @Override
-    public ResourceLocation id(String path) {
+    public Identifier id(String path) {
         return loader.id(path);
     }
 
@@ -138,7 +135,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     public <E extends Entity> void biomeSpawn(Predicate<Holder<Biome>> predicate, MobCategory category, Supplier<EntityType<E>> entity, int weight, int minGroupSize, int maxGroupSize) {
         biomeSpawns.add((biome, builder) -> {
             if (predicate.test(biome)) {
-                builder.getMobSpawnSettings().addSpawn(category, new MobSpawnSettings.SpawnerData(entity.get(), weight, minGroupSize, maxGroupSize));
+                builder.getMobSpawnSettings().addSpawn(category, weight, new MobSpawnSettings.SpawnerData(entity.get(), minGroupSize, maxGroupSize));
             }
         });
     }
@@ -166,10 +163,11 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
             event.register(Registries.TRIGGER_TYPE, id(id), () -> trigger));
     }
 
-    public <B extends Block> Register<B> block(String id, Supplier<B> supplier) {
+    public <B extends Block> Register<B> block(String id, Function<ResourceKey<Block>, B> factory) {
         return new Register<>(Registries.BLOCK, () -> {
             log("Block " + id);
-            return Registry.register(BuiltInRegistries.BLOCK, id(id), supplier.get());
+            var key = ResourceKey.create(Registries.BLOCK, id(id));
+            return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(key));
         });
     }
 
@@ -178,10 +176,10 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
         return new Register<>(Registries.BLOCK_ENTITY_TYPE, () -> {
             log("Block entity " + id);
             var builderToAdd = builder.get();
-            var blocksToAdd = blocks.stream().map(Supplier::get).toArray(Block[]::new);
+            var blocksToAdd = blocks.stream().<Block>map(Supplier::get).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
             return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id(id),
-                BlockEntityType.Builder.of(builderToAdd, blocksToAdd).build(null));
+                new BlockEntityType<T>(builderToAdd, blocksToAdd));
         });
     }
 
@@ -265,7 +263,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     public <T extends Entity> Register<EntityType<T>> entity(String id, Supplier<EntityType.Builder<T>> builder) {
         return new Register<>(Registries.ENTITY_TYPE, () -> {
             log("Entity " + id);
-            return Registry.register(BuiltInRegistries.ENTITY_TYPE, id(id), builder.get().build(id(id).toString()));
+            return Registry.register(BuiltInRegistries.ENTITY_TYPE, id(id), builder.get().build(ResourceKey.create(Registries.ENTITY_TYPE, id(id))));
         });
     }
 
@@ -304,10 +302,11 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
         });
     }
 
-    public <I extends Item> Register<I> item(String id, Supplier<I> supplier) {
+    public <I extends Item> Register<I> item(String id, Function<Item.Properties, I> factory) {
         return new Register<>(Registries.ITEM, () -> {
             log("Item " + id);
-            return Registry.register(BuiltInRegistries.ITEM, id(id), supplier.get());
+            var key = ResourceKey.create(Registries.ITEM, id(id));
+            return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(new Item.Properties().setId(key)));
         });
     }
 
@@ -369,7 +368,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     public void pointOfInterestBlockStates(Supplier<PoiType> poiType, Supplier<List<BlockState>> states) {
         loader.registerDeferred(() -> {
             var resourceKey = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getResourceKey(poiType.get()).orElseThrow();
-            var holder = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(resourceKey);
+            var holder = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(resourceKey);
             var blockStates = new ArrayList<>(holder.value().matchingStates());
             blockStates.addAll(states.get());
             blockStates.forEach(state -> PoiTypes.TYPE_BY_STATE.put(state, holder));
@@ -392,27 +391,9 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
         loader.declareRegistration(declaration);
     }
 
-    public Register<RecipeBookType> recipeBookType(String id) {
-        var upper = id.toUpperCase(Locale.ROOT);
-        var capitalized = TextHelper.capitalize(id.toLowerCase(Locale.ROOT));
-        var register = new Register<>(() -> EnumHelper.getValueOrDefault(() -> RecipeBookType.valueOf(upper), RecipeBookType.CRAFTING));
-
-        loader.registerDeferred(() -> {
-            var tagFields = new HashMap<>(RecipeBookSettings.TAG_FIELDS);
-            tagFields.put(register.get(), Pair.of("is" + capitalized + "GuiOpen", "is" + capitalized + "FilteringCraftable"));
-            log("Recipe book type " + id);
-            RecipeBookSettings.TAG_FIELDS = tagFields;
-        });
-
-        return register;
-    }
-
-    public void recipeBookTypeEnum(String name) {
-        RECIPE_BOOK_TYPE_ENUMS.add(name);
-    }
-
-    public static List<String> recipeBookTypeEnums() {
-        return RECIPE_BOOK_TYPE_ENUMS;
+    public Register<RecipeBookCategory> recipeBookCategory(String id) {
+        return new Register<>(Registries.RECIPE_BOOK_CATEGORY,
+            () -> Registry.register(BuiltInRegistries.RECIPE_BOOK_CATEGORY, id(id), new RecipeBookCategory()));
     }
 
     public <S extends RecipeSerializer<T>, T extends Recipe<?>> Register<S> recipeSerializer(String id, Supplier<S> supplier) {
@@ -445,7 +426,7 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
 
     public Register<SoundEvent> soundEvent(String id) {
         if (id.contains(":")) {
-            var res = ResourceLocation.parse(id);
+            var res = Identifier.parse(id);
             return soundEvent(res.getPath(), () -> SoundEvent.createVariableRangeEvent(res));
         } else {
             return soundEvent(id, () -> SoundEvent.createVariableRangeEvent(id(id)));
@@ -453,14 +434,14 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
     }
 
     public <I extends Item, E extends EntityType<? extends Mob>> Register<SpawnEggItem> spawnEggItem(String id, Supplier<E> entity, int primaryColor, int secondaryColor, Item.Properties properties) {
-        var item = item(id, () -> new SpawnEggItem(entity.get(), primaryColor, secondaryColor, properties));
+        var item = item(id, itemProperties -> new SpawnEggItem(itemProperties.spawnEgg(entity.get())));
         dispenserBehavior(item, DispenserHelper::getDefaultDispenseBehavior);
         return item;
     }
 
     public <B extends StairBlock & IgniteProvider, I extends BlockItem> Pair<Register<CharmStairBlock>, Register<CharmStairBlock.BlockItem>> stairsBlock(String id, Supplier<CustomMaterial> material, Supplier<BlockState> state) {
-        var block = block(id, () -> new CharmStairBlock(material.get(), state.get()));
-        var item = item(id, () -> new CharmStairBlock.BlockItem(block));
+        var block = block(id, key -> new CharmStairBlock(material.get(), state.get(), key));
+        var item = item(id, properties -> new CharmStairBlock.BlockItem(block, properties));
         return Pair.of(block, item);
     }
 
@@ -493,8 +474,12 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
             var res = id(id);
             var lootTableName = res.getNamespace() + ":gameplay/hero_of_the_village/" + res.getPath() + "_gift";
             var lootTable = lootTable(lootTableName);
-            BuiltInRegistries.VILLAGER_PROFESSION.getOptional(res).ifPresent(
-                profession -> GiveGiftToHero.GIFTS.put(profession, lootTable));
+            var professionKey = ResourceKey.create(Registries.VILLAGER_PROFESSION, res);
+            if (BuiltInRegistries.VILLAGER_PROFESSION.containsKey(professionKey)) {
+                var gifts = new HashMap<>(GiveGiftToHero.GIFTS);
+                gifts.put(professionKey, lootTable);
+                GiveGiftToHero.GIFTS = gifts;
+            }
         });
     }
 
@@ -512,14 +497,13 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
             var poitKey = ResourceKey.create(BuiltInRegistries.POINT_OF_INTEREST_TYPE.key(), id(poitId));
             var jobSites = jobSiteBlocks.stream().map(b -> (Block)b.get()).collect(ImmutableSet.toImmutableSet());
             var registered = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, res, new VillagerProfession(
-                res.toString(),
+                Component.translatable("entity.minecraft.villager." + res.toShortLanguageKey()),
                 holder -> holder.is(poitKey),
                 holder -> holder.is(poitKey),
                 ImmutableSet.of(),
                 jobSites,
                 workSound.get()
             ));
-            loader.registerDeferred(() -> TRADES.put(registered, new Int2ObjectOpenHashMap<>()));
             return Optional.of(registered);
         });
     }
@@ -528,32 +512,34 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
      * May be run late. Use this to conditionally add villager trades if the feature is enabled.
      */
     public void villagerTrade(Supplier<VillagerProfession> supplier, int tier, Supplier<ItemListing> trade) {
-        var profession = supplier.get();
-        var trades = getMutableTrades(profession);
-        log("Villager trade for profession " + profession.name());
-        trades.get(tier).add(trade.get());
-        reassembleTrades(profession, trades);
+        var profession = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(supplier.get()).orElseThrow();
+        villagerTrade(profession, tier, trade);
+    }
+
+    public void villagerTrade(ResourceKey<VillagerProfession> profession, int tier, Supplier<ItemListing> trade) {
+        NeoForge.EVENT_BUS.addListener((VillagerTradesEvent event) -> {
+            if (event.getType().equals(profession)) {
+                event.getTrades().computeIfAbsent(tier, ignored -> new ArrayList<>()).add(trade.get());
+            }
+        });
     }
 
     public <W extends WallHangingSignBlock, S extends CeilingHangingSignBlock> Register<CharmWallHangingSignBlock> wallHangingSignBlock(String id, CustomWoodMaterial material, Supplier<S> drops, WoodType type) {
-        return block(id, () -> new CharmWallHangingSignBlock(material, drops.get(), type));
+        return block(id, key -> new CharmWallHangingSignBlock(material, drops.get(), type, key));
     }
 
     public <W extends WallSignBlock, S extends SignBlock> Register<CharmWallSignBlock> wallSignBlock(String id, CustomWoodMaterial material, Supplier<S> drops, WoodType type) {
-        return block(id, () -> new CharmWallSignBlock(material, drops.get(), type));
+        return block(id, key -> new CharmWallSignBlock(material, drops.get(), type, key));
     }
 
     /**
      * May be run late. Use this to conditionally add trades to a wandering trade if the feature is enabled.
      */
     public void wandererTrade(Supplier<VillagerTrades.ItemListing> supplier, boolean isRare) {
-        List<VillagerTrades.ItemListing> trades = NonNullList.create();
-        int index = isRare ? 2 : 1;
-
-        trades.addAll(Arrays.asList(WANDERING_TRADER_TRADES.get(index)));
-        trades.add(supplier.get());
-
-        WANDERING_TRADER_TRADES.put(index, trades.toArray(new VillagerTrades.ItemListing[0]));
+        NeoForge.EVENT_BUS.addListener((WandererTradesEvent event) -> {
+            var trades = isRare ? event.getRareTrades() : event.getGenericTrades();
+            trades.add(supplier.get());
+        });
     }
 
     public Register<WoodType> woodType(Supplier<CustomWoodMaterial> material) {
@@ -564,30 +550,6 @@ public final class CommonRegistry implements svenhjol.charm.charmony.Registry {
                 id(materialName).toString().replace(":", "_"),
                 material.get().blockSetType()));
         });
-    }
-
-    private Int2ObjectMap<List<ItemListing>> getMutableTrades(VillagerProfession profession) {
-        var fixedTrades = TRADES.get(profession);
-        Int2ObjectMap<List<ItemListing>> mutable = new Int2ObjectOpenHashMap<>();
-
-        for (int i = 1; i <= 5; i++) {
-            mutable.put(i, NonNullList.create());
-        }
-
-        fixedTrades.int2ObjectEntrySet().forEach(e
-            -> Arrays.stream(e.getValue())
-            .forEach(a -> mutable.get(e.getIntKey()).add(a)));
-
-        return mutable;
-    }
-
-    private void reassembleTrades(VillagerProfession profession, Int2ObjectMap<List<ItemListing>> trades) {
-        Int2ObjectMap<ItemListing[]> mappedTrades = new Int2ObjectOpenHashMap<>();
-        trades.int2ObjectEntrySet().forEach(e
-            -> mappedTrades.put(e.getIntKey(), e.getValue().toArray(new ItemListing[0])));
-
-        log.warnIfDebug("Reassembling trades for profession " + profession.name());
-        TRADES.put(profession, mappedTrades);
     }
 
     private void registerEntries(RegisterEvent event) {

@@ -1,6 +1,7 @@
 package svenhjol.charm.mixin.feature.respawn_anchors_work_everywhere;
 
-import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,7 +15,7 @@ public class RespawnAnchorBlockMixin {
         at = @At("HEAD"),
         cancellable = true
     )
-    private static void hookCanSetSpawn(Level level, CallbackInfoReturnable<Boolean> cir) {
+    private static void hookCanSetSpawn(ServerLevel level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(true);
     }
 }

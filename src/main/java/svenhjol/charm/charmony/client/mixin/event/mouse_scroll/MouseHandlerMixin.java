@@ -22,7 +22,7 @@ public class MouseHandlerMixin {
     )
     private void hookScroll(long windowId, double d, double e, CallbackInfo ci) {
         var client = Minecraft.getInstance();
-        if (windowId == client.getWindow().getWindow()) {
+        if (windowId == client.getWindow().handle()) {
             var direction = (minecraft.options.discreteMouseScroll().get() ? Math.signum(e) : e) * minecraft.options.mouseWheelSensitivity().get();
             if (minecraft.getOverlay() == null && minecraft.screen != null) {
                 MouseScrollEvent.ON_SCREEN.invoke(direction);

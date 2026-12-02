@@ -2,12 +2,8 @@
   "template": {
     "type": "minecraft:crafting_shapeless",
     "ingredients": [
-      {
-        "item": "charm:VANILLA_WOOD_chest"
-      },
-      {
-        "item": "minecraft:tripwire_hook"
-      }
+      "charm:VANILLA_WOOD_chest",
+      "minecraft:tripwire_hook"
     ],
     "result": {
       "id": "charm:trapped_VANILLA_WOOD_chest"

@@ -22,7 +22,7 @@
     "event.server_start.DedicatedServerMixin",
     "event.server_start.GameTestServerMixin",
     "event.smithing_table.SmithingMenuMixin",
-    "event.smithing_table.SmithingTransformRecipeMixin",
+    "event.smithing_table.SmithingInputSlotMixin",
     "event.tooltip_component.ItemMixin",
     "registry.dispenser_behavior.DispenserBlockMixin",
     "registry.villager_name.VillagerMixin"

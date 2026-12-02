@@ -1,10 +1,10 @@
 package svenhjol.charm.feature.cooking_pots.common;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -35,16 +35,16 @@ public class CookingPotBlockEntity extends CharmBlockEntity<CookingPots> {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
 
-        hunger = tag.getInt(HUNGER_TAG);
-        saturation = tag.getFloat(SATURATION_TAG);
+        hunger = tag.getIntOr(HUNGER_TAG, 0);
+        saturation = tag.getFloatOr(SATURATION_TAG, 0.0F);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
 
         tag.putInt(HUNGER_TAG, hunger);
         tag.putDouble(SATURATION_TAG, saturation);
@@ -125,7 +125,7 @@ public class CookingPotBlockEntity extends CharmBlockEntity<CookingPots> {
                 setChanged();
 
                 // Let nearby players know an item was added to the pot
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     level.playSound(null, pos, feature().registers.addSound.get(), SoundSource.BLOCKS, 0.8f, 1.0f);
                     Networking.S2CAddedToCookingPot.send((ServerLevel)level, pos);
                 }
@@ -148,7 +148,7 @@ public class CookingPotBlockEntity extends CharmBlockEntity<CookingPots> {
 
             removePortion();
 
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 level.playSound(null, getBlockPos(), feature().registers.takeSound.get(), SoundSource.BLOCKS, 0.8f, 1.0f);
             }
 

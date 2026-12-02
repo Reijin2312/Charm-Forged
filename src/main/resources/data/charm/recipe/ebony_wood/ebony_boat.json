@@ -5,9 +5,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "charm:ebony_planks"
-    }
+    "#": "charm:ebony_planks"
   },
   "result": {
     "id": "charm:ebony_boat"

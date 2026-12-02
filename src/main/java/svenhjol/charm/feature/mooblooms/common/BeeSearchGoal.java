@@ -3,7 +3,7 @@ package svenhjol.charm.feature.mooblooms.common;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.Level;
 import svenhjol.charm.feature.core.common.CharmDebugChecks;
 

@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.wood.azalea_wood.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import svenhjol.charm.feature.core.custom_wood.CustomWood;
 import svenhjol.charm.feature.wood.azalea_wood.AzaleaWoodClient;
 import svenhjol.charm.feature.wood.azalea_wood.common.Material;
@@ -17,7 +17,7 @@ public final class Registers extends RegisterHolder<AzaleaWoodClient> {
         var trapdoor = holder.trapdoor().orElseThrow();
 
         // Cut out transparent areas of doors and trapdoors.
-        registry.blockRenderType(door.block, RenderType::cutout);
-        registry.blockRenderType(trapdoor.block, RenderType::cutout);
+        registry.blockRenderType(door.block, ChunkSectionLayer.CUTOUT);
+        registry.blockRenderType(trapdoor.block, ChunkSectionLayer.CUTOUT);
     }
 }

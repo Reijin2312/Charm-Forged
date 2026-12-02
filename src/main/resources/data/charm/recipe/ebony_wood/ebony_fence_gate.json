@@ -5,12 +5,8 @@
     "#W#"
   ],
   "key": {
-    "#": {
-      "item": "minecraft:stick"
-    },
-    "W": {
-      "item": "charm:ebony_planks"
-    }
+    "#": "minecraft:stick",
+    "W": "charm:ebony_planks"
   },
   "result": {
     "id": "charm:ebony_fence_gate"

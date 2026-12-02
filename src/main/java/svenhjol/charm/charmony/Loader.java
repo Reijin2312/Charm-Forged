@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import svenhjol.charm.charmony.enums.Side;
 import svenhjol.charm.charmony.feature.ChildFeature;
 import svenhjol.charm.charmony.feature.Conditional;
@@ -35,14 +35,14 @@ public abstract class Loader<F extends Feature> {
     }
 
     /**
-     * Make a ResourceLocation of modId:path.
+     * Make a Identifier of modId:path.
      * If there is already a namespace (e.g. minecraft) then don't prepend the modId.
      */
-    public ResourceLocation id(String path) {
+    public Identifier id(String path) {
         if (path.contains(":")) {
-            return ResourceLocation.parse(path);
+            return Identifier.parse(path);
         }
-        return new ResourceLocation(this.id, path);
+        return Identifier.fromNamespaceAndPath(this.id, path);
     }
 
     /**

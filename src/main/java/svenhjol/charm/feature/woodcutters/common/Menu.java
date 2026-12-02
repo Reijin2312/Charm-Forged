@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.woodcutters.common;
 
-import com.google.common.collect.Lists;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -18,7 +18,7 @@ import svenhjol.charm.feature.woodcutting.common.WoodcuttingRecipe;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 /**
  * Much copypasta from {@link StonecutterMenu}.
@@ -32,6 +32,7 @@ public class Menu extends AbstractContainerMenu {
     private final Level level;
     private List<RecipeHolder<WoodcuttingRecipe>> recipes;
     private ItemStack inputStack;
+    private RecipeMap recipeSource;
     private long lastSoundTime;
     final Slot inputSlot;
     final Slot resultSlot;
@@ -53,7 +54,7 @@ public class Menu extends AbstractContainerMenu {
     public Menu(int syncId, Inventory playerInventory, final ContainerLevelAccess access) {
         super(WOODCUTTERS.registers.menu.get(), syncId);
         this.selectedRecipeIndex = DataSlot.standalone();
-        this.recipes = Lists.newArrayList();
+        this.recipes = List.of();
         this.inputStack = ItemStack.EMPTY;
         this.access = access;
         this.level = playerInventory.player.level();
@@ -64,7 +65,7 @@ public class Menu extends AbstractContainerMenu {
             }
 
             public void onTake(Player player, ItemStack stack) {
-                stack.onCraftedBy(player.level(), player, stack.getCount());
+                stack.onCraftedBy(player, stack.getCount());
                 Menu.this.resultContainer.awardUsedRecipes(player, this.getRelevantItems());
                 ItemStack itemStack = Menu.this.inputSlot.remove(1);
                 if (!itemStack.isEmpty()) {
@@ -120,8 +121,12 @@ public class Menu extends AbstractContainerMenu {
     }
 
     public boolean clickMenuButton(Player player, int id) {
-        if (this.isValidRecipeIndex(id)) {
-            this.selectedRecipeIndex.set(id);
+        this.slotsChanged(this.container);
+        if (!this.isValidRecipeIndex(id)) {
+            return false;
+        }
+        this.selectedRecipeIndex.set(id);
+        if (player.level() instanceof ServerLevel) {
             this.setupResultSlot();
         }
 
@@ -135,9 +140,11 @@ public class Menu extends AbstractContainerMenu {
     @Override
     public void slotsChanged(Container inventory) {
         var itemStack = this.inputSlot.getItem();
-        if (itemStack.getItem() != this.inputStack.getItem()) {
+        var currentRecipes = this.recipeMap();
+        if (!ItemStack.isSameItemSameComponents(itemStack, this.inputStack) || currentRecipes != this.recipeSource) {
             this.inputStack = itemStack.copy();
-            this.setupRecipeList(inventory, itemStack);
+            this.recipeSource = currentRecipes;
+            this.setupRecipeList(itemStack);
         }
     }
 
@@ -145,13 +152,35 @@ public class Menu extends AbstractContainerMenu {
         return new SingleRecipeInput(container.getItem(0));
     }
 
-    private void setupRecipeList(Container container, ItemStack stack) {
-        this.recipes.clear();
+    private RecipeMap recipeMap() {
+        return this.level instanceof ServerLevel serverLevel
+            ? serverLevel.recipeAccess().recipeMap() : WOODCUTTING.registers.clientRecipes();
+    }
+
+    private void setupRecipeList(ItemStack stack) {
+        this.recipes = stack.isEmpty() ? List.of() : this.recipeSource
+            .getRecipesFor(WOODCUTTING.registers.recipeType.get(), new SingleRecipeInput(stack), this.level)
+            .filter(holder -> holder.value().getResultItem().isItemEnabled(this.level.enabledFeatures()))
+            .sorted(Comparator.comparing((RecipeHolder<WoodcuttingRecipe> holder) ->
+                    BuiltInRegistries.ITEM.getKey(holder.value().getResultItem().getItem()).getPath())
+                .thenComparing(holder -> holder.id().identifier()))
+            .toList();
         this.selectedRecipeIndex.set(-1);
-        this.resultSlot.set(ItemStack.EMPTY);
-        if (!stack.isEmpty()) {
-            this.recipes = this.getRecipesFor(this.level.getRecipeManager(), WOODCUTTING.registers.recipeType.get(),
-                createRecipeInput(container), this.level);
+        if (this.level instanceof ServerLevel) {
+            this.resultSlot.set(ItemStack.EMPTY);
+        }
+    }
+
+    @Override
+    public void broadcastChanges() {
+        this.slotsChanged(this.container);
+        super.broadcastChanges();
+    }
+
+    public void updateRecipeList() {
+        if (this.recipeSource != this.recipeMap()) {
+            this.slotsChanged(this.container);
+            this.slotUpdateListener.run();
         }
     }
 
@@ -195,7 +224,7 @@ public class Menu extends AbstractContainerMenu {
             var item = itemStack2.getItem();
             itemStack = itemStack2.copy();
             if (index == 1) {
-                item.onCraftedBy(itemStack2, player.level(), player);
+                item.onCraftedBy(itemStack2, player);
                 if (!this.moveItemStackTo(itemStack2, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }
@@ -205,8 +234,8 @@ public class Menu extends AbstractContainerMenu {
                 if (!this.moveItemStackTo(itemStack2, 2, 38, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (this.level.getRecipeManager().getRecipeFor(WOODCUTTING.registers.recipeType.get(),
-                new SingleRecipeInput(itemStack2), this.level).isPresent()) {
+            } else if (this.recipeMap().getRecipesFor(WOODCUTTING.registers.recipeType.get(),
+                new SingleRecipeInput(itemStack2), this.level).findAny().isPresent()) {
                 if (!this.moveItemStackTo(itemStack2, 0, 1, false)) {
                     return ItemStack.EMPTY;
                 }
@@ -238,21 +267,5 @@ public class Menu extends AbstractContainerMenu {
         super.removed(player);
         this.resultContainer.removeItemNoUpdate(1);
         this.access.execute((level, blockPos) -> this.clearContainer(player, this.container));
-    }
-
-    /**
-     * This alphabetically sorts only the registered item path, not the namespace + path.
-     * @see RecipeManager#getRecipesFor(RecipeType, RecipeInput, Level)
-     */
-    private <I extends RecipeInput, T extends net.minecraft.world.item.crafting.Recipe<I>> List<RecipeHolder<T>> getRecipesFor(
-        RecipeManager recipeManager, RecipeType<T> recipeType, I recipeInput, Level level) {
-        return recipeManager.byType(recipeType).stream()
-            .filter(recipeHolder -> recipeHolder.value().matches(recipeInput, level))
-            .sorted(Comparator.comparing(recipeHolder -> {
-                var stack = recipeHolder.value().getResultItem(level.registryAccess());
-                var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                return id.getPath();
-            }))
-            .collect(Collectors.toList());
     }
 }

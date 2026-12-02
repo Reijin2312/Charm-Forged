@@ -17,8 +17,8 @@ public class ChestHolder {
         var material = holder.getMaterial();
         var id = holder.getMaterialName() + "_chest";
 
-        block = registry.block(id, () -> new CustomChestBlock(material));
-        item = registry.item(id, () -> new CustomChestBlock.BlockItem(block));
+        block = registry.block(id, key -> new CustomChestBlock(material, key));
+        item = registry.item(id, properties -> new CustomChestBlock.BlockItem(block, properties));
 
         // Chests can be used as furnace fuel.
         registry.fuel(item);

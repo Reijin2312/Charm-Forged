@@ -1,7 +1,10 @@
 package svenhjol.charm.mixin.feature.campfires_heal_players;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +20,7 @@ public class CampfireBlockEntityMixin {
         method = "cookTick",
         at = @At("HEAD")
     )
-    private static void hookCookTick(Level level, BlockPos pos, BlockState blockState, CampfireBlockEntity campfireBlockEntity, CallbackInfo ci) {
+    private static void hookCookTick(ServerLevel level, BlockPos pos, BlockState blockState, CampfireBlockEntity campfireBlockEntity, RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> recipes, CallbackInfo ci) {
         Resolve.feature(CampfiresHealPlayers.class).handlers.tryRegeneratePlayersAroundFire(level, pos);
     }
 }

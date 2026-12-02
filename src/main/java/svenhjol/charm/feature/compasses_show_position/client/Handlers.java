@@ -1,6 +1,5 @@
 package svenhjol.charm.feature.compasses_show_position.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -83,7 +82,7 @@ public final class Handlers extends FeatureHolder<CompassesShowPosition> {
         }
 
         if (feature().showBiome()) {
-            var biomeRes = player.level().getBiome(pos).unwrap().map(key -> key != null ? key.location() : null, unknown -> null);
+            var biomeRes = player.level().getBiome(pos).unwrap().map(key -> key != null ? key.identifier() : null, unknown -> null);
             if (biomeRes != null) {
                 var biomeName = I18n.get("biome." + biomeRes.getNamespace() + "." + biomeRes.getPath());
                 var biomeText = Component.translatable("gui.charm.compass.biome", biomeName).getString();
@@ -107,20 +106,19 @@ public final class Handlers extends FeatureHolder<CompassesShowPosition> {
         var pose = guiGraphics.pose();
         var useX = offsetX;
 
-        pose.pushPose();
-        pose.translate(translateX, translateY, 0.0);
+        pose.pushMatrix();
+        pose.translate((float) translateX, (float) translateY);
 
         if (feature().compactView()) {
             var scaleFactor = 0.75f;
             useX = -32; // Align all text to the left when in compact mode
-            pose.scale(scaleFactor, scaleFactor, scaleFactor);
+            pose.scale(scaleFactor);
         }
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        guiGraphics.drawString(font, text, useX, offsetY, color);
-        RenderSystem.disableBlend();
 
-        pose.popPose();
+        guiGraphics.drawString(font, text, useX, offsetY, color);
+
+
+        pose.popMatrix();
     }
 }

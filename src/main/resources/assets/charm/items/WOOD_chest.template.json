@@ -1,0 +1,13 @@
+{
+  "template": {
+    "model": {
+      "type": "minecraft:special",
+      "base": "charm:item/WOOD_chest",
+      "model": {
+        "type": "minecraft:chest",
+        "texture": "charm:WOOD_normal"
+      }
+    }
+  },
+  "variants": "wood"
+}

@@ -2,34 +2,41 @@ package svenhjol.charm.feature.firing.common;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import svenhjol.charm.feature.firing.Firing;
+import net.minecraft.world.item.crafting.RecipeType;
 import svenhjol.charm.charmony.Resolve;
+import svenhjol.charm.feature.firing.Firing;
+import svenhjol.charm.feature.kilns.Kilns;
 
-@SuppressWarnings("unused")
 public class FiringRecipe extends AbstractCookingRecipe {
     private static final Firing FIRING = Resolve.feature(Firing.class);
-    public Item icon = Items.AIR;
 
     public FiringRecipe(String group, CookingBookCategory category, Ingredient input,
                         ItemStack output, float experience, int cookTime) {
-        super(FIRING.registers.recipeType.get(), group, category, input, output, experience, cookTime);
-    }
-
-    public Ingredient getInput() {
-        return this.ingredient;
-    }
-
-    public ItemStack getRecipeKindIcon() {
-        return new ItemStack(icon);
+        super(group, category, input, output, experience, cookTime);
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeType<FiringRecipe> getType() {
+        return FIRING.registers.recipeType.get();
+    }
+
+    @Override
+    public RecipeSerializer<FiringRecipe> getSerializer() {
         return FIRING.registers.recipeSerializer.get();
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return FIRING.registers.recipeBookCategory.get();
+    }
+
+    @Override
+    protected Item furnaceIcon() {
+        return Resolve.feature(Kilns.class).registers.blockItem.get();
     }
 }

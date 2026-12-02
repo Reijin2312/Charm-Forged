@@ -12,8 +12,8 @@ public class FenceHolder {
 
     public FenceHolder(CustomWoodHolder holder) {
         var id = holder.getMaterialName() + "_fence";
-        block = holder.ownerRegistry().block(id, () -> new CustomFenceBlock(holder.getMaterial()));
-        item = holder.ownerRegistry().item(id, () -> new CustomFenceBlock.BlockItem(block));
+        block = holder.ownerRegistry().block(id, key -> new CustomFenceBlock(holder.getMaterial(), key));
+        item = holder.ownerRegistry().item(id, properties -> new CustomFenceBlock.BlockItem(block, properties));
 
         holder.ownerRegistry().ignite(block); // Fences can set on fire.
         holder.addItemToCreativeTab(item, CustomType.FENCE);

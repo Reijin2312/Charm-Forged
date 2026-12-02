@@ -34,7 +34,7 @@ public final class Registers extends RegisterHolder<CookingPots> {
         var registry = feature().registry();
 
         block = registry.block(BLOCK_ID, CookingPotBlock::new);
-        blockItem = registry.item(BLOCK_ID, () -> new CookingPotBlock.BlockItem(block));
+        blockItem = registry.item(BLOCK_ID, properties -> new CookingPotBlock.BlockItem(block, properties));
         blockEntity = registry.blockEntity(BLOCK_ID, () -> CookingPotBlockEntity::new, List.of(block));
 
         mixedStewFoodProperties = feature().handlers.buildFoodProperties();

@@ -26,7 +26,7 @@
         {
           "type": "minecraft:item",
           "weight": 1,
-          "name": "chain",
+          "name": "minecraft:iron_chain",
           "functions": [
             {
               "function": "minecraft:set_components",

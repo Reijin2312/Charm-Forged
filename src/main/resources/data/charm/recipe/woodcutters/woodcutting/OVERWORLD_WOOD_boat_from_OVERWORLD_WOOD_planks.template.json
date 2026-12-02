@@ -1,9 +1,7 @@
 {
   "template": {
     "type": "charm:woodcutting",
-    "ingredient": {
-      "item": "minecraft:OVERWORLD_WOOD_planks"
-    },
+    "ingredient": "minecraft:OVERWORLD_WOOD_planks",
     "result": {
       "id": "minecraft:OVERWORLD_WOOD_boat",
       "count": 1

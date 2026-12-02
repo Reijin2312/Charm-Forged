@@ -1,10 +1,17 @@
 package svenhjol.charm.feature.mob_textures.client;
 
 import com.google.common.collect.ImmutableList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.animal.*;
-import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.squid.Squid;
+import net.minecraft.world.entity.animal.turtle.Turtle;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
@@ -16,77 +23,77 @@ import javax.annotation.Nullable;
 import java.util.*;
 
 public final class Handlers extends FeatureHolder<MobTextures> {
-    private static final Map<UUID, ResourceLocation> CACHED_TEXTURE = new WeakHashMap<>();
+    private static final Map<UUID, Identifier> CACHED_TEXTURE = new WeakHashMap<>();
     private static final String TEXTURES_FOLDER = "textures/entity";
     private static final String TEXTURE_TAG = "charm_texture";
-    private static final ResourceLocation DEFAULT_SHEEP = ResourceLocation.parse(TEXTURES_FOLDER + "/sheep/sheep.png");
-    private final List<ResourceLocation> chickens = new ArrayList<>();
-    private final List<ResourceLocation> cows = new ArrayList<>();
-    private final List<ResourceLocation> dolphins = new ArrayList<>();
-    private final List<ResourceLocation> snowGolems = new ArrayList<>();
-    private final List<ResourceLocation> squids = new ArrayList<>();
-    private final List<ResourceLocation> pigs = new ArrayList<>();
-    private final List<ResourceLocation> turtles = new ArrayList<>();
-    private final List<ResourceLocation> wanderingTraders = new ArrayList<>();
-    private final List<ResourceLocation> rareChickens = new ArrayList<>();
-    private final List<ResourceLocation> rareCows = new ArrayList<>();
-    private final List<ResourceLocation> rareDolphins = new ArrayList<>();
-    private final List<ResourceLocation> rareSquids = new ArrayList<>();
-    private final List<ResourceLocation> rarePigs = new ArrayList<>();
-    private final List<ResourceLocation> rareTurtles = new ArrayList<>();
-    private final Map<DyeColor, ResourceLocation> sheep = new HashMap<>();
+    private static final Identifier DEFAULT_SHEEP = Identifier.parse(TEXTURES_FOLDER + "/sheep/sheep.png");
+    private final List<Identifier> chickens = new ArrayList<>();
+    private final List<Identifier> cows = new ArrayList<>();
+    private final List<Identifier> dolphins = new ArrayList<>();
+    private final List<Identifier> snowGolems = new ArrayList<>();
+    private final List<Identifier> squids = new ArrayList<>();
+    private final List<Identifier> pigs = new ArrayList<>();
+    private final List<Identifier> turtles = new ArrayList<>();
+    private final List<Identifier> wanderingTraders = new ArrayList<>();
+    private final List<Identifier> rareChickens = new ArrayList<>();
+    private final List<Identifier> rareCows = new ArrayList<>();
+    private final List<Identifier> rareDolphins = new ArrayList<>();
+    private final List<Identifier> rareSquids = new ArrayList<>();
+    private final List<Identifier> rarePigs = new ArrayList<>();
+    private final List<Identifier> rareTurtles = new ArrayList<>();
+    private final Map<DyeColor, Identifier> sheep = new HashMap<>();
 
     public Handlers(MobTextures feature) {
         super(feature);
     }
 
     @Nullable
-    public ResourceLocation chickenTexture(Chicken entity) {
+    public Identifier chickenTexture(Chicken entity) {
         return texture(entity, chickens, rareChickens);
     }
 
     @Nullable
-    public ResourceLocation cowTexture(Cow entity) {
+    public Identifier cowTexture(Cow entity) {
         return texture(entity, cows, rareCows);
     }
 
     @Nullable
-    public ResourceLocation dolphinTexture(Dolphin entity) {
+    public Identifier dolphinTexture(Dolphin entity) {
         return texture(entity, dolphins, rareDolphins);
     }
 
     @Nullable
-    public ResourceLocation pigTexture(Pig entity) {
+    public Identifier pigTexture(Pig entity) {
         return texture(entity, pigs, rarePigs);
     }
 
-    public ResourceLocation sheepTexture(Sheep entity) {
+    public Identifier sheepTexture(Sheep entity) {
         var fleeceColor = entity.getColor();
         return sheep.getOrDefault(fleeceColor, DEFAULT_SHEEP);
     }
 
     @Nullable
-    public ResourceLocation snowGolemTexture(SnowGolem entity) {
+    public Identifier snowGolemTexture(SnowGolem entity) {
         return texture(entity, snowGolems, ImmutableList.of());
     }
 
     @Nullable
-    public ResourceLocation wanderingTraderTexture(WanderingTrader entity) {
+    public Identifier wanderingTraderTexture(WanderingTrader entity) {
         return texture(entity, wanderingTraders, ImmutableList.of());
     }
 
     @Nullable
-    public ResourceLocation squidTexture(Squid entity) {
+    public Identifier squidTexture(Squid entity) {
         return texture(entity, squids, rareSquids);
     }
 
     @Nullable
-    public ResourceLocation turtleTexture(Turtle entity) {
+    public Identifier turtleTexture(Turtle entity) {
         return texture(entity, turtles, rareTurtles);
     }
 
     @Nullable
-    private ResourceLocation texture(Entity entity, List<ResourceLocation> normalSet, List<ResourceLocation> rareSet) {
+    private Identifier texture(Entity entity, List<Identifier> normalSet, List<Identifier> rareSet) {
         var id = entity.getUUID();
 
         if (CACHED_TEXTURE.containsKey(id)) {
@@ -107,10 +114,10 @@ public final class Handlers extends FeatureHolder<MobTextures> {
             if (defined.isEmpty()) {
                 CACHED_TEXTURE.put(id, null);
             } else {
-                ResourceLocation res;
+                Identifier res;
                 if (defined.contains(":")) {
                     var s = defined.split(":");
-                    res = new ResourceLocation(s[0], TEXTURES_FOLDER + "/" + s[1]);
+                    res = Identifier.fromNamespaceAndPath(s[0], TEXTURES_FOLDER + "/" + s[1]);
                 } else {
                     res = Charm.id(TEXTURES_FOLDER + "/" + defined);
                 }
@@ -154,14 +161,14 @@ public final class Handlers extends FeatureHolder<MobTextures> {
         rareTurtles.clear();
 
         // Add vanilla textures.
-        chickens.add(ResourceLocation.parse(TEXTURES_FOLDER + "/chicken.png"));
-        cows.add(ResourceLocation.parse(TEXTURES_FOLDER + "/cow/cow.png"));
-        dolphins.add(ResourceLocation.parse(TEXTURES_FOLDER + "/dolphin.png"));
-        pigs.add(ResourceLocation.parse(TEXTURES_FOLDER + "/pig/pig.png"));
-        snowGolems.add(ResourceLocation.parse(TEXTURES_FOLDER + "/snow_golem.png"));
-        squids.add(ResourceLocation.parse(TEXTURES_FOLDER + "/squid/squid.png"));
-        turtles.add(ResourceLocation.parse(TEXTURES_FOLDER + "/turtle/big_sea_turtle.png"));
-        wanderingTraders.add(ResourceLocation.parse(TEXTURES_FOLDER + "/wandering_trader.png"));
+        chickens.add(Identifier.parse(TEXTURES_FOLDER + "/chicken.png"));
+        cows.add(Identifier.parse(TEXTURES_FOLDER + "/cow/cow.png"));
+        dolphins.add(Identifier.parse(TEXTURES_FOLDER + "/dolphin.png"));
+        pigs.add(Identifier.parse(TEXTURES_FOLDER + "/pig/pig.png"));
+        snowGolems.add(Identifier.parse(TEXTURES_FOLDER + "/snow_golem.png"));
+        squids.add(Identifier.parse(TEXTURES_FOLDER + "/squid/squid.png"));
+        turtles.add(Identifier.parse(TEXTURES_FOLDER + "/turtle/big_sea_turtle.png"));
+        wanderingTraders.add(Identifier.parse(TEXTURES_FOLDER + "/wandering_trader.png"));
 
         for (var i = 1; i <= 5; i++) {
             registerCustomTextures(chickens, MobType.CHICKEN, "chicken" + i);
@@ -226,7 +233,7 @@ public final class Handlers extends FeatureHolder<MobTextures> {
         }
     }
 
-    private void registerCustomTextures(List<ResourceLocation> set, MobType type, String... names) {
+    private void registerCustomTextures(List<Identifier> set, MobType type, String... names) {
         ArrayList<String> textures = new ArrayList<>(Arrays.asList(names));
 
         textures.forEach(texture -> {
@@ -235,7 +242,7 @@ public final class Handlers extends FeatureHolder<MobTextures> {
         });
     }
 
-    private ResourceLocation createResource(MobType type, String texture) {
+    private Identifier createResource(MobType type, String texture) {
         return feature().registry().id(TEXTURES_FOLDER + "/" + type.getSerializedName() + "/" + texture + ".png");
     }
 }

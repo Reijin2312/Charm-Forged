@@ -1,8 +1,12 @@
 package svenhjol.charm.feature.woodcutters.client;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeMap;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import svenhjol.charm.charmony.Resolve;
 import svenhjol.charm.charmony.feature.RegisterHolder;
 import svenhjol.charm.feature.woodcutters.WoodcuttersClient;
@@ -15,14 +19,15 @@ public final class Registers extends RegisterHolder<WoodcuttersClient> {
         var registry = feature.registry();
         var common = feature.linked();
 
-        registry.recipeBookCategoryEnum("woodcutter_search", () -> Items.COMPASS);
-        registry.recipeBookCategoryEnum("woodcutter", common.registers.block);
 
         registry.menuScreen(common.registers.menu, () -> Screen::new);
-        registry.recipeBookCategory("woodcutter", woodcutting.registers.recipeType, common.registers.recipeBookType);
+        NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) ->
+            woodcutting.registers.setClientRecipes(event.getRecipeMap()));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) ->
+            woodcutting.registers.setClientRecipes(RecipeMap.EMPTY));
 
         // The woodcutter block should render transparent areas cut out.
-        registry.blockRenderType(common.registers.block, RenderType::cutout);
+        registry.blockRenderType(common.registers.block, ChunkSectionLayer.CUTOUT);
     }
 
     @Override

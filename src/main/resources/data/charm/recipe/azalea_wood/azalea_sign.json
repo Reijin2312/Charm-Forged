@@ -6,12 +6,8 @@
     " X "
   ],
   "key": {
-    "#": {
-      "item": "charm:azalea_planks"
-    },
-    "X": {
-      "item": "minecraft:stick"
-    }
+    "#": "charm:azalea_planks",
+    "X": "minecraft:stick"
   },
   "result": {
     "id": "charm:azalea_sign",

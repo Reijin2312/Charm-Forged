@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.core.custom_wood.blocks;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PressurePlateBlock;
@@ -11,17 +12,17 @@ import java.util.function.Supplier;
 public class CustomWoodenPressurePlateBlock extends PressurePlateBlock {
     protected final CustomMaterial material;
 
-    public CustomWoodenPressurePlateBlock(CustomWoodMaterial material) {
-        super(material.blockSetType(), material.blockProperties()
+    public CustomWoodenPressurePlateBlock(CustomWoodMaterial material, ResourceKey<Block> key) {
+        super(material.blockSetType(), material.blockProperties().setId(key)
             .strength(0.5F)
-            .noCollission());
+            .noCollision());
 
         this.material = material;
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public <T extends Block> BlockItem(Supplier<T> block) {
-            super(block.get(), new Item.Properties());
+        public <T extends Block> BlockItem(Supplier<T> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

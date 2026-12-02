@@ -2,7 +2,7 @@ package svenhjol.charm.feature.pigs_find_mushrooms.common;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.level.Level;
 import svenhjol.charm.charmony.feature.FeatureHolder;
 import svenhjol.charm.feature.pigs_find_mushrooms.PigsFindMushrooms;

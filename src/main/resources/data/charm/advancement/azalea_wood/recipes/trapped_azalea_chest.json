@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:variant_wood/trapped_azalea_chest"
+        "recipe": "charm:azalea_wood/trapped_azalea_chest"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
@@ -41,7 +41,7 @@
   ],
   "rewards": {
     "recipes": [
-      "charm:variant_wood/trapped_azalea_chest"
+      "charm:azalea_wood/trapped_azalea_chest"
     ]
   }
 }

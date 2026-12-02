@@ -1,12 +1,11 @@
 package svenhjol.charm.charmony.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
 
 @SuppressWarnings("unused")
-public class CharmParticle extends TextureSheetParticle {
+public class CharmParticle extends SingleQuadParticle {
     private final SpriteSet spriteProvider;
 
     /**
@@ -14,9 +13,9 @@ public class CharmParticle extends TextureSheetParticle {
      * @see net.minecraft.client.particle.GlowParticle
      */
     public CharmParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet spriteProvider) {
-        super(level, x, y, z, vx, vy, vz);
-        this.friction = 0.6f;
-        this.speedUpWhenYMotionIsBlocked = false;
+        super(level, x, y, z, vx, vy, vz, spriteProvider.first());
+        this.friction = 0.8f;
+        this.speedUpWhenYMotionIsBlocked = true;
         this.spriteProvider = spriteProvider;
         this.quadSize *= 0.78f;
         this.hasPhysics = false;
@@ -24,8 +23,8 @@ public class CharmParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public Layer getLayer() {
+        return Layer.TRANSLUCENT;
     }
 
     /**

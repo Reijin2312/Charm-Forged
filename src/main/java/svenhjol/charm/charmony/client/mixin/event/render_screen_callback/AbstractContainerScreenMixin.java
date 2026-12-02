@@ -15,7 +15,7 @@ public class AbstractContainerScreenMixin {
      * This is called on every vanilla drawForeground tick and allows custom gui rendering.
      */
     @Inject(
-        method = "render",
+        method = "renderContents",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V"

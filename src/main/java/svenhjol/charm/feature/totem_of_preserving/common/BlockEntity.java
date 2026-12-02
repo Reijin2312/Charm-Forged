@@ -1,9 +1,12 @@
 package svenhjol.charm.feature.totem_of_preserving.common;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,54 +27,47 @@ public class BlockEntity extends net.minecraft.world.level.block.entity.BlockEnt
     private List<ItemStack> items = new ArrayList<>();
     private String message;
     private UUID owner;
-    private float rotateTicks = 0f;
     private int damage = 0;
 
     public BlockEntity(BlockPos pos, BlockState state) {
         super(TOTEM_OF_PRESERVING.registers.blockEntity.get(), pos, state);
     }
 
-    public float getRotateTicks() {
-        return rotateTicks;
-    }
-
-    public void setRotateTicks(float rotateTicks) {
-        this.rotateTicks = rotateTicks;
-    }
-
-    // NonNullLists don't support addAll()
-    @SuppressWarnings("UseBulkOperation")
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    public void preRemoveSideEffects(BlockPos pos, BlockState oldState) {
+        if (getLevel() instanceof ServerLevel level) {
+            TOTEM_OF_PRESERVING.handlers.serverWantsToRemoveBlock(level, pos);
+        }
+        super.preRemoveSideEffects(pos, oldState);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        var storedItems = input.listOrEmpty(ContainerHelper.TAG_ITEMS, ItemStackWithSlot.CODEC);
+        int size = storedItems.stream().mapToInt(ItemStackWithSlot::slot).max().orElse(-1) + 1;
+        var restored = NonNullList.withSize(size, ItemStack.EMPTY);
+        for (var entry : storedItems) {
+            restored.set(entry.slot(), entry.stack());
+        }
         items.clear();
+        items.addAll(restored);
 
-        // This is dumb but I can't think of another way to get the initial size for the nonnulllist.
-        var listTag = tag.getList(ContainerHelper.TAG_ITEMS, 10);
-        var size = listTag.size();
-
-        NonNullList<ItemStack> finalItems = NonNullList.withSize(size, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, finalItems, provider);
-        finalItems.forEach(items::add);
-
-        message = tag.getString(MESSAGE_TAG);
-        owner = tag.getUUID(OWNER_TAG);
-        damage = tag.getInt(DAMAGE_TAG);
+        message = input.getStringOr(MESSAGE_TAG, "");
+        owner = input.read(OWNER_TAG, UUIDUtil.CODEC).orElse(null);
+        damage = input.getIntOr(DAMAGE_TAG, 0);
     }
 
-    // NonNullLists don't support addAll()
-    @SuppressWarnings("UseBulkOperation")
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        NonNullList<ItemStack> finalItems = NonNullList.create();
-        items.forEach(finalItems::add);
-
-        ContainerHelper.saveAllItems(tag, finalItems, true, provider);
-        tag.putString(MESSAGE_TAG, message);
-        tag.putUUID(OWNER_TAG, owner);
-        tag.putInt(DAMAGE_TAG, damage);
+        var storedItems = NonNullList.<ItemStack>create();
+        storedItems.addAll(items);
+        ContainerHelper.saveAllItems(output, storedItems, true);
+        output.putString(MESSAGE_TAG, message == null ? "" : message);
+        output.storeNullable(OWNER_TAG, UUIDUtil.CODEC, owner);
+        output.putInt(DAMAGE_TAG, damage);
     }
 
     public void setDirty() {

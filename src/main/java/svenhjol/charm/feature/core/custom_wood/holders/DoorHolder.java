@@ -13,8 +13,8 @@ public class DoorHolder {
     public DoorHolder(CustomWoodHolder holder) {
         var id = holder.getMaterialName() + "_door";
 
-        block = holder.ownerRegistry().block(id, () -> new CustomWoodenDoorBlock(holder.getMaterial()));
-        item = holder.ownerRegistry().item(id, () -> new CustomWoodenDoorBlock.BlockItem(block));
+        block = holder.ownerRegistry().block(id, key -> new CustomWoodenDoorBlock(holder.getMaterial(), key));
+        item = holder.ownerRegistry().item(id, properties -> new CustomWoodenDoorBlock.BlockItem(block, properties));
 
         holder.addItemToCreativeTab(item, CustomType.DOOR);
     }

@@ -28,7 +28,7 @@ public record ShulkerBoxItemTooltip(List<ItemStack> items) implements ClientTool
     }
 
     @Override
-    public int getHeight() {
+    public int getHeight(Font font) {
         return this.gridSizeY() * SLOT_SIZE_Y + MARGIN_Y;
     }
 
@@ -38,7 +38,7 @@ public record ShulkerBoxItemTooltip(List<ItemStack> items) implements ClientTool
     }
 
     @Override
-    public void renderImage(Font font, int i, int j, GuiGraphics guiGraphics) {
+    public void renderImage(Font font, int i, int j, int width, int height, GuiGraphics guiGraphics) {
         defaultRenderImage(font, i, j, guiGraphics);
     }
 }

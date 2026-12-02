@@ -1,22 +1,15 @@
 package svenhjol.charm.feature.coral_squids.client;
 
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.animal.squid.SquidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.world.entity.Entity;
 
-import java.util.Arrays;
-
-public class Model<T extends Entity> extends HierarchicalModel<T> {
-    private final ModelPart[] tentacles = new ModelPart[8];
-    private final ModelPart root;
-
+public class Model extends SquidModel {
     public Model(ModelPart root) {
-        this.root = root;
-        Arrays.setAll(this.tentacles, t -> root.getChild(createTentacleName(t)));
+        super(root);
     }
 
     private static String createTentacleName(int i) {
@@ -39,20 +32,5 @@ public class Model<T extends Entity> extends HierarchicalModel<T> {
         }
 
         return LayerDefinition.create(meshDefinition, 64, 32);
-    }
-
-    public void setupAnim(T entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
-        var var7 = this.tentacles;
-        var var8 = var7.length;
-
-        for (int var9 = 0; var9 < var8; ++var9) {
-            ModelPart modelPart = var7[var9];
-            modelPart.xRot = animationProgress;
-        }
-    }
-
-    @Override
-    public ModelPart root() {
-        return this.root;
     }
 }
