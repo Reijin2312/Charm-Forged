@@ -18,7 +18,6 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import svenhjol.charm.charmony.event.*;
 
@@ -39,7 +38,7 @@ public final class CommonEvents {
         var bus = NeoForge.EVENT_BUS;
         bus.addListener(CommonEvents::attackEntity);
         bus.addListener(CommonEvents::updateAnvil);
-        bus.addListener(EventPriority.LOWEST, CommonEvents::breakBlock);
+        BlockBreakEvents.register(bus);
         bus.addListener(EventPriority.LOWEST, CommonEvents::livingDeath);
         bus.addListener(CommonEvents::modifyLootTable);
         bus.addListener(CommonEvents::joinLevel);
@@ -61,13 +60,13 @@ public final class CommonEvents {
     }
 
     private static void updateAnvil(net.neoforged.neoforge.event.AnvilUpdateEvent event) {
-        AnvilUpdateEvent.INSTANCE.invoke(event.getPlayer(), event.getLeft(), event.getRight(), event.getCost())
+        AnvilUpdateEvent.INSTANCE.invoke(event.getPlayer(), event.getLeft(), event.getRight(), event.getXpCost())
             .ifPresent(recipe -> {
                 if (recipe.output.isEmpty()) {
                     event.setCanceled(true);
                 } else {
                     event.setOutput(recipe.output);
-                    event.setCost(recipe.experienceCost);
+                    event.setXpCost(recipe.experienceCost);
                     event.setMaterialCost(recipe.materialCost);
                 }
             });
@@ -76,12 +75,6 @@ public final class CommonEvents {
     private static void attackEntity(AttackEntityEvent event) {
         var player = event.getEntity();
         if (EntityAttackEvent.INSTANCE.invoke(player, player.level(), InteractionHand.MAIN_HAND, event.getTarget(), null) != InteractionResult.PASS) {
-            event.setCanceled(true);
-        }
-    }
-
-    private static void breakBlock(BlockEvent.BreakEvent event) {
-        if (!BlockBreakEvent.INSTANCE.invoke(event.getPlayer().level(), event.getPos(), event.getState(), event.getPlayer())) {
             event.setCanceled(true);
         }
     }
@@ -124,9 +117,11 @@ public final class CommonEvents {
 
     private static void useItem(PlayerInteractEvent.RightClickItem event) {
         var result = ItemUseEvent.INSTANCE.invoke(event.getEntity(), event.getLevel(), event.getHand());
-        if (result.getResult() != InteractionResult.PASS) {
-            event.getEntity().setItemInHand(event.getHand(), result.getObject());
-            event.setCancellationResult(result.getResult());
+        if (result != InteractionResult.PASS) {
+            if (result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null) {
+                event.getEntity().setItemInHand(event.getHand(), success.heldItemTransformedTo());
+            }
+            event.setCancellationResult(result);
             event.setCanceled(true);
         }
     }

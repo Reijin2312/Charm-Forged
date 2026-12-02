@@ -26,6 +26,7 @@ import svenhjol.charm.feature.mob_textures.MobTextures;
 import svenhjol.charm.feature.mooblooms.MoobloomsClient;
 import svenhjol.charm.feature.note_blocks.NoteBlocksClient;
 import svenhjol.charm.feature.piglin_pointing.PiglinPointingClient;
+import svenhjol.charm.feature.pigs_find_mushrooms.PigsFindMushroomsClient;
 import svenhjol.charm.feature.player_pressure_plates.PlayerPressurePlatesClient;
 import svenhjol.charm.feature.raid_horns.RaidHornsClient;
 import svenhjol.charm.feature.redstone_sand.RedstoneSandClient;
@@ -69,6 +70,7 @@ public final class CharmClient {
             MoobloomsClient.class,
             NoteBlocksClient.class,
             PiglinPointingClient.class,
+            PigsFindMushroomsClient.class,
             PlayerPressurePlatesClient.class,
             RaidHornsClient.class,
             RedstoneSandClient.class,

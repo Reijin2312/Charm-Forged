@@ -2,9 +2,7 @@
   "template": {
     "type": "minecraft:crafting_shaped",
     "key": {
-      "#": {
-        "item": "minecraft:VANILLA_WOOD_planks"
-      }
+      "#": "minecraft:VANILLA_WOOD_planks"
     },
     "pattern": [
       "###",

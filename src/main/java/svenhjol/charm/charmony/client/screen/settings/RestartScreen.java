@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony.client.screen.settings;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -34,8 +34,8 @@ public class RestartScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float tickDelta) {
-        super.render(guiGraphics, mouseX, mouseY, tickDelta);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float tickDelta) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, tickDelta);
 
         if (minecraft == null) {
             return;
@@ -44,8 +44,8 @@ public class RestartScreen extends Screen {
         int midX = width / 2;
         var font = minecraft.font;
 
-        guiGraphics.drawCenteredString(font, title, midX, 30, 0xffffff);
-        guiGraphics.drawCenteredString(font, DESC, midX, 60, 0xa0a0a0);
+        guiGraphics.centeredText(font, title, midX, 30, 0xffffff);
+        guiGraphics.centeredText(font, DESC, midX, 60, 0xa0a0a0);
 
         restartLater.setPosition(midX + 5, 150);
         restartNow.setPosition(midX - 185, 150);

@@ -1,5 +1,6 @@
 package svenhjol.charm.feature.core.custom_wood.blocks;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -11,8 +12,8 @@ import java.util.function.Supplier;
 public class CustomLogBlock extends RotatedPillarBlock implements IgniteProvider {
     protected final CustomMaterial material;
 
-    public CustomLogBlock(CustomMaterial material) {
-        super(material.blockProperties()
+    public CustomLogBlock(CustomMaterial material, ResourceKey<Block> key) {
+        super(material.blockProperties().setId(key)
             .strength(2.0F));
 
         this.material = material;
@@ -29,8 +30,8 @@ public class CustomLogBlock extends RotatedPillarBlock implements IgniteProvider
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public <T extends Block> BlockItem(Supplier<T> block) {
-            super(block.get(), new Item.Properties());
+        public <T extends Block> BlockItem(Supplier<T> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

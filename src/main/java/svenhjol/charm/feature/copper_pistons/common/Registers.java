@@ -31,9 +31,9 @@ public final class Registers extends RegisterHolder<CopperPistons> {
         stickyCopperPistonBlock = registry.block("sticky_copper_piston", StickyCopperPistonBaseBlock::new);
 
         copperPistonBlockItem = registry.item("copper_piston",
-            () -> new CopperPistonBaseBlock.BlockItem(copperPistonBlock));
+            properties -> new CopperPistonBaseBlock.BlockItem(copperPistonBlock, properties));
         stickyCopperPistonBlockItem = registry.item("sticky_copper_piston",
-            () -> new StickyCopperPistonBaseBlock.BlockItem(stickyCopperPistonBlock));
+            properties -> new StickyCopperPistonBaseBlock.BlockItem(stickyCopperPistonBlock, properties));
 
         registry.blockEntityBlocks(() -> BlockEntityType.PISTON, List.of(movingCopperPistonBlock));
     }

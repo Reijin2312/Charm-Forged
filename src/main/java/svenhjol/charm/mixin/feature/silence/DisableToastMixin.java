@@ -1,7 +1,7 @@
 package svenhjol.charm.mixin.feature.silence;
 
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,10 +14,10 @@ public class DisableToastMixin {
         method = "handleLogin",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/toasts/ToastComponent;addToast(Lnet/minecraft/client/gui/components/toasts/Toast;)V"
+            target = "Lnet/minecraft/client/gui/components/toasts/ToastManager;addToast(Lnet/minecraft/client/gui/components/toasts/Toast;)V"
         )
     )
-    private void hookStopNaggingMe(ToastComponent instance, Toast toast) {
+    private void hookStopNaggingMe(ToastManager instance, Toast toast) {
         if (Silence.disableChatMessageVerification()) return;
         instance.addToast(toast); // Vanilla behavior
     }

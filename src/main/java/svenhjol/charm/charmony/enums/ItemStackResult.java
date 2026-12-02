@@ -1,15 +1,15 @@
 package svenhjol.charm.charmony.enums;
 
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 
 public record ItemStackResult(EventResult result, ItemStack stack, boolean isClient) {
-    public InteractionResultHolder<ItemStack> asInteractionResultHolder() {
+    public InteractionResult asItemUseResult() {
         return switch (result) {
-            case CONSUME -> InteractionResultHolder.consume(stack);
-            case CANCEL -> InteractionResultHolder.fail(stack);
-            case SUCCESS -> InteractionResultHolder.sidedSuccess(stack, isClient());
-            case NONE, PASS -> InteractionResultHolder.pass(stack);
+            case CONSUME -> InteractionResult.CONSUME.heldItemTransformedTo(stack);
+            case CANCEL -> InteractionResult.FAIL;
+            case SUCCESS -> (isClient() ? InteractionResult.SUCCESS : InteractionResult.CONSUME).heldItemTransformedTo(stack);
+            case NONE, PASS -> InteractionResult.PASS;
         };
     }
 

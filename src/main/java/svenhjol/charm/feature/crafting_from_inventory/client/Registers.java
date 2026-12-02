@@ -17,7 +17,7 @@ public final class Registers extends RegisterHolder<CraftingFromInventoryClient>
         super(feature);
 
         openPortableCraftingKey = feature().registry().key("open_portable_crafting",
-            () -> new KeyMapping("key.charm.open_portable_crafting", GLFW.GLFW_KEY_V, "key.categories.inventory"));
+            () -> new KeyMapping("key.charm.open_portable_crafting", GLFW.GLFW_KEY_V, KeyMapping.Category.INVENTORY));
     }
 
     @Override

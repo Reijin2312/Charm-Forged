@@ -4,9 +4,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "charm:azalea_planks"
-    }
+    "#": "charm:azalea_planks"
   },
   "result": {
     "id": "charm:azalea_slab",

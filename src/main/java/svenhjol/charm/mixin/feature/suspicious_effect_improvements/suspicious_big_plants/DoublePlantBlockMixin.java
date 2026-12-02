@@ -20,7 +20,7 @@ public class DoublePlantBlockMixin implements SuspiciousEffectHolder {
             var duration = Resolve.feature(SuspiciousBigPlants.class).pitcherPlantEffectDuration();
             if (duration > 0) {
                 var entries = List.of(
-                    new SuspiciousStewEffects.Entry(MobEffects.DAMAGE_BOOST, duration * 20),
+                    new SuspiciousStewEffects.Entry(MobEffects.STRENGTH, duration * 20),
                     new SuspiciousStewEffects.Entry(MobEffects.REGENERATION, duration * 20)
                 );
                 return new SuspiciousStewEffects(entries);

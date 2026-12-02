@@ -1,6 +1,8 @@
 package svenhjol.charm.feature.animal_armor_enchanting.common;
 
-import net.minecraft.world.item.AnimalArmorItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import svenhjol.charm.charmony.feature.FeatureHolder;
@@ -17,9 +19,13 @@ public final class Handlers extends FeatureHolder<AnimalArmorEnchanting> {
      * The itemstack should always be checked to see if it's horse armor.
      */
     public boolean isValidHorseEnchantment(ItemStack stack, Enchantment enchantment) {
-        return stack.getItem() instanceof AnimalArmorItem armor
-            && armor.getBodyType() == AnimalArmorItem.BodyType.EQUESTRIAN
+        return isArmorFor(stack, EntityType.HORSE)
             && feature().registers.horseArmorEnchantments.contains(enchantment);
+    }
+
+    private boolean isArmorFor(ItemStack stack, EntityType<?> type) {
+        var armor = stack.get(DataComponents.EQUIPPABLE);
+        return armor != null && armor.slot() == EquipmentSlot.BODY && armor.canBeEquippedBy(type.builtInRegistryHolder());
     }
 
     /**
@@ -28,8 +34,7 @@ public final class Handlers extends FeatureHolder<AnimalArmorEnchanting> {
      * The itemstack should always be checked to see if it's wolf armor.
      */
     public boolean isValidWolfEnchantment(ItemStack stack, Enchantment enchantment) {
-        return stack.getItem() instanceof AnimalArmorItem armor
-            && armor.getBodyType() == AnimalArmorItem.BodyType.CANINE
+        return isArmorFor(stack, EntityType.WOLF)
             && feature().registers.wolfArmorEnchantments.contains(enchantment);
     }
 }

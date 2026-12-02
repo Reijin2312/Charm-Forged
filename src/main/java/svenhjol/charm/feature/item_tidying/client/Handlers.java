@@ -1,7 +1,7 @@
 package svenhjol.charm.feature.item_tidying.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -68,7 +68,7 @@ public final class Handlers extends FeatureHolder<ItemTidyingClient> {
         sortingButtons.forEach(((svenhjol.charm.charmony.client.mixin.access.ScreenInvoker) containerScreen)::charm$addWidget);
     }
 
-    public void screenRender(AbstractContainerScreen<?> screen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void screenRender(AbstractContainerScreen<?> screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (feature().providers.blacklistedScreens.contains(screen.getClass())) return;
 
         // Re-render when recipe is opened/closed.

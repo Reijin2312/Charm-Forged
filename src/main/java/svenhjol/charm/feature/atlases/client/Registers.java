@@ -22,7 +22,7 @@ public final class Registers extends RegisterHolder<AtlasesClient> {
             () -> AtlasScreen::new);
 
         openAtlasKey = feature().registry().key("open_atlas",
-            () -> new KeyMapping("key.charm.open_atlas", GLFW.GLFW_KEY_R, "key.categories.inventory"));
+            () -> new KeyMapping("key.charm.open_atlas", GLFW.GLFW_KEY_R, KeyMapping.Category.INVENTORY));
 
         // Client packet receivers
         feature().registry().packetReceiver(Networking.S2CSwappedAtlasSlot.TYPE,

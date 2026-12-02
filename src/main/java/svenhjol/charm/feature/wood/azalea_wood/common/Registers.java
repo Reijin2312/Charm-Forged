@@ -43,9 +43,9 @@ public final class Registers extends RegisterHolder<AzaleaWood> {
         var log = holder.log().orElseThrow();
 
         // Make naturally occurring azalea trees use Charm's azalea log.
-        var configuredFeatures = server.registryAccess().registry(Registries.CONFIGURED_FEATURE).orElseThrow();
+        var configuredFeatures = server.registryAccess().lookup(Registries.CONFIGURED_FEATURE).orElseThrow();
         ConfiguredFeature<?, ?> feature
-            = configuredFeatures.getOrThrow(TreeFeatures.AZALEA_TREE);
+            = configuredFeatures.getOrThrow(TreeFeatures.AZALEA_TREE).value();
 
         ((ConfiguredFeature<TreeConfiguration, ?>)feature).config().trunkProvider
             = new SimpleStateProvider(log.block.get().defaultBlockState());

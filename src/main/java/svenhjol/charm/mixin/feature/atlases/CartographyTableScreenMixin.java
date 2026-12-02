@@ -14,10 +14,10 @@ import svenhjol.charm.charmony.Resolve;
 @Mixin(CartographyTableScreen.class)
 public class CartographyTableScreenMixin {
     @ModifyArg(
-        method = "renderBg",
+        method = "extractBackground",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/CartographyTableScreen;renderResultingMap(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/level/saveddata/maps/MapId;Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;ZZZZ)V"
+            target = "Lnet/minecraft/client/gui/screens/inventory/CartographyTableScreen;extractResultingMap(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/level/saveddata/maps/MapId;Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;ZZZZ)V"
         ),
         index = 4 // the boolean flag to render the "scale" background
     )

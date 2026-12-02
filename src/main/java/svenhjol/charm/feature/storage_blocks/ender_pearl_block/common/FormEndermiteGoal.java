@@ -4,10 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.monster.Silverfish;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.state.BlockState;
 import svenhjol.charm.feature.storage_blocks.ender_pearl_block.EnderPearlBlock;
 import svenhjol.charm.charmony.feature.FeatureResolver;
@@ -28,7 +28,7 @@ public class FormEndermiteGoal extends RandomStrollGoal implements FeatureResolv
 
     @Override
     public boolean canUse() {
-        if (!silverfish.getCommandSenderWorld().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        if (!(silverfish.level() instanceof ServerLevel server) || !server.getGameRules().get(GameRules.MOB_GRIEFING)) {
             return false;
         } else if (silverfish.getTarget() != null) {
             return false;
@@ -40,7 +40,7 @@ public class FormEndermiteGoal extends RandomStrollGoal implements FeatureResolv
             if (random.nextFloat() < 0.8d) {
                 facing = Direction.getRandom(random);
                 BlockPos pos = getPosition(silverfish).relative(facing);
-                BlockState state = silverfish.getCommandSenderWorld().getBlockState(pos);
+                BlockState state = silverfish.level().getBlockState(pos);
 
                 if (state.is(feature().registers.block.get())) {
                     merge = true;
@@ -60,7 +60,7 @@ public class FormEndermiteGoal extends RandomStrollGoal implements FeatureResolv
 
     @Override
     public void start() {
-        var level = silverfish.getCommandSenderWorld();
+        var level = silverfish.level();
         if (level.isClientSide()) return;
 
         var serverLevel = (ServerLevel)level;
@@ -72,7 +72,7 @@ public class FormEndermiteGoal extends RandomStrollGoal implements FeatureResolv
         var state = level.getBlockState(relative);
 
         if (state.is(feature().registers.block.get())) {
-            MobHelper.spawn(EntityType.ENDERMITE, serverLevel, silverfish.blockPosition(), MobSpawnType.CONVERSION, m -> {
+            MobHelper.spawn(EntityType.ENDERMITE, serverLevel, silverfish.blockPosition(), EntitySpawnReason.CONVERSION, m -> {
                 level.removeBlock(relative, false);
                 silverfish.spawnAnim();
                 silverfish.discard();

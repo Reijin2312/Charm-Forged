@@ -1,9 +1,8 @@
 package svenhjol.charm.feature.waypoints.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -131,7 +130,7 @@ public final class Handlers extends FeatureHolder<WaypointsClient> {
         lastSeenPos = null;
     }
 
-    public void hudRender(GuiGraphics guiGraphics, DeltaTracker tickDelta) {
+    public void hudRender(GuiGraphicsExtractor guiGraphics, DeltaTracker tickDelta) {
         if (broadcastMessage == null || broadcastTime == 0) return;
 
         var minecraft = Minecraft.getInstance();
@@ -156,17 +155,16 @@ public final class Handlers extends FeatureHolder<WaypointsClient> {
         }
 
         if (opacity > 8) {
-            pose.pushPose();
+            pose.pushMatrix();
             var midX = window.getGuiScaledWidth() / 2.0f;
-            pose.translate(midX, 20, 0.0d);
+            pose.translate((float) midX, (float) 20);
 
             len = font.width(broadcastMessage);
             if (len < 200) {
-                pose.scale(1.4f, 1.4f, 1.4f);
+                pose.scale(1.4f);
             }
 
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
+
             foregroundAlpha = opacity << 24 & 0xff000000;
             backgroundAlpha = (opacity / 2) << 24 & 0xff000000;
 
@@ -177,10 +175,9 @@ public final class Handlers extends FeatureHolder<WaypointsClient> {
 
             int n = 3;
             guiGraphics.fill(x - n, y - n, x + len + n - 1, y + 8 + n, background);
-            guiGraphics.drawString(font, broadcastMessage, x, y, foreground, false);
+            guiGraphics.text(font, broadcastMessage, x, y, foreground, false);
 
-            RenderSystem.disableBlend();
-            pose.popPose();
+            pose.popMatrix();
         }
 
         // If still in range of waypoint and configured to keep the message showing, don't fade the message.

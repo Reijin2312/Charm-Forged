@@ -1,6 +1,6 @@
 package svenhjol.charm.feature.mooblooms.client;
 
-import net.minecraft.client.model.CowModel;
+import net.minecraft.client.model.animal.cow.CowModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
@@ -20,7 +20,7 @@ public final class Registers extends RegisterHolder<MoobloomsClient> {
             () -> new ModelLayerLocation(feature().id("moobloom"), "main"), CowModel::createBodyLayer);
 
         registry.entityRenderer(feature().linked().registers.entity,
-            () -> ctx -> new EntityRenderer<>(ctx, new CowModel<>(ctx.bakeLayer(layer.get()))));
+            () -> ctx -> new EntityRenderer(ctx, new CowModel(ctx.bakeLayer(layer.get()))));
     }
 
     @Override

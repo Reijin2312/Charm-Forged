@@ -33,7 +33,7 @@ public final class Providers extends ProviderHolder<TotemsWorkFromInventory> imp
                 return Optional.of(offHand);
             }
 
-            for (var item : player.getInventory().items) {
+            for (var item : player.getInventory().getNonEquipmentItems()) {
                 if (item.is(Items.TOTEM_OF_UNDYING)) {
                     return Optional.of(item);
                 }

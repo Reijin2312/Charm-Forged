@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.ItemCombinerMenu;
+import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,8 +18,8 @@ import javax.annotation.Nullable;
 @SuppressWarnings("UnreachableCode")
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin extends ItemCombinerMenu {
-    public AnvilMenuMixin(@Nullable MenuType<?> type, int syncId, Inventory playerInventory, ContainerLevelAccess context) {
-        super(type, syncId, playerInventory, context);
+    public AnvilMenuMixin(@Nullable MenuType<?> type, int syncId, Inventory playerInventory, ContainerLevelAccess context, ItemCombinerMenuSlotDefinition slots) {
+        super(type, syncId, playerInventory, context, slots);
     }
 
     /**
@@ -32,15 +33,14 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
      * there is no world reference.
      */
     @ModifyExpressionValue(
-            method = "createResult",
+            method = "createResultInternal",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/Item;isValidRepairItem(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"
+                    target = "Lnet/minecraft/world/item/ItemStack;isValidRepairItem(Lnet/minecraft/world/item/ItemStack;)Z"
             )
     )
     private boolean hookUpdateResultCanRepair(boolean original,
                                               @Local(ordinal = 0) ItemStack leftStack,
-                                              @Local(ordinal = 1) ItemStack leftItem,
                                               @Local(ordinal = 2) ItemStack rightStack
     ) {
         boolean result = AnvilRepairEvent.INSTANCE.invoke((AnvilMenu) (Object) this, this.player, leftStack, rightStack);

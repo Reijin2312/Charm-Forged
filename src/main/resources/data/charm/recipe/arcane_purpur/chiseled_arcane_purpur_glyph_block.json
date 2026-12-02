@@ -1,9 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "charm:chiseled_arcane_purpur_block"
-    }
+    "#": "charm:chiseled_arcane_purpur_block"
   },
   "pattern": [
     "##",

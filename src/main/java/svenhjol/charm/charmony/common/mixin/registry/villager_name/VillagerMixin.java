@@ -4,8 +4,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerData;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,7 +34,7 @@ public abstract class VillagerMixin extends Entity {
         cancellable = true
     )
     private void hookGetTypeName(CallbackInfoReturnable<Component> cir) {
-        var key = BuiltInRegistries.VILLAGER_PROFESSION.getKey(this.getVillagerData().getProfession());
+        var key = BuiltInRegistries.VILLAGER_PROFESSION.getKey(this.getVillagerData().profession().value());
 
         // If the namespace matches a Charm loader then change the text key.
         if (Resolve.hasLoader(Side.COMMON, key.getNamespace())) {

@@ -15,8 +15,8 @@ public class LadderHolder {
         var material = holder.getMaterial();
         var id = holder.getMaterialName() + "_ladder";
 
-        block = registry.block(id, () -> new CustomLadderBlock(material));
-        item = registry.item(id, () -> new CustomLadderBlock.BlockItem(block));
+        block = registry.block(id, key -> new CustomLadderBlock(material, key));
+        item = registry.item(id, properties -> new CustomLadderBlock.BlockItem(block, properties));
 
         // Ladders can be used as furnace fuel.
         registry.fuel(item);

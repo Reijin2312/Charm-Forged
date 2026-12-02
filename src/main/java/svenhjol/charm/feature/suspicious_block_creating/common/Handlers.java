@@ -47,10 +47,10 @@ public final class Handlers extends FeatureHolder<SuspiciousBlockCreating> {
         var result = makeSuspiciousBlock(level, d2, stack);
 
         if (result) {
-            itemEntity.kill();
+            itemEntity.kill((ServerLevel) itemEntity.level());
 
             // Do advancement for nearby players
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 feature().advancements.createdSuspiciousBlock((ServerLevel) level, pos);
             }
         }
@@ -73,7 +73,7 @@ public final class Handlers extends FeatureHolder<SuspiciousBlockCreating> {
             brushable.lootTable = null;
             brushable.item = stack.copy();
 
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 var random = level.getRandom();
                 for (int i = 0; i < 18; i++) {
                     level.addParticle(ParticleTypes.ASH,

@@ -1,19 +1,19 @@
 package svenhjol.charm.feature.core.custom_wood.blocks;
 
-import net.minecraft.world.item.Item;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.SoundType;
 import svenhjol.charm.charmony.iface.CustomMaterial;
 import svenhjol.charm.charmony.iface.IgniteProvider;
 
 import java.util.function.Supplier;
 
-public class CustomLeavesBlock extends LeavesBlock implements IgniteProvider {
+public class CustomLeavesBlock extends TintedParticleLeavesBlock implements IgniteProvider {
     protected final CustomMaterial material;
 
-    public CustomLeavesBlock(CustomMaterial material) {
-        super(Properties.of()
+    public CustomLeavesBlock(CustomMaterial material, ResourceKey<Block> key) {
+        super(0.01F, Properties.of().setId(key)
             .strength(0.2F)
             .randomTicks()
             .sound(SoundType.GRASS)
@@ -36,8 +36,8 @@ public class CustomLeavesBlock extends LeavesBlock implements IgniteProvider {
     }
 
     public static class BlockItem extends net.minecraft.world.item.BlockItem {
-        public <T extends Block> BlockItem(Supplier<T> block) {
-            super(block.get(), new Item.Properties());
+        public <T extends Block> BlockItem(Supplier<T> block, net.minecraft.world.item.Item.Properties properties) {
+            super(block.get(), properties.useBlockDescriptionPrefix());
         }
     }
 }

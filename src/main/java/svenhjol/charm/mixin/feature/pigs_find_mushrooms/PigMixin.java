@@ -2,7 +2,7 @@ package svenhjol.charm.mixin.feature.pigs_find_mushrooms;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import svenhjol.charm.charmony.Resolve;

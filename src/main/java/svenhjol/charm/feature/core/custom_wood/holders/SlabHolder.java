@@ -13,8 +13,8 @@ public class SlabHolder {
     public SlabHolder(CustomWoodHolder holder) {
         var id = holder.getMaterialName() + "_slab";
 
-        block = holder.ownerRegistry().block(id, () -> new CharmSlabBlock(holder.getMaterial()));
-        item = holder.ownerRegistry().item(id, () -> new CharmSlabBlock.BlockItem(block));
+        block = holder.ownerRegistry().block(id, key -> new CharmSlabBlock(holder.getMaterial(), key));
+        item = holder.ownerRegistry().item(id, properties -> new CharmSlabBlock.BlockItem(block, properties));
 
         holder.ownerRegistry().ignite(block); // Slabs can set on fire.
         holder.addItemToCreativeTab(item, CustomType.SLAB);

@@ -5,9 +5,7 @@
     "##"
   ],
   "key": {
-    "#": {
-      "item": "charm:stripped_ebony_log"
-    }
+    "#": "charm:stripped_ebony_log"
   },
   "result": {
     "id": "charm:stripped_ebony_wood",

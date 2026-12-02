@@ -1,7 +1,7 @@
 package svenhjol.charm.feature.mooblooms.common;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
@@ -19,7 +19,7 @@ public class PlantFlowerGoal extends Goal {
     public boolean canUse() {
         var pos = mob.blockPosition();
 
-        if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return false;
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || !server.getGameRules().get(GameRules.MOB_GRIEFING)) return false;
         if (planting) return false;
         if (mob.isBaby()) return false;
         if (mob.getRandom().nextInt(1000) != 0) return false;

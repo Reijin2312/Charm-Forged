@@ -1,9 +1,7 @@
 {
   "template": {
     "type": "charm:woodcutting",
-    "ingredient": {
-      "item": "minecraft:OVERWORLD_WOOD_wood"
-    },
+    "ingredient": "minecraft:OVERWORLD_WOOD_wood",
     "result": {
       "id": "minecraft:stripped_OVERWORLD_WOOD_wood",
       "count": 1

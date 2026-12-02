@@ -19,7 +19,7 @@ public final class Registers extends RegisterHolder<CoralSquidsClient> {
             () -> new ModelLayerLocation(registry.id("coral_squid"), "main"), Model::getTexturedModelData);
 
         registry.entityRenderer(feature().linked().registers.entity, () ->
-            ctx -> new EntityRenderer<>(ctx, new Model<>(ctx.bakeLayer(layer.get()))));
+            ctx -> new EntityRenderer(ctx, new Model(ctx.bakeLayer(layer.get()))));
     }
 
     @Override

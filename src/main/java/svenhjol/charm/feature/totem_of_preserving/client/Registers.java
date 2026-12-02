@@ -1,6 +1,5 @@
 package svenhjol.charm.feature.totem_of_preserving.client;
 
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
 import svenhjol.charm.charmony.feature.RegisterHolder;
@@ -15,9 +14,6 @@ public final class Registers extends RegisterHolder<TotemOfPreservingClient> {
             feature().linked().registers.blockEntity,
             () -> BlockEntityRenderer::new);
 
-        registry.blockRenderType(
-            feature().linked().registers.block,
-            RenderType::cutout);
     }
 
     @Override

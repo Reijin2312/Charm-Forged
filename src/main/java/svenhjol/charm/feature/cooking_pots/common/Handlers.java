@@ -36,8 +36,6 @@ public final class Handlers extends FeatureHolder<CookingPots> {
         return new FoodProperties.Builder()
             .nutrition(feature().stewHungerRestored())
             .saturationModifier(feature().stewSaturationRestored())
-            .usingConvertsTo(Items.BOWL)
-            .fast()
             .build();
     }
 
@@ -61,19 +59,11 @@ public final class Handlers extends FeatureHolder<CookingPots> {
     }
 
     public ItemStack getFoodContainer(ItemStack input) {
-        var copy = input.copy();
-        
-        if (!isFood(copy)) {
+        if (!isFood(input)) {
             return ItemStack.EMPTY;
         }
-
-        var food = copy.get(DataComponents.FOOD);
-        if (food == null) {
-            return ItemStack.EMPTY;
-        }
-
-        var opt = food.usingConvertsTo();
-        return opt.map(ItemStack::copy).orElse(ItemStack.EMPTY);
+        var remainder = input.get(DataComponents.USE_REMAINDER);
+        return remainder == null ? ItemStack.EMPTY : remainder.convertInto().create();
     }
 
     public boolean isFull(BlockState state) {

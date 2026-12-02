@@ -1,9 +1,7 @@
 {
   "template": {
     "type": "charm:firing",
-    "ingredient": {
-      "item": "minecraft:NOT_SMOOTH"
-    },
+    "ingredient": "minecraft:NOT_SMOOTH",
     "result": {
       "id": "minecraft:SMOOTH"
     },

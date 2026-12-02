@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:random_patch",
+  "type": "charm:ebony_tree_patch",
   "config": {
     "feature": "charm:ebony_tree",
     "tries": 5,

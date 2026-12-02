@@ -1,8 +1,10 @@
 package svenhjol.charm.feature.totem_of_preserving.common;
 
+import net.minecraft.resources.ResourceKey;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -20,10 +22,10 @@ public class Block extends BaseEntityBlock implements FeatureResolver<TotemOfPre
     private static final MapCodec<Block> CODEC = simpleCodec(Block::new);
     private static final VoxelShape SHAPE = net.minecraft.world.level.block.Block.box(2, 2, 2, 14, 14, 14);
 
-    public Block() {
-        this(Properties.ofFullCopy(Blocks.GLASS)
+    public Block(ResourceKey<net.minecraft.world.level.block.Block> key) {
+        this(Properties.ofFullCopy(Blocks.GLASS).setId(key)
             .strength(-1.0f, 3600000.0f)
-            .noCollission()
+            .noCollision()
             .noOcclusion()
             .noLootTable());
     }
@@ -64,21 +66,12 @@ public class Block extends BaseEntityBlock implements FeatureResolver<TotemOfPre
     }
 
     /**
-     * Executed when the game wants to delete a totem block.
-     */
-    @Override
-    public void onRemove(BlockState blockState, Level level, BlockPos pos, BlockState state, boolean bl) {
-        feature().handlers.serverWantsToRemoveBlock(level, pos);
-        super.onRemove(blockState, level, pos, state, bl);
-    }
-
-    /**
      * Executed when an entity is within the block bounds.
      */
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean inside) {
         feature().handlers.playerEnteredBlock(level, pos, entity);
-        super.entityInside(state, level, pos, entity);
+        super.entityInside(state, level, pos, entity, effects, inside);
     }
 
     @Override

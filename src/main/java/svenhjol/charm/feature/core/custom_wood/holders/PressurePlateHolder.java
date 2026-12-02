@@ -13,8 +13,8 @@ public class PressurePlateHolder {
     public PressurePlateHolder(CustomWoodHolder holder) {
         var id = holder.getMaterialName() + "_pressure_plate";
 
-        block = holder.ownerRegistry().block(id, () -> new CustomWoodenPressurePlateBlock(holder.getMaterial()));
-        item = holder.ownerRegistry().item(id, () -> new CustomWoodenPressurePlateBlock.BlockItem(block));
+        block = holder.ownerRegistry().block(id, key -> new CustomWoodenPressurePlateBlock(holder.getMaterial(), key));
+        item = holder.ownerRegistry().item(id, properties -> new CustomWoodenPressurePlateBlock.BlockItem(block, properties));
 
         holder.addItemToCreativeTab(item, CustomType.PRESSURE_PLATE);
     }

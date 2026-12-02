@@ -3,8 +3,9 @@ package svenhjol.charm.charmony.common.helper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
@@ -16,15 +17,15 @@ public final class MobHelper {
      * @param type Mob type.
      * @param level World.
      * @param pos The position to spawn at.
-     * @param reason See MobSpawnType enum. Probably use NATURAL.
+     * @param reason See EntitySpawnReason enum. Probably use NATURAL.
      * @param beforeAddToLevel An optional consumer to run before adding the mob to the world.
      * @return New mob instance.
      * @param <T> Mob type.
      */
     @SuppressWarnings("UnusedReturnValue")
     @Nullable
-    public static <T extends Mob> T spawn(EntityType<T> type, ServerLevel level, BlockPos pos, MobSpawnType reason, Consumer<T> beforeAddToLevel) {
-        T mob = type.create(level);
+    public static <T extends Mob> T spawn(EntityType<T> type, ServerLevel level, BlockPos pos, EntitySpawnReason reason, Consumer<T> beforeAddToLevel) {
+        T mob = type.create(level, EntitySpawnReason.TRIGGERED);
         if (mob != null) {
             beforeAddToLevel.accept(mob);
             level.addFreshEntity(mob);

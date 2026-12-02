@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "B": {
-      "tag": "charm:bookshelves"
-    },
-    "S": {
-      "tag": "minecraft:wooden_slabs"
-    }
+    "B": "#charm:bookshelves",
+    "S": "#minecraft:wooden_slabs"
   },
   "pattern": [
     "SSS",

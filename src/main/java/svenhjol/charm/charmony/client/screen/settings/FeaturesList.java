@@ -2,7 +2,8 @@ package svenhjol.charm.charmony.client.screen.settings;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
@@ -53,8 +54,8 @@ public class FeaturesList extends AbstractSelectionList<FeaturesList.Entry> {
     }
 
     @Override
-    protected int getMaxPosition() {
-        return super.getMaxPosition() + SettingsScreen.CONTENT_BOTTOM_MARGIN;
+    protected int contentHeight() {
+        return super.contentHeight() + SettingsScreen.CONTENT_BOTTOM_MARGIN;
     }
 
     protected List<Feature> features() {
@@ -165,28 +166,28 @@ public class FeaturesList extends AbstractSelectionList<FeaturesList.Entry> {
          * We must implement our own behavior here or the scrolling causes erroneous button clicks.
          */
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            double mouseX = event.x();
+            double mouseY = event.y();
             if (enableButton.isMouseOver(mouseX, mouseY)) {
-                enableButton.mouseClicked(mouseX, mouseY, button);
-                return false;
+                return enableButton.mouseClicked(event, doubleClick);
             }
             if (disableButton.isMouseOver(mouseX, mouseY)) {
-                disableButton.mouseClicked(mouseX, mouseY, button);
-                return false;
+                return disableButton.mouseClicked(event, doubleClick);
             }
             if (configureButton.isMouseOver(mouseX, mouseY)) {
-                configureButton.mouseClicked(mouseX, mouseY, button);
-                return false;
+                return configureButton.mouseClicked(event, doubleClick);
             }
 
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(event, doubleClick);
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int y, int offsetX, int l, int m, int mouseX, int mouseY, boolean bl, float tickDelta) {
-            y += SettingsScreen.CONTENT_TOP_MARGIN;
+        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+            var offsetX = getContentX();
+            var y = getContentY() + SettingsScreen.CONTENT_TOP_MARGIN;
 
-            int enableX = FeaturesList.this.getScrollbarPosition() - enableButton.getWidth() - 10;
+            int enableX = FeaturesList.this.scrollBarX() - enableButton.getWidth() - 10;
             int moreX = enableX - 4 - configureButton.getWidth();
             int buttonY = y - 2;
 
@@ -214,21 +215,21 @@ public class FeaturesList extends AbstractSelectionList<FeaturesList.Entry> {
                 .withStyle(ChatFormatting.BOLD)
                 .withStyle(feature.isEnabled() ? ChatFormatting.GOLD : ChatFormatting.GRAY));
 
-            guiGraphics.drawString(font, name, offsetX + 5, y + 2, color);
+            guiGraphics.text(font, name, offsetX + 5, y + 2, color);
 
             if (mouseX >= textLeft && mouseX <= textLeft + nameWidth
                 && mouseY >= textTop && mouseY <= textTop + 6) {
-                guiGraphics.renderTooltip(font, descriptionLines, Optional.empty(), mouseX, mouseY);
+                guiGraphics.setTooltipForNextFrame(font, descriptionLines, Optional.empty(), mouseX, mouseY);
             }
 
             disableButton.setPosition(enableX, buttonY);
-            disableButton.render(guiGraphics, mouseX, mouseY, tickDelta);
+            disableButton.extractRenderState(guiGraphics, mouseX, mouseY, tickDelta);
 
             enableButton.setPosition(enableX, buttonY);
-            enableButton.render(guiGraphics, mouseX, mouseY, tickDelta);
+            enableButton.extractRenderState(guiGraphics, mouseX, mouseY, tickDelta);
 
             configureButton.setPosition(moreX, buttonY);
-            configureButton.render(guiGraphics, mouseX, mouseY, tickDelta);
+            configureButton.extractRenderState(guiGraphics, mouseX, mouseY, tickDelta);
 
             if (disableButton.active) {
                 disableButton.setTooltip(disableButtonTooltip);

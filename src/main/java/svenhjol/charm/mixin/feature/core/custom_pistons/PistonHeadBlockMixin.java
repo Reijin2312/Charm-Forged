@@ -17,11 +17,11 @@ public class PistonHeadBlockMixin {
             method = {"isFittingBase", "canSurvive"},
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"
+                    target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"
             )
     )
-    private boolean redirectBlockStateChecks(BlockState instance, Block block, Operation<Boolean> original) {
-        if (Resolve.feature(CustomPistons.class).handlers.alsoCheckTags(instance, block)) {
+    private boolean redirectBlockStateChecks(BlockState instance, Object block, Operation<Boolean> original) {
+        if (block instanceof Block target && Resolve.feature(CustomPistons.class).handlers.alsoCheckTags(instance, target)) {
             return true;
         }
         return original.call(instance, block);

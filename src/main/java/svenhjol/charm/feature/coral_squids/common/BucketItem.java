@@ -11,11 +11,11 @@ import svenhjol.charm.charmony.Resolve;
 public class BucketItem extends MobBucketItem {
     private static final CoralSquids CORAL_SQUIDS = Resolve.feature(CoralSquids.class);
 
-    public BucketItem() {
+    public BucketItem(Properties properties) {
         super(CORAL_SQUIDS.registers.entity.get(),
             Fluids.WATER,
             SoundEvents.BUCKET_EMPTY_AXOLOTL,
-            new Properties()
+            properties
                 .stacksTo(1)
                 .component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY));
     }

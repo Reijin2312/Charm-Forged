@@ -41,7 +41,7 @@ public abstract class AnvilMenuMixin {
      * The world will never know
      */
     @ModifyExpressionValue(
-            method = "createResult",
+            method = "createResultInternal",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/item/ItemStack;getCount()I",
@@ -56,7 +56,7 @@ public abstract class AnvilMenuMixin {
      * Change the output to always be 1 book at a time
      */
     @WrapOperation(
-            method = "createResult",
+            method = "createResultInternal",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/inventory/ResultContainer;setItem(ILnet/minecraft/world/item/ItemStack;)V"
@@ -80,7 +80,7 @@ public abstract class AnvilMenuMixin {
      * placed into the right stack.
      */
     @WrapOperation(
-            method = "createResult",
+            method = "createResultInternal",
             at = @At(
                     value = "FIELD",
                     target = "Lnet/minecraft/world/inventory/AnvilMenu;repairItemCountCost:I"

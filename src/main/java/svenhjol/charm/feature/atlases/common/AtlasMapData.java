@@ -44,6 +44,28 @@ public record AtlasMapData(ItemStack map, MapId mapId, int x, int z, ResourceKey
         AtlasMapData::new
     );
 
+    public AtlasMapData {
+        map = map.copy();
+    }
+
+    @Override
+    public ItemStack map() {
+        return map.copy();
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof AtlasMapData data)) return false;
+        return x == data.x && z == data.z && mapId.equals(data.mapId)
+            && dimension.equals(data.dimension) && ItemStack.matches(map, data.map);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(mapId, x, z, dimension, ItemStack.hashItemAndComponents(map), map.getCount());
+    }
+
     public static AtlasMapData fromMapInfo(AtlasInventory.MapInfo mapInfo) {
         return new AtlasMapData(
             mapInfo.map,

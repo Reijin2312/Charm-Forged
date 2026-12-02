@@ -28,7 +28,7 @@ public final class Providers extends ProviderHolder<CraftingFromInventory> imple
             }
         }
 
-        for (ItemStack item : player.getInventory().items) {
+        for (ItemStack item : player.getInventory().getNonEquipmentItems()) {
             if (item.is(Tags.CRAFTING_TABLES)) {
                 return Optional.of(item);
             }

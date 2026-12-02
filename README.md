@@ -1,4 +1,11 @@
-# Charm (Forked) for Minecraft 1.21.1
+# Charm for Minecraft 26.1.x on NeoForge
+
+The default Gradle build produces one JAR for Minecraft 26.1, 26.1.1, and 26.1.2.
+
+Run the client integration tests with REI on Minecraft 26.1.2 using
+`runClient -Pneoforge_version=26.1.2.109 -PcharmPortClientSmoke -PcharmPortReiCheck`.
+
+## Charm (Forked) for Minecraft 1.21.1
 
 Charm (Forked) is a fork of Charm by Svenhjol, with minor bugfixes and compatibility tweaks, made for use in a few modpacks. 
 

@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "charm:variant_wood/chiseled_ebony_bookshelf"
+        "recipe": "charm:ebony_wood/chiseled_ebony_bookshelf"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
@@ -41,7 +41,7 @@
   ],
   "rewards": {
     "recipes": [
-      "charm:variant_wood/chiseled_ebony_bookshelf"
+      "charm:ebony_wood/chiseled_ebony_bookshelf"
     ]
   }
 }

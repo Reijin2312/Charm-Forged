@@ -1,9 +1,7 @@
 {
   "template": {
     "type": "charm:firing",
-    "ingredient": {
-      "item": "minecraft:NOT_CRACKED"
-    },
+    "ingredient": "minecraft:NOT_CRACKED",
     "result": {
       "id": "minecraft:CRACKED"
     },

@@ -2,8 +2,9 @@ package svenhjol.charm.charmony.common.villages;
 
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import svenhjol.charm.charmony.common.villages.TradeListings;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
@@ -21,7 +22,7 @@ import java.util.Optional;
 public final class GenericTrades {
     private static final Log LOGGER = new Log(Charmony.ID, "GenericTrades");
 
-    public static class EmeraldsForTag<T extends ItemLike> implements VillagerTrades.ItemListing {
+    public static class EmeraldsForTag<T extends ItemLike> implements TradeListings.ItemListing {
         private final int villagerXp;
         private final int baseCost;
         private final int extraCost;
@@ -46,10 +47,9 @@ public final class GenericTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
-            var level = merchant.level();
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             var blocks = TagHelper.getValues(level.registryAccess()
-                .registryOrThrow(tag.registry()), tag);
+                .lookupOrThrow(tag.registry()), tag);
 
             if (blocks.isEmpty()) {
                 return null;
@@ -65,7 +65,7 @@ public final class GenericTrades {
         }
     }
 
-    public static class EmeraldsForTwoTags<T extends ItemLike, U extends ItemLike> implements VillagerTrades.ItemListing {
+    public static class EmeraldsForTwoTags<T extends ItemLike, U extends ItemLike> implements TradeListings.ItemListing {
         private final int villagerXp;
         private final int baseCost;
         private final int extraCost;
@@ -92,11 +92,10 @@ public final class GenericTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
-            var level = merchant.level();
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
 
-            var values1 = TagHelper.getValues(level.registryAccess().registryOrThrow(tag1.registry()), tag1);
-            var values2 = TagHelper.getValues(level.registryAccess().registryOrThrow(tag2.registry()), tag2);
+            var values1 = TagHelper.getValues(level.registryAccess().lookupOrThrow(tag1.registry()), tag1);
+            var values2 = TagHelper.getValues(level.registryAccess().lookupOrThrow(tag2.registry()), tag2);
             if (values1.isEmpty() || values2.isEmpty()) return null;
 
             return new MerchantOffer(
@@ -110,7 +109,7 @@ public final class GenericTrades {
         }
     }
 
-    public static class EmeraldsForItems implements VillagerTrades.ItemListing {
+    public static class EmeraldsForItems implements TradeListings.ItemListing {
         private final int villagerXp;
         private final int baseCost;
         private final int extraCost;
@@ -135,7 +134,7 @@ public final class GenericTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             return new MerchantOffer(
                 getCost(random, itemLike, baseCost, extraCost),
                 getStack(random, Items.EMERALD, baseEmeralds, extraEmeralds),
@@ -146,7 +145,7 @@ public final class GenericTrades {
         }
     }
 
-    public static class TagForEmeralds<T extends ItemLike> implements VillagerTrades.ItemListing {
+    public static class TagForEmeralds<T extends ItemLike> implements TradeListings.ItemListing {
         private final int villagerXp;
         private final int baseItems;
         private final int extraItems;
@@ -171,10 +170,9 @@ public final class GenericTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
-            var level = merchant.level();
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             var blocks = TagHelper.getValues(level.registryAccess()
-                .registryOrThrow(tag.registry()), tag);
+                .lookupOrThrow(tag.registry()), tag);
 
             return new MerchantOffer(
                 getCost(random, Items.EMERALD, baseEmeralds, extraEmeralds),
@@ -186,7 +184,7 @@ public final class GenericTrades {
         }
     }
 
-    public static class ItemsForEmeralds implements VillagerTrades.ItemListing {
+    public static class ItemsForEmeralds implements TradeListings.ItemListing {
         private final int villagerXp;
         private final int baseItems;
         private final int extraItems;
@@ -211,7 +209,7 @@ public final class GenericTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             return new MerchantOffer(
                 getCost(random, Items.EMERALD, baseEmeralds, extraEmeralds),
                 getStack(random, itemLike, baseItems, extraItems),
@@ -222,7 +220,7 @@ public final class GenericTrades {
         }
     }
 
-    public static class ItemsForItems implements VillagerTrades.ItemListing {
+    public static class ItemsForItems implements TradeListings.ItemListing {
         private final int villagerXp;
         private final int baseInput;
         private final int extraInput;
@@ -249,7 +247,7 @@ public final class GenericTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             return new MerchantOffer(
                 getCost(random, inputItem, baseInput, extraInput),
                 getStack(random, outputItem, baseOutput, extraOutput),

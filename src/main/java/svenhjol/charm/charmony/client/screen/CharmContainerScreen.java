@@ -1,34 +1,32 @@
 package svenhjol.charm.charmony.client.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 @SuppressWarnings("unused")
 public abstract class CharmContainerScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
-    protected final ResourceLocation texture;
+    protected final Identifier texture;
 
-    public CharmContainerScreen(T menu, Inventory inv, Component title, ResourceLocation texture) {
-        super(menu, inv, title);
+    public CharmContainerScreen(T menu, Inventory inv, Component title, Identifier texture) {
+        this(menu, inv, title, texture, 176, 166);
+    }
+
+    protected CharmContainerScreen(T menu, Inventory inv, Component title, Identifier texture, int width, int height) {
+        super(menu, inv, title, width, height);
         this.texture = texture;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        renderBackground(guiGraphics, mouseX, mouseY, delta);
-        super.render(guiGraphics, mouseX, mouseY, delta);
-        renderTooltip(guiGraphics, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderBg(GuiGraphics guiGraphics, float delta, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
         if (minecraft != null) {
             var x = (width - imageWidth) / 2;
             var y = (height - imageHeight) / 2;
-            guiGraphics.blit(texture, x, y, 0, 0, imageWidth, imageHeight);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, imageWidth, imageHeight, 256, 256);
         }
     }
 }

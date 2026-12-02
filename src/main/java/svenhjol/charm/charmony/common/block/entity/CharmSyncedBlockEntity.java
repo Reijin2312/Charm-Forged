@@ -28,9 +28,7 @@ public abstract class CharmSyncedBlockEntity<F extends Feature> extends CharmBlo
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        var updateTag = new CompoundTag();
-        this.saveAdditional(updateTag, provider);
-        return updateTag;
+        return saveWithoutMetadata(provider);
     }
 
     @Override

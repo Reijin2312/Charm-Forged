@@ -6,12 +6,8 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "charm:ebony_planks"
-    },
-    "X": {
-      "item": "minecraft:book"
-    }
+    "#": "charm:ebony_planks",
+    "X": "minecraft:book"
   },
   "result": {
     "id": "charm:ebony_bookshelf"

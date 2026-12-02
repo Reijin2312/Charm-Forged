@@ -12,13 +12,13 @@ import java.util.List;
 public final class WorldHelper {
     public static boolean isDay(Player player) {
         var level = player.level();
-        var dayTime = level.getDayTime() % 24000;
+        var dayTime = level.getOverworldClockTime() % 24000;
         return dayTime >= 0 && dayTime < 12700;
     }
 
     public static boolean isNight(Player player) {
         var level = player.level();
-        var dayTime = level.getDayTime() % 24000;
+        var dayTime = level.getOverworldClockTime() % 24000;
         return dayTime >= 12700;
     }
 

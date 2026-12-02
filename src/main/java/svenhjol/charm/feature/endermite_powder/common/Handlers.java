@@ -25,7 +25,7 @@ public final class Handlers extends FeatureHolder<EndermitePowder> {
     public InteractionResult entityKilledDrop(LivingEntity entity, DamageSource source) {
         if (!entity.level().isClientSide() && entity instanceof Endermite) {
             var random = entity.getRandom();
-            var level = entity.getCommandSenderWorld();
+            var level = entity.level();
             var pos = entity.blockPosition();
             var amount = random.nextInt(2 + EnchantmentsHelper.lootingLevel(source));
             level.addFreshEntity(new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(),
@@ -42,6 +42,7 @@ public final class Handlers extends FeatureHolder<EndermitePowder> {
             return ItemStackResult.cancel(stack);
         }
 
+        player.getCooldowns().addCooldown(stack, 40);
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
@@ -49,12 +50,11 @@ public final class Handlers extends FeatureHolder<EndermitePowder> {
         var x = player.blockPosition().getX();
         var y = player.blockPosition().getY();
         var z = player.blockPosition().getZ();
-        player.getCooldowns().addCooldown(item, 40);
 
 
         if (level.isClientSide()) {
             player.swing(hand);
-            level.playSound(player, x, y, z, feature().registers.launchSound.get(), SoundSource.PLAYERS, 0.4f, 0.9f + level.random.nextFloat() * 0.2f);
+            level.playSound(player, x, y, z, feature().registers.launchSound.get(), SoundSource.PLAYERS, 0.4f, 0.9f + level.getRandom().nextFloat() * 0.2f);
         } else {
             var serverLevel = (ServerLevel)level;
             var serverPlayer = (ServerPlayer)player;
@@ -62,7 +62,7 @@ public final class Handlers extends FeatureHolder<EndermitePowder> {
             if (pos != null) {
                 var entity = new Entity(level, pos.getX(), pos.getZ());
                 var look = player.getLookAngle();
-                entity.setPosRaw(x + look.x * 2, y + 0.5, z + look.z * 2);
+                entity.setPos(x + look.x * 2, y + 0.5, z + look.z * 2);
                 level.addFreshEntity(entity);
 
                 feature().advancements.usedEndermitePowder(serverPlayer);

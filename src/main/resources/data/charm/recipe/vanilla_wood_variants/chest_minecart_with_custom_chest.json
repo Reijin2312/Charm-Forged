@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "tag": "charm:chests/normal"
-    },
-    {
-      "item": "minecraft:minecart"
-    }
+    "#charm:chests/normal",
+    "minecraft:minecart"
   ],
   "result": {
     "count": 1,

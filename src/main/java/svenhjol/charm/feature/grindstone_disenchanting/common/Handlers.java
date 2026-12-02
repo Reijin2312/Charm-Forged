@@ -5,7 +5,6 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -50,9 +49,10 @@ public final class Handlers extends FeatureHolder<GrindstoneDisenchanting> {
         if (out == null) return false;
 
         instance.access.execute((level, pos) -> {
-            if (out.getItem() instanceof EnchantedBookItem) {
+            if (out.is(Items.ENCHANTED_BOOK)) {
                 if (!player.getAbilities().instabuild) {
-                    int cost = getCost(stack);
+                    var enchantedInput = getEnchantedItemFromStacks(getStacksFromInventory(instance.input)).orElseThrow();
+                    int cost = getCost(enchantedInput);
                     player.giveExperienceLevels(-cost);
                 }
                 feature().advancements.extractedEnchantment(player);
@@ -60,21 +60,10 @@ public final class Handlers extends FeatureHolder<GrindstoneDisenchanting> {
             level.levelEvent(1042, pos, 0);
         });
 
-        var slot0 = instance.input.getItem(0);
-        var slot1 = instance.input.getItem(1);
-
-        if (slot0.getCount() > 1) {
-            slot0.shrink(1);
-        } else if (slot1.getCount() > 1) {
-            slot1.shrink(1);
-        }
-
-        if (slot0.getCount() <= 1) {
-            instance.input.setItem(0, ItemStack.EMPTY);
-        }
-
-        if (slot1.getCount() <= 1) {
-            instance.input.setItem(1, ItemStack.EMPTY);
+        for (int slot = 0; slot < instance.input.getContainerSize(); slot++) {
+            var input = instance.input.getItem(slot);
+            input.shrink(1);
+            instance.input.setItem(slot, input.isEmpty() ? ItemStack.EMPTY : input);
         }
 
         instance.menu.broadcastChanges();

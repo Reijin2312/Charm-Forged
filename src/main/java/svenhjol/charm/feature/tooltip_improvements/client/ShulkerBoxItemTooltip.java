@@ -1,7 +1,7 @@
 package svenhjol.charm.feature.tooltip_improvements.client;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import svenhjol.charm.charmony.client.screen.CharmTooltip;
@@ -28,7 +28,7 @@ public record ShulkerBoxItemTooltip(List<ItemStack> items) implements ClientTool
     }
 
     @Override
-    public int getHeight() {
+    public int getHeight(Font font) {
         return this.gridSizeY() * SLOT_SIZE_Y + MARGIN_Y;
     }
 
@@ -38,7 +38,7 @@ public record ShulkerBoxItemTooltip(List<ItemStack> items) implements ClientTool
     }
 
     @Override
-    public void renderImage(Font font, int i, int j, GuiGraphics guiGraphics) {
+    public void extractImage(Font font, int i, int j, int width, int height, GuiGraphicsExtractor guiGraphics) {
         defaultRenderImage(font, i, j, guiGraphics);
     }
 }

@@ -6,8 +6,8 @@
     "RRR"
   ],
   "key": {
-    "R": {"item": "minecraft:redstone"},
-    "S": {"tag": "minecraft:sand"}
+    "R": "minecraft:redstone",
+    "S": "#minecraft:sand"
   },
   "result": {
     "id": "charm:redstone_sand",

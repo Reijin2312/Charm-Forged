@@ -1,6 +1,5 @@
 package svenhjol.charm.charmony.client.mixin.event.setup_screen_callback;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,10 +14,10 @@ public abstract class ScreenMixin {
      * We can access existing GUI buttons and add new ones as required using the event invoked in this hook.
      */
     @Inject(
-        method = "init(Lnet/minecraft/client/Minecraft;II)V",
+        method = "init(II)V",
         at = @At("RETURN")
     )
-    private void hookInit(Minecraft client, int width, int height, CallbackInfo ci) {
+    private void hookInit(int width, int height, CallbackInfo ci) {
         ClientEvents.handleSetupScreen((Screen)(Object)this);
     }
 

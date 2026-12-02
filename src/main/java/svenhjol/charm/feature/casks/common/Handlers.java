@@ -58,7 +58,7 @@ public final class Handlers extends FeatureHolder<Casks> {
         var stack = feature().handlers.getBasePotionBottle();
         var basePotion = getPotion(stack);
 
-        var newPotionContents = new PotionContents(basePotion.potion(), basePotion.customColor(), effects);
+        var newPotionContents = new PotionContents(basePotion.potion(), basePotion.customColor(), effects, basePotion.customName());
         stack.set(DataComponents.POTION_CONTENTS, newPotionContents);
         
         stack.set(DataComponents.CUSTOM_NAME, customName);
@@ -172,7 +172,7 @@ public final class Handlers extends FeatureHolder<Casks> {
         
         if (mixedCustomEffects.isEmpty() && !originalCustomEffects.isEmpty()) {
             var copy = result.copy();
-            var applyPotion = new PotionContents(mixedPotion.potion(), mixedPotion.customColor(), originalCustomEffects);
+            var applyPotion = new PotionContents(mixedPotion.potion(), mixedPotion.customColor(), originalCustomEffects, mixedPotion.customName());
             copy.set(DataComponents.POTION_CONTENTS, applyPotion);
             
             if (original.has(DataComponents.CUSTOM_NAME)) {

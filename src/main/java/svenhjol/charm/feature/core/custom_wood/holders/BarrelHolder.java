@@ -19,8 +19,8 @@ public class BarrelHolder {
         var material = holder.getMaterial();
         var id = holder.getMaterialName() + "_barrel";
 
-        block = registry.block(id, () -> new CustomBarrelBlock(material));
-        item = registry.item(id, () -> new CustomBarrelBlock.BlockItem(block));
+        block = registry.block(id, key -> new CustomBarrelBlock(material, key));
+        item = registry.item(id, properties -> new CustomBarrelBlock.BlockItem(block, properties));
 
         // Barrels can be used as furnace fuel.
         registry.fuel(item);
@@ -30,7 +30,7 @@ public class BarrelHolder {
 
         // Add this barrel to the Fisherman's point of interest.
         registry.pointOfInterestBlockStates(
-            () -> BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PoiTypes.FISHERMAN),
+            () -> BuiltInRegistries.POINT_OF_INTEREST_TYPE.getValueOrThrow(PoiTypes.FISHERMAN),
             () -> block.get().getStateDefinition().getPossibleStates());
 
         // Add to creative menu.

@@ -14,7 +14,7 @@ import svenhjol.charm.charmony.Resolve;
 public class EnchantmentMixin {
 
     @ModifyReturnValue(
-            method = "canEnchant",
+            method = {"canEnchant", "isSupportedItem"},
             at = @At("RETURN")
     )
     private boolean hookCanEnchant(boolean original, @Local(argsOnly = true) ItemStack stack) {

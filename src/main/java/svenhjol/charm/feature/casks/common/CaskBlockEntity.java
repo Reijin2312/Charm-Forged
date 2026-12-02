@@ -1,19 +1,22 @@
 package svenhjol.charm.feature.casks.common;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -45,74 +48,61 @@ public class CaskBlockEntity extends CharmBlockEntity<Casks> implements Nameable
     public Component name;
     public int bottles = 0;
     public double fermentation = CaskData.DEFAULT_FERMENTATION;
-    public Map<ResourceLocation, Integer> durations = new HashMap<>();
-    public Map<ResourceLocation, Integer> amplifiers = new HashMap<>();
-    public Map<ResourceLocation, Integer> dilutions = new HashMap<>();
-    public List<ResourceLocation> effects = new ArrayList<>();
+    public Map<Identifier, Integer> durations = new HashMap<>();
+    public Map<Identifier, Integer> amplifiers = new HashMap<>();
+    public Map<Identifier, Integer> dilutions = new HashMap<>();
+    public List<Identifier> effects = new ArrayList<>();
 
     public CaskBlockEntity(BlockPos pos, BlockState state) {
         super(CASKS.registers.blockEntity.get(), pos, state);
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    public void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
 
-        if (tag.contains(NAME_TAG)) {
-            this.name = Component.Serializer.fromJson(tag.getString(NAME_TAG), provider);
+        name = input.read("custom_name", ComponentSerialization.CODEC).orElseGet(() ->
+            input.getString(NAME_TAG)
+                .flatMap(json -> ComponentSerialization.CODEC.parse(input.lookup().createSerializationContext(JsonOps.INSTANCE),
+                    JsonParser.parseString(json)).result())
+                .orElse(null));
+        fermentation = input.getDoubleOr(FERMENTATION_TAG, 0.0);
+        bottles = input.getIntOr(BOTTLES_TAG, 0);
+        effects.clear();
+        durations.clear();
+        amplifiers.clear();
+        dilutions.clear();
+
+        input.listOrEmpty(EFFECTS_TAG, Identifier.CODEC).forEach(effects::add);
+        var savedDurations = input.childOrEmpty(DURATIONS_TAG);
+        var savedAmplifiers = input.childOrEmpty(AMPLIFIERS_TAG);
+        var savedDilutions = input.childOrEmpty(DILUTIONS_TAG);
+        for (var effect : effects) {
+            var key = effect.toString();
+            durations.put(effect, savedDurations.getIntOr(key, 0));
+            amplifiers.put(effect, savedAmplifiers.getIntOr(key, 0));
+            dilutions.put(effect, savedDilutions.getIntOr(key, 0));
         }
-        if (tag.contains(FERMENTATION_TAG)) {
-            this.fermentation = tag.getDouble(FERMENTATION_TAG);
-        }
-        this.bottles = tag.getInt(BOTTLES_TAG);
-        this.effects.clear();
-        this.durations.clear();
-        this.amplifiers.clear();
-        this.dilutions.clear();
-
-        ListTag list = tag.getList(EFFECTS_TAG, 8);
-        list.stream()
-            .map(Tag::getAsString)
-            .map(i -> i.replace("\"", "")) // madness
-            .forEach(item -> this.effects.add(ResourceLocation.parse(item)));
-
-        CompoundTag durations = tag.getCompound(DURATIONS_TAG);
-        CompoundTag amplifiers = tag.getCompound(AMPLIFIERS_TAG);
-        CompoundTag dilutions = tag.getCompound(DILUTIONS_TAG);
-        this.effects.forEach(effect -> {
-            this.durations.put(effect, durations.getInt(effect.toString()));
-            this.amplifiers.put(effect, amplifiers.getInt(effect.toString()));
-            this.dilutions.put(effect, dilutions.getInt(effect.toString()));
-        });
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    public void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.storeNullable("custom_name", ComponentSerialization.CODEC, name);
+        output.putInt(BOTTLES_TAG, bottles);
+        output.putDouble(FERMENTATION_TAG, fermentation);
 
-        if (this.name != null) {
-            tag.putString(NAME_TAG, Component.Serializer.toJson(this.name, provider));
+        var savedEffects = output.list(EFFECTS_TAG, Identifier.CODEC);
+        var savedDurations = output.child(DURATIONS_TAG);
+        var savedAmplifiers = output.child(AMPLIFIERS_TAG);
+        var savedDilutions = output.child(DILUTIONS_TAG);
+        for (var effect : effects) {
+            var key = effect.toString();
+            savedEffects.add(effect);
+            savedDurations.putInt(key, durations.get(effect));
+            savedAmplifiers.putInt(key, amplifiers.get(effect));
+            savedDilutions.putInt(key, dilutions.get(effect));
         }
-        
-        tag.putInt(BOTTLES_TAG, this.bottles);
-        tag.putDouble(FERMENTATION_TAG, this.fermentation);
-
-        CompoundTag durations = new CompoundTag();
-        CompoundTag amplifiers = new CompoundTag();
-        CompoundTag dilutions = new CompoundTag();
-
-        ListTag effects = new ListTag();
-        this.effects.forEach(effect -> {
-            effects.add(StringTag.valueOf(effect.toString()));
-            durations.putInt(effect.toString(), this.durations.get(effect));
-            amplifiers.putInt(effect.toString(), this.amplifiers.get(effect));
-            dilutions.putInt(effect.toString(), this.dilutions.get(effect));
-        });
-
-        tag.put(EFFECTS_TAG, effects);
-        tag.put(DURATIONS_TAG, durations);
-        tag.put(AMPLIFIERS_TAG, amplifiers);
-        tag.put(DILUTIONS_TAG, dilutions);
     }
 
     @SuppressWarnings("Java8MapApi")
@@ -232,10 +222,10 @@ public class CaskBlockEntity extends CharmBlockEntity<Casks> implements Nameable
      */
     private ItemStack getBottle() {
         List<MobEffectInstance> effects = new ArrayList<>();
-        List<ResourceLocation> effectsToRemove = new ArrayList<>();
+        List<Identifier> effectsToRemove = new ArrayList<>();
 
         for (var effectId : this.effects) {
-            var opt = BuiltInRegistries.MOB_EFFECT.getHolder(effectId);
+            var opt = BuiltInRegistries.MOB_EFFECT.get(effectId);
             if (opt.isEmpty()) continue;
             
             var holder = opt.get();
@@ -304,7 +294,7 @@ public class CaskBlockEntity extends CharmBlockEntity<Casks> implements Nameable
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput input) {
+    protected void applyImplicitComponents(DataComponentGetter input) {
         super.applyImplicitComponents(input);
         var caskData = input.getOrDefault(feature().registers.caskData.get(), CaskData.EMPTY);
 

@@ -1,8 +1,9 @@
 package svenhjol.charm.feature.lumberjacks.common;
 
 import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import svenhjol.charm.charmony.common.villages.TradeListings;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,7 +22,7 @@ public final class Trades extends FeatureHolder<Lumberjacks> {
         super(feature);
     }
 
-    public static class SaplingsForEmeralds implements VillagerTrades.ItemListing {
+    public static class SaplingsForEmeralds implements TradeListings.ItemListing {
         private final int villagerXp;
         private final int baseEmeralds;
         private final int extraEmeralds;
@@ -38,7 +39,7 @@ public final class Trades extends FeatureHolder<Lumberjacks> {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity entity, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity entity, RandomSource random) {
             var sapling = new ItemStack(saplings.get(random.nextInt(saplings.size())));
 
             return new MerchantOffer(
@@ -50,7 +51,7 @@ public final class Trades extends FeatureHolder<Lumberjacks> {
             );
         }
     }
-    public static class BarkForLogs implements VillagerTrades.ItemListing {
+    public static class BarkForLogs implements TradeListings.ItemListing {
         private final int villagerXp;
         private final int baseCost;
         private final int extraCost;
@@ -70,7 +71,7 @@ public final class Trades extends FeatureHolder<Lumberjacks> {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity merchant, RandomSource random) {
+        public MerchantOffer getOffer(ServerLevel level, Entity merchant, RandomSource random) {
             Map<Block, Block> map = new HashMap<>();
 
             map.put(Blocks.ACACIA_LOG, Blocks.ACACIA_WOOD);

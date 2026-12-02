@@ -1,6 +1,6 @@
 package svenhjol.charm.charmony;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface Registry {
     /**
@@ -11,5 +11,5 @@ public interface Registry {
     /**
      * Create a resourcelocation using the mod associated with this registry instance.
      */
-    ResourceLocation id(String path);
+    Identifier id(String path);
 }

@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "#": {
-      "item": "charm:ebony_planks"
-    },
-    "X": {
-      "item": "charm:ebony_slab"
-    }
+    "#": "charm:ebony_planks",
+    "X": "charm:ebony_slab"
   },
   "pattern": [
     "###",

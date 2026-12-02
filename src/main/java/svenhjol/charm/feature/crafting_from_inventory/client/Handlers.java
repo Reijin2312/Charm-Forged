@@ -2,7 +2,7 @@ package svenhjol.charm.feature.crafting_from_inventory.client;
 
 import svenhjol.charm.charmony.client.mixin.access.ScreenInvoker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -38,7 +38,7 @@ public final class Handlers extends FeatureHolder<CraftingFromInventoryClient> {
         ((ScreenInvoker) inventoryScreen).charm$addWidget(craftingButton);
     }
 
-    public void screenRender(AbstractContainerScreen<?> screen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void screenRender(AbstractContainerScreen<?> screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         if (!(screen instanceof InventoryScreen inventoryScreen)) return;
 
         var level = Minecraft.getInstance().level;

@@ -1,8 +1,9 @@
 package svenhjol.charm.feature.piglin_pointing.client;
 
-import net.minecraft.client.model.PiglinModel;
+import net.minecraft.client.model.monster.piglin.PiglinModel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.util.context.ContextKey;
+import svenhjol.charm.Charm;
 import svenhjol.charm.charmony.feature.FeatureHolder;
 import svenhjol.charm.feature.piglin_pointing.PiglinPointingClient;
 
@@ -11,16 +12,17 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 public final class Handlers extends FeatureHolder<PiglinPointingClient> {
+    public static final ContextKey<PointingState> RENDER_STATE = new ContextKey<>(Charm.id("piglin_pointing"));
     public static final Map<UUID, Float> POINT_ANIMATION = new WeakHashMap<>();
 
     public Handlers(PiglinPointingClient feature) {
         super(feature);
     }
 
-    public void animate(PiglinModel<Piglin> model, Piglin piglin, float f, float g, float h, float i, float j) {
-        var uuid = piglin.getUUID();
+    public void animate(PiglinModel model, PointingState state, float ageInTicks) {
+        var uuid = state.id();
 
-        if (feature().linked().handlers.isPointing(piglin)) {
+        if (state.pointing()) {
             POINT_ANIMATION.putIfAbsent(uuid, 3f);
 
             var current = POINT_ANIMATION.get(uuid);
@@ -34,7 +36,7 @@ public final class Handlers extends FeatureHolder<PiglinPointingClient> {
                     model.leftArm.xRot = -1.45f;
 
                     // Move the arm back and forth a little
-                    float n = h / 100.0f;
+                    float n = ageInTicks / 100.0f;
                     model.leftArm.z = Mth.sin(n * 30.0f) * 0.2f;
                 }
             } else {
@@ -55,4 +57,6 @@ public final class Handlers extends FeatureHolder<PiglinPointingClient> {
             }
         }
     }
+
+    public record PointingState(UUID id, boolean pointing) {}
 }

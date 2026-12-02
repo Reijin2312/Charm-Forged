@@ -41,16 +41,15 @@ public final class Handlers extends FeatureHolder<PiglinPointing> {
      * @see svenhjol.charm.mixin.feature.piglin_pointing.PiglinAiMixin
      */
     public void setPointing(Piglin piglin) {
-        piglin.getBrain().getMemory(feature().registers.pointingAtTarget.get()).ifPresentOrElse(
-            pos -> {
-                piglin.getLookControl().setLookAt(pos.getX(), 60, pos.getZ());
-                piglin.getNavigation().stop();
-                piglin.getEntityData().set(feature().registers.entityDataIsPointing, true);
-            },
-            () -> {
-                piglin.getEntityData().set(feature().registers.entityDataIsPointing, false);
-            }
-        );
+        var destination = piglin.getBrain().getMemory(feature().registers.pointingAtTarget.get());
+        destination.ifPresent(pos -> {
+            piglin.getLookControl().setLookAt(pos.getX(), 60, pos.getZ());
+            piglin.getNavigation().stop();
+        });
+        var attachment = feature().registers.pointing.get();
+        if (piglin.getData(attachment) != destination.isPresent()) {
+            piglin.setData(attachment, destination.isPresent());
+        }
     }
 
     /**
@@ -68,10 +67,10 @@ public final class Handlers extends FeatureHolder<PiglinPointing> {
      * @see svenhjol.charm.mixin.feature.piglin_pointing.PiglinAiMixin
      */
     public boolean tryToPickup(Piglin piglin, ItemStack stack) {
-        if (isBarteringItem(stack)) {
+        if (piglin.level() instanceof ServerLevel level && isBarteringItem(stack)) {
             piglin.getBrain().eraseMemory(MemoryModuleType.TIME_TRYING_TO_REACH_ADMIRE_ITEM);
             piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.ADMIRING_ITEM, true, 40L);
-            PiglinAi.holdInOffhand(piglin, stack);
+            PiglinAi.holdInOffhand(level, piglin, stack);
             return true;
         }
         return false;
@@ -83,7 +82,7 @@ public final class Handlers extends FeatureHolder<PiglinPointing> {
     }
 
     public boolean isPointing(Piglin piglin) {
-        return piglin.getEntityData().get(feature().registers.entityDataIsPointing);
+        return piglin.getData(feature().registers.pointing.get());
     }
 
     public boolean isBarteringItem(ItemStack stack) {

@@ -1,7 +1,7 @@
 package svenhjol.charm.feature.grindstone_disenchanting.client;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.GrindstoneScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +17,7 @@ public final class Handlers extends FeatureHolder<GrindstoneDisenchantingClient>
         super(feature);
     }
 
-    public void updateGrindstoneCost(GrindstoneScreen screen, Player player, GuiGraphics guiGraphics, Font font, int width) {
+    public void updateGrindstoneCost(GrindstoneScreen screen, Player player, GuiGraphicsExtractor guiGraphics, Font font, int width) {
         var menu = screen.getMenu();
 
         // Add all slot stacks to list for checking.
@@ -44,7 +44,7 @@ public final class Handlers extends FeatureHolder<GrindstoneDisenchantingClient>
 
             var k = width - 8 - font.width(string) - 2;
             guiGraphics.fill(k - 2, 67, width - 8, 79, 1325400064);
-            guiGraphics.drawString(font, string, k, 69, color, true);
+            guiGraphics.text(font, string, k, 69, color, true);
         }
     }
 }
