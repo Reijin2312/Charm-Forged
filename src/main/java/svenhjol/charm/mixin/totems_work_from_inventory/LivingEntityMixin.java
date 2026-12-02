@@ -22,6 +22,10 @@ public class LivingEntityMixin {
         )
     )
     private ItemStack hookCheckTotemDeathProtection(LivingEntity livingEntity, InteractionHand hand) {
+        var held = livingEntity.getItemInHand(hand);
+        if (held.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
+            return held;
+        }
         return TotemsWorkFromInventory.tryUsingTotemOfUndying(livingEntity);
     }
 }

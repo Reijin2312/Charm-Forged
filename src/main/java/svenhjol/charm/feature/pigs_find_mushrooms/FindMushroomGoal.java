@@ -17,6 +17,7 @@ import svenhjol.charm.CharmTags;
 public class FindMushroomGoal extends Goal {
     private final Pig pig;
     private final Level level;
+    private boolean unearthedMushroom;
 
     public FindMushroomGoal(Pig pig) {
         this.pig = pig;
@@ -43,6 +44,7 @@ public class FindMushroomGoal extends Goal {
 
     @Override
     public void start() {
+        unearthedMushroom = false;
         PigsFindMushrooms.PIG_ANIMATION_TICKS.put(pig.getUUID(), adjustedTickDelay(40));
         level.broadcastEntityEvent(pig, (byte)10); // Might need change?
         pig.getNavigation().stop();
@@ -67,12 +69,13 @@ public class FindMushroomGoal extends Goal {
         var tick = PigsFindMushrooms.PIG_ANIMATION_TICKS.getOrDefault(uuid, 0);
         pig.getNavigation().stop();
 
-        if (tick > 4) {
+        if (tick > 4 || unearthedMushroom) {
             return;
         }
 
         var pos = pig.blockPosition().below();
         if (isValidBlock(pos)) {
+            unearthedMushroom = true;
             if (mobGriefing && random.nextFloat() < PigsFindMushrooms.erodeChance) {
                 level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 2);
                 level.levelEvent(2001, pos, Block.getId(Blocks.DIRT.defaultBlockState()));

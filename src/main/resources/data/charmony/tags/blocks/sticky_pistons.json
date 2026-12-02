@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "charm:sticky_copper_piston"
+    "charm:sticky_copper_piston",
+    "minecraft:sticky_piston"
   ]
 }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "charm:copper_piston"
+    "charm:copper_piston",
+    "minecraft:piston"
   ]
 }

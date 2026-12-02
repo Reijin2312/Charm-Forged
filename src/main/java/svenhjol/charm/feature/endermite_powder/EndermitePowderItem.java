@@ -46,7 +46,7 @@ public class EndermitePowderItem extends CharmonyItem {
             if (pos != null) {
                 var entity = new EndermitePowderEntity(level, pos.getX(), pos.getZ());
                 var look = player.getLookAngle();
-                entity.setPosRaw(x + look.x * 2, y + 0.5, z + look.z * 2);
+                entity.setPos(x + look.x * 2, y + 0.5, z + look.z * 2);
                 level.addFreshEntity(entity);
 
                 EndermitePowder.triggerUsedEndermitePowder(serverPlayer);

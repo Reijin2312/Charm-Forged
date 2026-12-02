@@ -13,10 +13,26 @@ Tweaks and additions to Minecraft without changing core gameplay.
     '''
     logoFile="icon.png"
 
+[[mods]]
+    modId="charmony_api"
+    version="${charmony_api_version}"
+    displayName="Charmony API"
+    authors="svenhjol"
+    description="API for Charm integration."
+    logoFile="icon.png"
+
+[[mods]]
+    modId="charmony"
+    version="${charmony_version}"
+    displayName="Charmony"
+    authors="svenhjol"
+    description="Foundation of Charm-related mods."
+    logoFile="icon.png"
+
 [[dependencies.charm]]
     modId="forge"
     mandatory=true
-    versionRange="[47,)"
+    versionRange="[47.2.1,48)"
     ordering="NONE"
     side="BOTH"
 
@@ -30,6 +46,6 @@ Tweaks and additions to Minecraft without changing core gameplay.
 [[dependencies.charm]]
     modId="minecraft"
     mandatory=true
-    versionRange="[${minecraft_version},)"
+    versionRange="[${minecraft_version}]"
     ordering="NONE"
     side="BOTH"

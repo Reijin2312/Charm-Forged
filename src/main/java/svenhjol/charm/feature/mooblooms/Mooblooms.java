@@ -12,7 +12,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import svenhjol.charm.Charm;
-import svenhjol.charm.CharmTags;
 import svenhjol.charmony.common.CommonFeature;
 import svenhjol.charmony.feature.advancements.Advancements;
 import svenhjol.charmony_api.event.EntityJoinEvent;
@@ -44,15 +43,6 @@ public class Mooblooms extends CommonFeature {
         milkingSound = registry.soundEvent("moobloom_milk");
 
         spawnEggItem = registry.spawnEggItem("moobloom_spawn_egg", entity, 0xFFFF00, 0xFFFFFF, new Item.Properties());
-
-        registry.biomeSpawn(holder -> holder.is(CharmTags.SPAWNS_COMMON_MOOBLOOMS),
-            MobCategory.CREATURE, entity, 30, 1, 3);
-
-        registry.biomeSpawn(holder -> holder.is(CharmTags.SPAWNS_CHERRY_BLOSSOM_MOOBLOOMS),
-            MobCategory.CREATURE, entity, 5, 1, 1);
-
-        registry.biomeSpawn(holder -> holder.is(CharmTags.SPAWNS_SUNFLOWER_MOOBLOOMS),
-            MobCategory.CREATURE, entity, 10, 1, 2);
 
         registry.entitySpawnPlacement(entity, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MoobloomEntity::canSpawn);
         registry.entityAttributes(entity, MoobloomEntity::createAttributes);

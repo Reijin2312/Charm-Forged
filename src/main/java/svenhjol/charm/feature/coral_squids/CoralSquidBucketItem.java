@@ -32,6 +32,7 @@ public class CoralSquidBucketItem extends BucketItem {
                 if (!data.isEmpty()) {
                     coralSquid.readAdditionalSaveData(data);
                 }
+                coralSquid.setFromBucket(true);
 
                 if (stack.hasCustomHoverName()) {
                     coralSquid.setCustomName(stack.getHoverName());

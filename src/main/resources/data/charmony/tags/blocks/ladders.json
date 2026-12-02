@@ -12,6 +12,7 @@
     "charm:mangrove_ladder",
     "charm:oak_ladder",
     "charm:spruce_ladder",
-    "charm:warped_ladder"
+    "charm:warped_ladder",
+    "minecraft:ladder"
   ]
 }

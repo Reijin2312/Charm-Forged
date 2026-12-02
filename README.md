@@ -1,7 +1,16 @@
-# Charm for Minecraft 1.20.x
+# Charm for Minecraft 1.20.1 on Forge
 
 Charm is a vanilla-plus mod for Minecraft, inspired by Quark.
-It requires Fabric API and (currently) Minecraft 1.20.2.
+
+This branch targets Forge 47.2.1 using Java 17. Run `gradlew jarJar` to
+build the distribution JAR in `build/libs`. Install the file ending in
+`-bundled.jar` in the client's or server's `mods` folder.
+
+Charm ships Charmony 6.12.0 and Charmony API 6.7.0 in the same JAR. The
+original Charmony components were recovered from Sven Hjól's
+[Charmonium 6.0.7 release for Minecraft 1.20.1](https://www.curseforge.com/minecraft/mc-mods/charmonium/files/4919674),
+whose embedded metadata identifies both components as MIT-licensed. This
+branch uses Forge registrations, events and networking.
 
 If you would like to participate in testing pre-release versions of Charm, discuss features or provide bug reports, please visit our [Discord](https://discord.gg/3CVxPZUMDX).
 

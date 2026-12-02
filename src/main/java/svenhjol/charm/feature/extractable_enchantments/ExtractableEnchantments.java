@@ -54,7 +54,7 @@ public class ExtractableEnchantments extends CommonFeature {
     }
 
     private InteractionResult handleCanTake(GrindstoneMenuInstance instance, Player player) {
-        var stacks = getStacksFromInventory(instance.output);
+        var stacks = getStacksFromInventory(instance.input);
 
         if (shouldExtract(stacks)) {
             var cost = getEnchantedItemFromStacks(stacks)
@@ -82,7 +82,8 @@ public class ExtractableEnchantments extends CommonFeature {
         instance.access.execute((level, pos) -> {
             if (out.getItem() instanceof EnchantedBookItem) {
                 if (!player.getAbilities().instabuild) {
-                    int cost = getCost(stack);
+                    int cost = getEnchantedItemFromStacks(getStacksFromInventory(instance.input))
+                        .map(this::getCost).orElseThrow();
                     player.giveExperienceLevels(-cost);
                 }
                 triggerExtractedEnchantment(player);
@@ -90,22 +91,8 @@ public class ExtractableEnchantments extends CommonFeature {
             level.levelEvent(1042, pos, 0);
         });
 
-        var slot0 = instance.input.getItem(0);
-        var slot1 = instance.input.getItem(1);
-
-        if (slot0.getCount() > 1) {
-            slot0.shrink(1);
-        } else if (slot1.getCount() > 1) {
-            slot1.shrink(1);
-        }
-
-        if (slot0.getCount() <= 1) {
-            instance.input.setItem(0, ItemStack.EMPTY);
-        }
-
-        if (slot1.getCount() <= 1) {
-            instance.input.setItem(1, ItemStack.EMPTY);
-        }
+        instance.input.removeItem(0, 1);
+        instance.input.removeItem(1, 1);
 
         instance.menu.broadcastChanges();
         return true;

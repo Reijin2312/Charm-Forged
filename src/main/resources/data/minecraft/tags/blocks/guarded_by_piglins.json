@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#charmony:chests/wooden",
+    "#charmony:barrels"
+  ]
+}

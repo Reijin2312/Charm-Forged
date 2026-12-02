@@ -1,16 +1,168 @@
-buildscript {
-    dependencies {
-        classpath group: 'org.spongepowered', name: 'mixingradle', version: '0.7+'
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+    id 'org.spongepowered.mixin' version '0.7.38'
+}
+
+group = maven_group
+version = mod_version
+base.archivesName = "charm-forge-${minecraft_version}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + main.runtimeClasspath
     }
 }
 
-plugins {
-    id 'idea'
-    id 'eclipse'
-    id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[6.0.14,6.2)'
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            mods {
+                charm { source sourceSets.main }
+            }
+        }
+        client {
+            if (providers.gradleProperty('charmClientChecks').isPresent() || providers.gradleProperty('charmRemainingChecks').isPresent()) {
+                workingDirectory project.file('build/client-checks')
+                property 'charm.clientChecks', 'true'
+                property 'charm.remainingChecks', providers.gradleProperty('charmRemainingChecks').isPresent().toString()
+                mods {
+                    charm { source sourceSets.gametest }
+                }
+            }
+        }
+        server { args '--nogui' }
+        gameTestServer {
+            workingDirectory project.file('build/gametest')
+            property 'forge.enabledGameTestNamespaces', 'charm'
+            mods {
+                charm {
+                    source sourceSets.main
+                    source sourceSets.gametest
+                }
+            }
+        }
+    }
 }
 
-apply from: "https://charmony.work/gradle/forge.build.gradle"
-apply from: "https://charmony.work/gradle/forge-bundle-charmony-api.build.gradle"
-apply from: "https://charmony.work/gradle/forge-bundle-charmony.build.gradle"
+jarJar.enable()
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    minecraftLibrary('com.moandjiezana.toml:toml4j:0.7.2') {
+        transitive = false
+    }
+    jarJar('com.moandjiezana.toml:toml4j:0.7.2') {
+        transitive = false
+        jarJar.pin(it, '0.7.2')
+        jarJar.ranged(it, '[0.7.2,0.8)')
+    }
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+def refmapFile = 'charm.refmap.json'
+mixin {
+    add sourceSets.main, refmapFile
+    config 'charm.mixins.json'
+    config 'charmony.mixins.json'
+}
+
+def templates = fileTree('src/main/resources') { include '**/*.template.json' }
+def variantLists = fileTree('src/main/resources/META-INF/variants') { include '*.variants' }
+def expandedResources = layout.buildDirectory.dir('generated/charm-resources')
+
+tasks.register('expandCharmResources') {
+    inputs.files(templates, variantLists)
+    outputs.dir(expandedResources)
+    doLast {
+        def destination = expandedResources.get().asFile
+        delete(destination)
+        def json = new JsonSlurper()
+        templates.visit { entry ->
+            if (entry.directory) return
+            def document = json.parse(entry.file, 'UTF-8')
+            def rows = document.variants instanceof List
+                ? document.variants
+                : file("src/main/resources/META-INF/variants/${document.variants}.variants").readLines('UTF-8').findAll { !it.isBlank() }
+            def keys = rows.first().split(/\|/, -1)
+            def template = JsonOutput.prettyPrint(JsonOutput.toJson(document.template))
+            rows.drop(1).each { row ->
+                def values = row.split(/\|/, -1)
+                if (values.length != keys.length) {
+                    throw new GradleException("Invalid variant '${row}' in ${entry.relativePath}")
+                }
+                def path = entry.relativePath.pathString.replace('.template.json', '.json')
+                def contents = template
+                keys.eachWithIndex { key, index ->
+                    path = path.replace(key, values[index])
+                    contents = contents.replace(key, values[index])
+                }
+                def output = new File(destination, path)
+                if (output.exists()) {
+                    throw new GradleException("Duplicate generated Charm resource ${path}")
+                }
+                output.parentFile.mkdirs()
+                output.setText(contents + '\n', 'UTF-8')
+            }
+        }
+    }
+}
+
+def metadata = [
+    minecraft_version: minecraft_version,
+    mod_version: mod_version,
+    charmony_version: charmony_version,
+    charmony_api_version: charmony_api_version,
+    refmap_file: refmapFile
+]
+
+tasks.named('processResources') {
+    from(tasks.named('expandCharmResources'))
+    exclude '**/*.template.json', 'META-INF/variants/**'
+    inputs.properties(metadata)
+    filesMatching(['META-INF/mods.toml', 'charm.mixins.json']) {
+        expand(metadata)
+    }
+}
+
+tasks.named('jar') {
+    from('LICENSE')
+    manifest.attributes('MixinConfigs': 'charm.mixins.json,charmony.mixins.json')
+    finalizedBy 'reobfJar'
+}
+
+tasks.named('jarJar') {
+    archiveClassifier = 'bundled'
+    from('LICENSE')
+    manifest.attributes('MixinConfigs': 'charm.mixins.json,charmony.mixins.json')
+    finalizedBy 'reobfJarJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+if (providers.gradleProperty('charmClientChecks').isPresent() || providers.gradleProperty('charmRemainingChecks').isPresent()) {
+    def result = layout.buildDirectory.file('client-checks/charm-client-checks.txt')
+    tasks.matching { it.name == 'runClient' }.configureEach {
+        doFirst { delete(result.get().asFile) }
+        doLast {
+            if (!result.get().asFile.isFile()) {
+                throw new GradleException('Charm client closed before its checks completed')
+            }
+        }
+    }
+}

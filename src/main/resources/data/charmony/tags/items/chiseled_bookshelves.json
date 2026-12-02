@@ -12,6 +12,7 @@
     "charm:chiseled_mangrove_bookshelf",
     "charm:chiseled_oak_bookshelf",
     "charm:chiseled_spruce_bookshelf",
-    "charm:chiseled_warped_bookshelf"
+    "charm:chiseled_warped_bookshelf",
+    "minecraft:chiseled_bookshelf"
   ]
 }

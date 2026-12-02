@@ -1,6 +1,7 @@
 package svenhjol.charm.feature.revive_pets;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -51,6 +52,7 @@ public class RevivePets extends CommonFeature {
         var otherStack = player.getItemInHand(otherHand);
 
         if (level.isClientSide
+            || !(level instanceof ServerLevel serverLevel)
             || !stack.is(Items.NAME_TAG)
             || !otherStack.is(Items.TOTEM_OF_UNDYING)
             || stack.getTagElement(REVIVABLE_TAG) == null
@@ -69,7 +71,16 @@ public class RevivePets extends CommonFeature {
                     pet.setOwnerUUID(player.getUUID());
                 }
 
-                level.addFreshEntity(revived);
+                var previous = serverLevel.getEntity(revived.getUUID());
+                if (previous != null) {
+                    if (!(previous instanceof LivingEntity animal) || animal.isAlive()) {
+                        return InteractionResultHolder.fail(stack);
+                    }
+                    previous.discard();
+                }
+                if (!serverLevel.addFreshEntity(revived)) {
+                    return InteractionResultHolder.fail(stack);
+                }
                 level.playSound(null, pos, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
                 level.broadcastEntityEvent(revived, (byte)35);
 

@@ -1,6 +1,7 @@
 package svenhjol.charm.feature.bat_buckets;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -41,6 +42,10 @@ public class BatBucketItem extends CharmonyItem {
                 var data = ItemNbtHelper.getCompound(held, STORED_BAT_TAG);
                 if (!data.isEmpty()) {
                     mob.readAdditionalSaveData(data);
+                    if (data.contains("CustomName")) {
+                        mob.setCustomName(Component.Serializer.fromJson(data.getString("CustomName")));
+                        mob.setCustomNameVisible(data.getBoolean("CustomNameVisible"));
+                    }
                 }
                 BatBuckets.playReleaseSound((ServerLevel)level, player.blockPosition());
 

@@ -6,7 +6,6 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.levelgen.Heightmap;
-import svenhjol.charm.CharmTags;
 import svenhjol.charmony.annotation.Configurable;
 import svenhjol.charmony.common.CommonFeature;
 import svenhjol.charmony_api.iface.IWandererTrade;
@@ -40,7 +39,6 @@ public class CoralSquids extends CommonFeature implements IWandererTradeProvider
         spawnEggItem = registry.spawnEggItem("coral_squid_spawn_egg", entity, 0x0000ff, 0xff00ff, new Item.Properties());
         bucketItem = registry.item("coral_squid_bucket", CoralSquidBucketItem::new);
 
-        registry.biomeSpawn(holder -> holder.is(CharmTags.SPAWNS_CORAL_SQUIDS), MobCategory.WATER_AMBIENT, entity, 50, 2, 4);
         registry.entitySpawnPlacement(entity, SpawnPlacements.Type.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CoralSquidEntity::canSpawn);
         registry.entityAttributes(entity, CoralSquidEntity::createSquidAttributes);
     }

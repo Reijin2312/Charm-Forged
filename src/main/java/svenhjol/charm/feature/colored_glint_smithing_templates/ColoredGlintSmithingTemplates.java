@@ -1,7 +1,7 @@
 package svenhjol.charm.feature.colored_glint_smithing_templates;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootDataManager;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import svenhjol.charm.Charm;
 import svenhjol.charm.CharmTags;
@@ -74,14 +75,10 @@ public class ColoredGlintSmithingTemplates extends CommonFeature {
 
     private Optional<LootPool.Builder> handleLootTableModify(LootDataManager manager, ResourceLocation id) {
         if (id.toString().equals(lootTable)) {
-            var builder = LootPool.lootPool();
-
-            if (RandomSource.create().nextDouble() < lootChance) {
-                builder.setRolls(ConstantValue.exactly(1));
-            }
-
-            builder.add(LootItem.lootTableItem(item.get()).setWeight(1));
-            return Optional.of(builder);
+            return Optional.of(LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1))
+                .when(LootItemRandomChanceCondition.randomChance((float) Mth.clamp(lootChance, 0.0, 1.0)))
+                .add(LootItem.lootTableItem(item.get())));
         }
         return Optional.empty();
     }
