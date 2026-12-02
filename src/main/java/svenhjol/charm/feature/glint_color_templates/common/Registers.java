@@ -2,7 +2,6 @@ package svenhjol.charm.feature.glint_color_templates.common;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
@@ -10,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import svenhjol.charm.charmony.event.LootTableModifyEvent;
 import svenhjol.charm.charmony.event.SmithingTableEvents;
@@ -56,15 +56,11 @@ public final class Registers extends RegisterHolder<GlintColorTemplates> {
     }
 
     private Optional<LootPool.Builder> handleLootTableModify(ResourceKey<LootTable> key) {
-        if (key == lootTable) {
-            var builder = LootPool.lootPool();
-
-            if (RandomSource.create().nextDouble() < feature().lootChance()) {
-                builder.setRolls(ConstantValue.exactly(1));
-            }
-
-            builder.add(LootItem.lootTableItem(item.get()).setWeight(1));
-            return Optional.of(builder);
+        if (key.equals(lootTable)) {
+            return Optional.of(LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1))
+                .when(LootItemRandomChanceCondition.randomChance((float) feature().lootChance()))
+                .add(LootItem.lootTableItem(item.get())));
         }
 
         return Optional.empty();

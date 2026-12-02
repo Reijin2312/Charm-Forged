@@ -13,9 +13,35 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import svenhjol.charm.charmony.Resolve;
 import svenhjol.charm.feature.atlases.Atlases;
 
+import java.util.Objects;
+
 @SuppressWarnings("unused")
 public record AtlasMapData(ItemStack map, MapId mapId, int x, int z, ResourceKey<Level> dimension) {
     private static final Atlases ATLASES = Resolve.feature(Atlases.class);
+
+    public AtlasMapData {
+        map = map.copy();
+    }
+
+    @Override
+    public ItemStack map() {
+        return map.copy();
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof AtlasMapData data
+            && x == data.x
+            && z == data.z
+            && mapId.equals(data.mapId)
+            && dimension.equals(data.dimension)
+            && ItemStack.matches(map, data.map);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(mapId, x, z, dimension, ItemStack.hashItemAndComponents(map), map.getCount());
+    }
 
     public static final Codec<AtlasMapData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         ItemStack.OPTIONAL_CODEC.fieldOf("map")
@@ -80,7 +106,7 @@ public record AtlasMapData(ItemStack map, MapId mapId, int x, int z, ResourceKey
         private ResourceKey<Level> dimension;
 
         public Mutable(AtlasMapData data) {
-            this.map = data.map;
+            this.map = data.map();
             this.mapId = data.mapId;
             this.x = data.x;
             this.z = data.z;

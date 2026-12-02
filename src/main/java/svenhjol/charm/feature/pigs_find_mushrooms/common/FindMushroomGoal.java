@@ -18,6 +18,7 @@ import svenhjol.charm.feature.pigs_find_mushrooms.PigsFindMushrooms;
 public class FindMushroomGoal extends Goal implements FeatureResolver<PigsFindMushrooms> {
     private final Pig pig;
     private final Level level;
+    private boolean unearthedMushroom;
 
     public FindMushroomGoal(Pig pig) {
         this.pig = pig;
@@ -45,6 +46,7 @@ public class FindMushroomGoal extends Goal implements FeatureResolver<PigsFindMu
 
     @Override
     public void start() {
+        unearthedMushroom = false;
         feature().handlers.animationTicks.put(pig.getUUID(), adjustedTickDelay(40));
         level.broadcastEntityEvent(pig, (byte)10); // Might need change?
         pig.getNavigation().stop();
@@ -69,12 +71,13 @@ public class FindMushroomGoal extends Goal implements FeatureResolver<PigsFindMu
         var tick = feature().handlers.animationTicks.getOrDefault(uuid, 0);
         pig.getNavigation().stop();
 
-        if (tick > 4) {
+        if (tick > 4 || unearthedMushroom) {
             return;
         }
 
         var pos = pig.blockPosition().below();
         if (isValidBlock(pos)) {
+            unearthedMushroom = true;
             if (mobGriefing && random.nextFloat() < feature().erodeChance()) {
                 level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 2);
                 level.levelEvent(2001, pos, Block.getId(Blocks.DIRT.defaultBlockState()));

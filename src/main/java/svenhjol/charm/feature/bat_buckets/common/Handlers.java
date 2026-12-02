@@ -3,6 +3,7 @@ package svenhjol.charm.feature.bat_buckets.common;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -66,7 +67,12 @@ public final class Handlers extends FeatureHolder<BatBuckets> {
             MobHelper.spawn(EntityType.BAT, (ServerLevel)level, spawnPos, MobSpawnType.BUCKET, mob -> {
                 var data = held.get(DataComponents.ENTITY_DATA);
                 if (data != null) {
-                    mob.readAdditionalSaveData(data.copyTag());
+                    var tag = data.copyTag();
+                    mob.readAdditionalSaveData(tag);
+                    if (tag.contains("CustomName")) {
+                        mob.setCustomName(Component.Serializer.fromJson(tag.getString("CustomName"), level.registryAccess()));
+                        mob.setCustomNameVisible(tag.getBoolean("CustomNameVisible"));
+                    }
                 }
                 playReleaseSound((ServerLevel)level, player.blockPosition());
 

@@ -2,6 +2,7 @@ package svenhjol.charm.feature.animal_reviving.common;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -38,6 +39,7 @@ public final class Handlers extends FeatureHolder<AnimalReviving> {
         var otherStack = player.getItemInHand(otherHand);
 
         if (level.isClientSide
+            || !(level instanceof ServerLevel serverLevel)
             || !stack.is(Items.NAME_TAG)
             || !otherStack.is(Items.TOTEM_OF_UNDYING)
             || !stack.has(feature().registers.data())
@@ -57,7 +59,16 @@ public final class Handlers extends FeatureHolder<AnimalReviving> {
                     animal.setOwnerUUID(player.getUUID());
                 }
 
-                level.addFreshEntity(revived);
+                var previous = serverLevel.getEntity(revived.getUUID());
+                if (previous != null) {
+                    if (!(previous instanceof LivingEntity animal) || animal.isAlive()) {
+                        return InteractionResultHolder.fail(stack);
+                    }
+                    previous.discard();
+                }
+                if (!serverLevel.addFreshEntity(revived)) {
+                    return InteractionResultHolder.fail(stack);
+                }
                 level.playSound(null, pos, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0f, 1.0f);
                 level.broadcastEntityEvent(revived, (byte)35);
 

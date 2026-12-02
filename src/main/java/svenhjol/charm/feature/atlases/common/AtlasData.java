@@ -14,6 +14,7 @@ import svenhjol.charm.feature.atlases.Atlases;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public final class AtlasData {
@@ -58,9 +59,9 @@ public final class AtlasData {
         this.scale = scale;
         this.emptyMaps = NonNullList.withSize(AtlasInventory.EMPTY_MAP_SLOTS, ItemStack.EMPTY);
         for (int i = 0; i < emptyMaps.size(); i++) {
-            this.emptyMaps.set(i, emptyMaps.get(i));
+            this.emptyMaps.set(i, emptyMaps.get(i).copy());
         }
-        this.filledMaps = filledMaps;
+        this.filledMaps = List.copyOf(filledMaps);
     }
 
     public static Mutable create(UUID id) {
@@ -90,7 +91,11 @@ public final class AtlasData {
     }
 
     public List<ItemStack> getEmptyMaps() {
-        return emptyMaps;
+        var copy = NonNullList.withSize(AtlasInventory.EMPTY_MAP_SLOTS, ItemStack.EMPTY);
+        for (int i = 0; i < emptyMaps.size(); i++) {
+            copy.set(i, emptyMaps.get(i).copy());
+        }
+        return copy;
     }
 
     public List<AtlasMapData> getFilledMaps() {
@@ -109,6 +114,26 @@ public final class AtlasData {
         return scale;
     }
 
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof AtlasData data
+            && scale == data.scale
+            && activeMap == data.activeMap
+            && id.equals(data.id)
+            && ItemStack.listMatches(emptyMaps, data.emptyMaps)
+            && filledMaps.equals(data.filledMaps);
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = Objects.hash(id, scale, activeMap, filledMaps);
+        for (var stack : emptyMaps) {
+            hash = 31 * hash + ItemStack.hashItemAndComponents(stack);
+            hash = 31 * hash + stack.getCount();
+        }
+        return hash;
+    }
+
     public static class Mutable {
         private List<ItemStack> emptyMaps;
         private List<AtlasMapData> filledMaps;
@@ -117,7 +142,7 @@ public final class AtlasData {
         private int scale;
 
         public Mutable(AtlasData data) {
-            this.emptyMaps = new ArrayList<>(data.emptyMaps);
+            this.emptyMaps = data.getEmptyMaps();
             this.filledMaps = new ArrayList<>(data.filledMaps);
             this.activeMap = data.activeMap;
             this.id = data.id;

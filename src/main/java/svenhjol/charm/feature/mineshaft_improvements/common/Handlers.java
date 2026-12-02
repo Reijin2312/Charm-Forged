@@ -96,9 +96,10 @@ public final class Handlers extends FeatureHolder<MineshaftImprovements> {
             var loot = registers.minecartLoot
                 .get(random.nextInt(registers.minecartLoot.size()));
 
-            if (box.isInside(cartPos) && level.getBlockState(cartPos).isAir() && !level.getBlockState(cartPos.below()).isAir()) {
+            if (box.isInside(cartPos) && level.getBlockState(cartPos).isAir()
+                && Blocks.RAIL.defaultBlockState().canSurvive(level, cartPos)) {
                 var blockState = Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, random.nextBoolean() ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST);
-                piece.placeBlock(level, blockState, x, y, z, box);
+                piece.placeBlock(level, blockState, 1, 0, 0, box);
 
                 AbstractMinecart minecart;
                 var serverLevel = level.getLevel();
